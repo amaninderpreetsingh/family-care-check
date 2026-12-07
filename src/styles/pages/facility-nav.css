@@ -1,0 +1,77 @@
+/* Section bar, phone jump menu, nearby places, concern band and common questions.
+   Ported from mocks/components.css. Print hides .secnav and .jump (90-print.css). */
+
+/* The bars sit inside the page's scroll-padding-top, so focusing a control in them would
+   scroll the page. This moves the area the browser brings into view below that padding. Not for the menu links: the menu scrolls on short screens. */
+.secnav a, .jump__btn { scroll-margin-block: calc(-1 * var(--header-offset)) var(--header-offset); }
+
+/* Sticky section bar (desktop) */
+.secnav { position: sticky; top: 0; z-index: 15; background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.secnav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: thin; }
+.secnav li { margin: 0; flex: none; }
+.secnav a { display: flex; align-items: center; min-height: 3.75rem; padding: 0 var(--space-4); text-decoration: none; color: var(--color-text); font-weight: var(--font-weight-strong); font-size: var(--font-size-small); border-bottom: 4px solid transparent; transition: border-color var(--motion-duration-quick) var(--motion-ease-out), color var(--motion-duration-quick) var(--motion-ease-out); }
+.secnav a:visited { color: var(--color-text); }
+.secnav a:hover { color: var(--color-link); border-bottom-color: var(--color-border); }
+.secnav a[aria-current="true"] { color: var(--color-heading); border-bottom-color: var(--color-primary); }
+/* The list clips the usual line below a focused link, so draw it inside. */
+.secnav a:focus-visible { color: var(--color-text); box-shadow: none; border-bottom-color: var(--color-focus-outer); }
+
+/* Phone jump bar */
+.jump { display: none; position: sticky; top: 0; z-index: 15; background: var(--color-surface); border-bottom: 1px solid var(--color-border); box-shadow: var(--shadow-raised); }
+.jump__btn { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 3.5rem; padding: 0 var(--space-5); background: none; border: 0; font: inherit; color: var(--color-text); text-align: left; cursor: pointer; }
+.jump__btn .small { flex: none; }
+.jump__btn [data-spy-label] { font-weight: var(--font-weight-strong); color: var(--color-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jump__btn .icon { flex: none; margin-left: auto; color: var(--color-primary); transition: transform var(--motion-duration-quick) var(--motion-ease-out); }
+.jump__btn[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.jump__menu { position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100vh - 3.5rem); overflow-y: auto; background: var(--color-surface); border-bottom: 1px solid var(--color-border); box-shadow: var(--shadow-overlay); }
+.jump__menu ul { list-style: none; margin: 0; padding: var(--space-2) var(--space-5) var(--space-4); }
+.jump__menu li { margin: 0; }
+.jump__menu a { display: flex; align-items: center; min-height: var(--target-min); }
+@media (max-width: 60rem) {
+  .secnav { display: none; }
+  .jump { display: block; }
+}
+
+/* Nearby alternatives */
+.alts { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.alts > li { margin: 0; }
+.alt { height: 100%; padding: var(--space-5); overflow-wrap: break-word; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); position: relative; }
+.alt:hover { border-color: var(--color-border-hover); }
+.alt__title { font-size: var(--font-size-h4); margin-bottom: var(--space-1); }
+.alt__title a { color: var(--color-heading); text-decoration: none; }
+.alt__title a::after { content: ""; position: absolute; inset: 0; }
+.alt__title a:hover { text-decoration: underline; }
+.alt__title a:focus-visible { color: var(--color-text); }
+.alt__sub { color: var(--color-text-muted); margin-bottom: var(--space-4); }
+.alt__facts { margin: 0; display: grid; gap: var(--space-2); font-size: var(--font-size-small); }
+.alt__facts div { display: grid; gap: 0; border-top: 1px solid var(--color-border); padding-top: var(--space-2); }
+.alt__facts dt { color: var(--color-text-muted); }
+.alt__facts dd { margin: 0; font-weight: var(--font-weight-strong); }
+.alts__source { margin: var(--space-5) 0 0; font-size: var(--font-size-small); color: var(--color-text-muted); }
+@media (max-width: 60rem) { .alts { grid-template-columns: minmax(0, 1fr); } }
+
+/* Concern band: colour block */
+.band { background: var(--color-surface-inverse-deep); color: var(--color-text-inverse); }
+.band h2, .band h3 { color: var(--color-text-inverse); }
+.band a { color: var(--color-link-inverse); }
+.band a:visited { color: var(--color-link-inverse); }
+.band a:focus-visible { color: var(--color-text); }
+.band__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-8); align-items: start; }
+.band h2 { margin-bottom: var(--space-4); }
+.band h3 { margin-bottom: var(--space-3); }
+.band p { color: var(--color-text-inverse-muted); }
+.band__phone { margin: var(--space-4) 0 var(--space-2); }
+.band__phone a { display: inline-flex; align-items: center; gap: var(--space-4); min-height: var(--target-min); font-family: var(--font-serif); font-weight: 700; font-size: var(--font-size-h2); }
+.band__phone .icon { width: 2rem; height: 2rem; }
+.band strong:not(.gloss__t) { color: var(--color-text-inverse); }
+@media (max-width: 52rem) { .band__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); } }
+/* Printers leave out backgrounds, and white text with them. */
+@media print {
+  .band { background: none; }
+  .band, .band :is(h2, h3, p, a, strong) { color: black !important; }
+}
+
+/* Common questions */
+.faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-8); }
+.faq .small { margin-top: var(--space-3); }
+@media (max-width: 52rem) { .faq { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); } }

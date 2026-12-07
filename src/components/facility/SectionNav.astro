@@ -1,0 +1,24 @@
+---
+// "On this page": a sticky bar on wide screens, a sticky menu on phones. It must be a direct child
+// of <main>, or it stops sticking. chrome.ts moves the focus to the section's heading.
+import '../../styles/pages/facility-nav.css';
+
+interface Props {
+  /** The sections on this page, in page order. Each id must exist. */
+  items: { id: string; label: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="secnav" aria-label="On this page" data-spy-nav>
+  <div class="wrap"><ul>{items.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}</ul></div>
+</nav>
+<div class="jump">
+  <button class="jump__btn" type="button" data-jump-toggle aria-expanded="false" aria-controls="jump-menu"><span class="small">On this page:</span> <span data-spy-label>{items[0]?.label}</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chev-down"></use></svg></button>
+  <nav class="jump__menu" id="jump-menu" aria-label="On this page" hidden><ul>{items.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}</ul></nav>
+</div>
+
+<script>
+  import '../../scripts/section-nav.ts';
+</script>

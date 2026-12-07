@@ -1,0 +1,65 @@
+---
+// Who to call about a problem at this home: the Ombudsman first, then the state office that licenses it.
+import { PHONES } from '../../data/site';
+import type { FacilityPage } from '../../lib/models/pages';
+import '../../styles/pages/facility-nav.css';
+import PhoneLink from '../ui/PhoneLink.astro';
+
+interface Props {
+  concern: FacilityPage['concern'];
+  /** The county's help lines, as in the helplines collection. Only its own Ombudsman office is used. */
+  lines: { kind: string; name: string; phone: string; hours?: string | undefined; counties: 'all' | string[] }[];
+}
+
+const { concern, lines } = Astro.props;
+const { regulator, complaint_url, county } = concern;
+const california = regulator !== 'state';
+const local = california
+  ? lines.find((l) => l.kind === 'ombudsman' && l.counties !== 'all' && l.counties.includes(county))
+  : undefined;
+
+const CCLD_HOTLINE = '1-844-538-8766';
+const ELDERCARE_LOCATOR = '1-800-677-1116';
+---
+
+<section class="section band" id="concern" aria-labelledby="con-h">
+  <div class="wrap band__grid">
+    <div>
+      <h2 id="con-h">If you have a concern here</h2>
+      <p>Talk to the <button type="button" class="gloss" popovertarget="gl-concern-ombudsman">Long-Term Care Ombudsman<span class="sr-only">: what this means</span></button><span class="gloss__pop" id="gl-concern-ombudsman" popover="auto"><strong class="gloss__t">Ombudsman</strong> <span>A free, independent advocate for people living in care homes. They can visit, look into complaints and speak up for the resident.</span></span> first. They’re free, on the resident’s side, and can visit.</p>
+      {
+        local ? (
+          <>
+            <p class="band__phone"><PhoneLink number={local.phone} /></p>
+            <p>{local.name}{local.hours && `, ${local.hours}`}</p>
+            <p>Day or night: <a href={PHONES.ombudsman.tel}>{PHONES.ombudsman.number}</a>, the Ombudsman CRISISline.</p>
+          </>
+        ) : california ? (
+          <>
+            <p class="band__phone"><PhoneLink number={PHONES.ombudsman.number} /></p>
+            <p>Ombudsman CRISISline, 24 hours</p>
+          </>
+        ) : (
+          <>
+            <p class="band__phone"><PhoneLink number={ELDERCARE_LOCATOR} /></p>
+            <p>Eldercare Locator. Ask for the Ombudsman for this home’s area.</p>
+          </>
+        )
+      }
+    </div>
+    <div>
+      <h3>Complain to the state</h3>
+      {
+        regulator === 'cdph' ? (
+          <p>For nursing homes: the California Department of Public Health (CDPH) district office for {county} County. You can also <a href={complaint_url}>file online on the CDPH website</a>.</p>
+        ) : regulator === 'ccld' ? (
+          <p>For assisted living: California’s Community Care Licensing (CCLD) complaints hotline, <a href={`tel:+${CCLD_HOTLINE.replaceAll('-', '')}`}>{CCLD_HOTLINE}</a>. You can also <a href={complaint_url}>go to the CCLD website</a>.</p>
+        ) : (
+          <p>The state health department inspects nursing homes and takes complaints. <a href={complaint_url}>Go to the state’s website</a>.</p>
+        )
+      }
+      <p><strong>If someone is in danger now, call 911.</strong></p>
+      <p><a class="tap" href="/something-wrong">What to do if something’s wrong</a></p>
+    </div>
+  </div>
+</section>

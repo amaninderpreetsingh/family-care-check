@@ -1,0 +1,26 @@
+---
+// Common questions. Renders nothing without any, so leave "faq" out of SectionNav then.
+import type { FacilityPage } from '../../lib/models/pages';
+import '../../styles/pages/facility-nav.css';
+import Accordion from '../ui/Accordion.astro';
+import AccordionGroup from '../ui/AccordionGroup.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'name' | 'faq'>;
+}
+
+const { name, faq } = Astro.props.facility;
+---
+
+{
+  faq.length > 0 && (
+    <section class="section" id="faq" aria-labelledby="faq-h">
+      <div class="wrap faq">
+        <div><h2 id="faq-h">Common questions about {name}</h2><p class="small">Answered from the records on this page.</p></div>
+        <AccordionGroup>
+          {faq.map(({ q, a }, i) => <Accordion id={`fq-${i + 1}`} title={q} faq><p>{a}</p></Accordion>)}
+        </AccordionGroup>
+      </div>
+    </section>
+  )
+}

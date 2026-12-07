@@ -1,0 +1,50 @@
+---
+// Up to 3 similar places close by. Renders nothing without any, so leave "nearby" out of SectionNav then.
+// Unlike the mock, no photos, because we have none of the real places.
+import { formatDate } from '../../lib/facility/freshness';
+import type { FacilityPage, NearbyPlace } from '../../lib/models/pages';
+import '../../styles/pages/facility-nav.css';
+
+interface Props {
+  facility: Pick<FacilityPage, 'name' | 'state' | 'address' | 'nearby' | 'sources'>;
+}
+
+const { name, state, address, nearby, sources } = Astro.props.facility;
+
+const rating = ({ quality, stars }: NearbyPlace) =>
+  quality !== null
+    ? { label: 'Draft score', value: `${quality} out of 100` }
+    : stars !== null
+      ? { label: 'Medicare stars', value: `${stars} of 5` }
+      : { label: 'Score', value: 'No score yet' };
+const used = sources.filter((s) => nearby.some((place) => place.source_ids.includes(s.id)));
+---
+
+{
+  nearby.length > 0 && (
+    <section class="section section--brand" id="nearby" aria-labelledby="near-h">
+      <div class="wrap">
+        <div class="section__head">
+          <div><h2 id="near-h">Nearby alternatives</h2><p>Other places to compare with {name}. Distances are from this home, in a straight line.</p></div>
+          <a class="btn btn--secondary" href={`/search?${new URLSearchParams({ q: `${address.city}, ${state.toUpperCase()}` })}`}>See all places near {address.city}</a>
+        </div>
+        <ul class="alts">
+          {nearby.map((place) => (
+            <li>
+              <article class="alt">
+                <h3 class="alt__title"><a href={`/facility/${place.slug}`}>{place.name}</a></h3>
+                <p class="alt__sub">{place.type_line}</p>
+                <dl class="alt__facts">
+                  <div><dt>Distance</dt> <dd>{place.distance_mi} {place.distance_mi === 1 ? 'mile' : 'miles'}</dd></div>
+                  <div><dt>{rating(place).label}</dt> <dd>{rating(place).value}</dd></div>
+                  <div><dt>From its record</dt> <dd>{place.headline}</dd></div>
+                </dl>
+              </article>
+            </li>
+          ))}
+        </ul>
+        {used.length > 0 && <p class="alts__source">Source: {used.map((s) => `${s.name}, data as of ${formatDate(s.as_of)}`).join('; ')}.</p>}
+      </div>
+    </section>
+  )
+}
