@@ -1,0 +1,91 @@
+---
+import StepShell from '../../components/share/StepShell.astro';
+import Alert from '../../components/ui/Alert.astro';
+import { CONTACT_EMAIL } from '../about/data.astro';
+
+export const prerender = true;
+---
+
+<StepShell step={6} title="Your privacy" heading="Your privacy" back="/share/review" next="/share/email">
+  <fieldset class="field">
+    <legend class="label legend-big">How should your review be shown?</legend>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="show_as" value="anonymous" checked /><span>Anonymous<span class="choice__hint">Shown as “<span id="shown-as">A family member or friend</span>”, with the years</span></span></label>
+      <label class="choice"><input type="radio" name="show_as" value="named" /><span>With my first name<span class="choice__hint">You can add your relationship. For example, “Maria, daughter”</span></span></label>
+    </div>
+  </fieldset>
+  <div id="named" hidden>
+    <div class="field">
+      <label class="label" for="first-name">Your first name</label>
+      <span class="hint" id="first-name-hint">Everyone can see this. Please leave out your last name.</span>
+      <p class="field-error" id="first-name-error" hidden></p>
+      <input class="input" id="first-name" maxlength="40" autocomplete="given-name" aria-describedby="first-name-hint first-name-error" />
+    </div>
+    <div class="field">
+      <label class="label" for="relation">Your relationship (optional)</label>
+      <span class="hint" id="relation-hint">For example, daughter, friend or resident.</span>
+      <input class="input" id="relation" maxlength="40" autocomplete="off" aria-describedby="relation-hint" />
+    </div>
+  </div>
+  <div id="small-home" hidden>
+    <fieldset class="field">
+      <legend class="label legend-big">When should it appear?</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="publish" value="when_checked" checked /><span>When it has been checked<span class="choice__hint">Usually within 2 days, once this home has 3 reports</span></span></label>
+        <label class="choice"><input type="radio" name="publish" value="after_move_out" /><span><span id="moved-out">Only after the person I know there has moved out</span><span class="choice__hint">We keep it hidden until you email {CONTACT_EMAIL} to say so</span></span></label>
+      </div>
+    </fieldset>
+    <p class="small">In a small home, people may guess who wrote a review. For homes with 6 beds or fewer, we show reviews and prices only after 3 reports, and prices only as a range.</p>
+  </div>
+  <Alert kind="info" title="How private is this?">
+    <p><strong>Anonymous to the public, unless you choose to show your name. We keep your email private, but a court can order us to share it.</strong></p>
+    <p>We never show your email, sell it or give it to the facility.</p>
+  </Alert>
+</StepShell>
+
+<script>
+  import type { ShareDraft } from '../../lib/store/session';
+  import { $, form, pick, picked, shareStep } from '../../scripts/share-draft';
+
+  // The same names as ReviewItem.astro.
+  const SHOWN_AS: Record<ShareDraft['relationship'], string> = {
+    resident: 'A resident',
+    family: 'A family member or friend',
+    former_staff: 'A former staff member',
+    other: 'Someone who knows this place',
+  };
+
+  const smallHome = $('small-home');
+  const showNamed = () => {
+    $('named').hidden = picked('show_as') !== 'named';
+  };
+  form.addEventListener('change', showNamed);
+
+  shareStep({
+    fill({ facility, relationship = 'family', show_as = 'anonymous', first_name = '', relation = '', publish = 'when_checked' }) {
+      // Unknown counts as a small home, as in reviews-read.ts.
+      smallHome.hidden = (facility?.capacity ?? 0) > 6;
+      $('shown-as').textContent = SHOWN_AS[relationship];
+      if (relationship === 'resident') $('moved-out').textContent = 'Only after I’ve moved out';
+      pick('show_as', show_as);
+      pick('publish', publish);
+      $('first-name').value = first_name;
+      $('relation').value = relation;
+      showNamed();
+    },
+    read() {
+      const show_as = picked('show_as') as ShareDraft['show_as'];
+      const named = show_as === 'named';
+      const first_name = named ? $('first-name').value.trim() : undefined;
+      return {
+        fields: {
+          show_as,
+          first_name,
+          relation: named ? $('relation').value.trim() : undefined,
+          publish: smallHome.hidden ? 'when_checked' : (picked('publish') as ShareDraft['publish']),
+        },
+        problems: named && !first_name ? [{ field: 'first-name', message: 'Enter your first name, or choose “Anonymous”' }] : [],
+      };
+    },
+  });
+</script>

@@ -1,0 +1,67 @@
+---
+import StepShell from '../../components/share/StepShell.astro';
+import Alert from '../../components/ui/Alert.astro';
+import Turnstile from '../../components/ui/Turnstile.astro';
+
+export const prerender = true;
+---
+
+<StepShell step={7} title="Confirm your email" heading="Confirm your email" back="/share/privacy" next="/share/check-email" button="Send the link">
+  <div role="alert" tabindex="-1" id="send-failed" style="margin-top:var(--space-4)" hidden>
+    <Alert kind="serious" title="We couldn’t send this"><p></p></Alert>
+  </div>
+  <div class="field">
+    <label class="label" for="email">Your email address</label>
+    <span class="hint" id="email-hint">We’ll send a link to confirm it’s you. We need this to stop fake reviews.</span>
+    <p class="field-error" id="email-error" hidden></p>
+    <input class="input" id="email" type="email" maxlength="254" autocomplete="email" aria-describedby="email-hint email-error" />
+  </div>
+  <ul class="small">
+    <li>We never show your email on the site or give it to the facility.</li>
+    <li>We keep your email private, but a court can order us to share it.</li>
+    <li>One review per email for each place, once a year.</li>
+  </ul>
+  <Turnstile />
+  <p role="status" id="sending"></p>
+</StepShell>
+
+<script>
+  import { bill, share, submitShare } from '../../lib/store/session';
+  import { form } from '../../scripts/share-draft';
+  import { keepSent, onSend, post } from '../../scripts/share-send';
+
+  function check() {
+    const { facility, review_text } = share.get();
+    if (!facility) location.replace('/share/facility');
+    else if (!review_text) location.replace('/share/review');
+  }
+
+  function jpegBlob(dataUrl: string): Blob {
+    const bytes = Uint8Array.from(atob(dataUrl.slice(dataUrl.indexOf(',') + 1)), (char) => char.charCodeAt(0));
+    return new Blob([bytes], { type: 'image/jpeg' });
+  }
+
+  onSend(async (email) => {
+    const { slug, name } = share.get().facility!;
+    const submission_id = await submitShare((draft) => {
+      const body = new FormData();
+      body.set('draft', JSON.stringify(draft));
+      body.set('email', email);
+      const { jpeg } = bill.get();
+      // No photo if the family skipped the price.
+      if (jpeg && draft.price) body.set('bill', jpegBlob(jpeg), 'bill.jpg');
+      return post(body);
+    });
+    keepSent({ submission_id, slug, name });
+    location.replace(form.dataset.next!);
+  });
+
+  // The Back button can bring this page back after the review was sent.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) check();
+  });
+  // A page the browser loads ahead of time can have an older draft, so wait until it is opened.
+  if ((document as Document & { prerendering?: boolean }).prerendering) {
+    document.addEventListener('prerenderingchange', check, { once: true });
+  } else check();
+</script>

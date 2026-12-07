@@ -1,0 +1,49 @@
+---
+import StepShell from '../../components/share/StepShell.astro';
+import More from '../../components/ui/More.astro';
+import '../../styles/pages/urgent.css'; // .panel
+
+export const prerender = true;
+---
+
+<StepShell step={5} title="Write your review" heading="Write your review" back="/share/price" next="/share/privacy">
+  <div class="panel">
+    <h2>Before you write</h2>
+    <ul>
+      <li><strong>No names</strong> of staff, residents or other families. Say “a night nurse” or “my mother’s roommate”.</li>
+      <li><strong>No private health details</strong>, like a diagnosis or medicines. You can say what happened in the home’s care, like a fall.</li>
+    </ul>
+    <More summary="Show 1 more tip and the full guidelines" hide="Hide the tip">
+      <ul><li>Say what you saw, and when. Good and bad are both welcome.</li></ul>
+      <p><a href="/review-guidelines">Full review guidelines</a></p>
+    </More>
+  </div>
+  <div class="field">
+    <label class="label" for="text">Your review</label>
+    <span class="hint" id="text-hint">What should another family know? At least 50 words helps.</span>
+    <p class="field-error" id="text-error" hidden></p>
+    <textarea class="textarea" id="text" maxlength="10000" aria-describedby="text-hint text-error"></textarea>
+  </div>
+  <div class="field">
+    <label class="label" for="tip">One tip for a family visiting (optional)</label>
+    <input class="input" id="tip" maxlength="500" autocomplete="off" />
+  </div>
+</StepShell>
+
+<script>
+  import { $, shareStep } from '../../scripts/share-draft';
+
+  shareStep({
+    fill({ review_text = '', tip = '' }) {
+      $('text').value = review_text;
+      $('tip').value = tip;
+    },
+    read() {
+      const review_text = $('text').value.trim();
+      return {
+        fields: { review_text, tip: $('tip').value.trim() },
+        problems: review_text ? [] : [{ field: 'text', message: 'Write your review' }],
+      };
+    },
+  });
+</script>

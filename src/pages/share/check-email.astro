@@ -1,0 +1,68 @@
+---
+import Alert from '../../components/ui/Alert.astro';
+import More from '../../components/ui/More.astro';
+import Turnstile from '../../components/ui/Turnstile.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/share.css';
+
+export const prerender = true;
+---
+
+<BaseLayout title="Check your email" robots="noindex" nav="/share">
+  <div class="wrap page-top">
+    <div class="question">
+      <p class="step-indicator">Share your experience. Step 8 of 8</p>
+      <div class="progress" aria-hidden="true"><span style="width:100%"></span></div>
+      <h1>Check your email</h1>
+      <p class="lead">We sent an email to the address you gave. Open the link in it to confirm your review.</p>
+      <Alert kind="good" title="Almost done">
+        <p>What you shared is saved for 7 days while you confirm. Nothing is published until you confirm and we’ve checked it against our <a href="/review-guidelines">guidelines</a>, usually within 2 days.</p>
+      </Alert>
+      <p>Can’t find it? Check your spam folder first.</p>
+      <More summary="Send the link again" hide="Hide this">
+        <div role="alert" tabindex="-1" data-share-problems hidden>
+          <Alert kind="serious" title="There’s a problem"><ul></ul></Alert>
+        </div>
+        {/* share-draft.ts expects this, but nothing here is saved. */}
+        <div data-share-unsaved hidden></div>
+        <form data-share-form novalidate>
+          <div role="alert" tabindex="-1" id="send-failed" hidden>
+            <Alert kind="serious" title="We couldn’t send this"><p></p></Alert>
+          </div>
+          <div class="field">
+            <label class="label" for="email">Your email address</label>
+            <span class="hint" id="email-hint">Use the same address as before. We don’t keep it on this device.</span>
+            <p class="field-error" id="email-error" hidden></p>
+            <input class="input" id="email" type="email" maxlength="254" autocomplete="email" aria-describedby="email-hint email-error" />
+          </div>
+          <Turnstile />
+          <div class="form-actions"><button class="btn btn--secondary" type="submit" disabled>Send again</button></div>
+          <p role="status" id="sending"></p>
+          <p role="status" id="sent-again"></p>
+        </form>
+      </More>
+      <div class="btn-row"><a class="btn btn--primary" id="back-to" href="/">Back to the home page</a></div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { $ } from '../../scripts/share-draft';
+  import { getSent, onSend, post } from '../../scripts/share-send';
+
+  const sent = getSent();
+  if (sent) {
+    const link = $<HTMLAnchorElement>('back-to');
+    link.href = `/facility/${encodeURIComponent(sent.slug)}#families`;
+    link.textContent = `Back to ${sent.name}`;
+    onSend(async (email) => {
+      $('sent-again').textContent = '';
+      const body = new FormData();
+      body.set('submission_id', sent.submission_id);
+      body.set('email', email);
+      await post(body);
+      // The server never says whether the address matches.
+      $('sent-again').textContent = 'If this is the address you used before, a new link is on its way.';
+    });
+  } else location.replace('/share/facility');
+</script>
