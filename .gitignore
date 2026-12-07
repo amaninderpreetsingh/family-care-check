@@ -1,0 +1,27 @@
+# deps / build
+node_modules/
+dist/
+.astro/
+.wrangler/
+.vercel/
+coverage/
+playwright-report/
+test-results/
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# data (raw snapshots live in R2 / local, never in git)
+data/raw/
+data/work/
+*.sqlite
+*.db
+# secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+# os / tools
+.DS_Store
+*.log
