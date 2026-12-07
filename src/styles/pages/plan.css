@@ -1,0 +1,9 @@
+/* The planner's questions. The form styles are in 10-base.css. */
+.inset { border-left: var(--status-rule-width) solid var(--color-border-strong); padding: var(--space-2) 0 var(--space-2) var(--space-5); margin: 0 0 var(--space-5); max-width: 48rem; }
+.inset p:last-child { margin-bottom: 0; }
+
+/* Not in the mocks: errors, and the space the mock set inline. */
+.plan-alert { max-width: 40rem; }
+.field-error { margin: 0 0 var(--space-2); color: var(--color-serious-icon); font-weight: var(--font-weight-strong); }
+.input[aria-invalid="true"] { border-color: var(--color-serious-border); }
+.legend-big + .choices { margin-top: var(--space-2); }

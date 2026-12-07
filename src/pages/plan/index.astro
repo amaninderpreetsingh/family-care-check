@@ -1,0 +1,15 @@
+---
+// The planner starts with its first question.
+import QuestionForm from '../../components/plan/QuestionForm.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title="Make a care plan"
+  description="Answer a few short questions and get a free care plan: what kind of care may fit, who might help pay, and what to do next."
+  canonical="/plan"
+>
+  <QuestionForm step="who" />
+</BaseLayout>

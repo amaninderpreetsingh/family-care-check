@@ -1,0 +1,15 @@
+---
+import QuestionForm from '../../components/plan/QuestionForm.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { QUESTIONS } from '../../lib/plan/questions';
+
+export const prerender = true;
+
+export const getStaticPaths = () => QUESTIONS.map(({ step, heading }) => ({ params: { step }, props: { step, heading } }));
+
+const { step, heading } = Astro.props;
+---
+
+<BaseLayout title={heading} robots="noindex" nav="/plan">
+  <QuestionForm step={step} />
+</BaseLayout>
