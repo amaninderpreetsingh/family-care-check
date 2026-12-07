@@ -24,9 +24,11 @@ interface Props {
   bodyClass?: string;
   /** Menu item to mark as current, when it isn't the canonical path. */
   nav?: NavHref;
+  /** false on pages with a private token in the URL, so it isn't sent to the analytics. */
+  analytics?: boolean;
 }
 
-const { title, description, canonical, robots, jsonLd = [], bodyClass, nav } = Astro.props;
+const { title, description, canonical, robots, jsonLd = [], bodyClass, nav, analytics = true } = Astro.props;
 
 const absolute = (path: string) => new URL(path, Astro.site ?? 'https://familycarecheck.com').href;
 const organization = {
@@ -38,7 +40,7 @@ const organization = {
 };
 // "<" is escaped so text in the data can never close the script tag.
 const ld = [organization, ...jsonLd].map((item) => JSON.stringify(item).replaceAll('<', '\\u003c'));
-const analyticsToken = env.PUBLIC_CF_ANALYTICS_TOKEN;
+const analyticsToken = analytics && env.PUBLIC_CF_ANALYTICS_TOKEN;
 ---
 
 <!doctype html>

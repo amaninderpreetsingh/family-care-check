@@ -58,7 +58,7 @@ test('config has the launch defaults, every row is valid, and edits apply at onc
   expect(await getConfig('limit.share.ip')).toEqual({ max: 5, per: 'day' });
   expect(await getConfig('limit.share.email')).toEqual({ max: 3, per: 'day' });
   expect(await getConfig('limit.share.facility')).toEqual({ max: 20, per: 'day' });
-  expect(await getConfig('spike')).toEqual({ max_24h: 3, mean_multiple: 5, mean_days: 90 });
+  expect(await getConfig('spike')).toEqual({ max_24h: 3, min_count: 3, mean_multiple: 5, mean_days: 90 });
   expect(await getConfig('small_home')).toEqual({ max_beds: 6, min_reports: 3 });
 
   const { results } = await env.DB.prepare('SELECT key FROM config').all<{ key: ConfigKey }>();

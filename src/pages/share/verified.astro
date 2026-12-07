@@ -1,0 +1,120 @@
+---
+// Where the link in the share email leads.
+//   ?t={token}  the review, read-only, with a Confirm button
+//   ?done=      what happened after Confirm
+// Anyone can type someone else's address into the form. Showing the words first means
+// nobody confirms a review they didn't write. They are plain text: never use set:html here.
+import Alert from '../../components/ui/Alert.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LINK_EXPIRED, type MagicLink, peekMagicLink } from '../../lib/auth/magic';
+import { env } from '../../lib/env';
+import type { PriceReportRow, Ratings, ReviewRow } from '../../lib/models/app';
+import '../../styles/pages/facility-families.css';
+import '../../styles/pages/share.css';
+import { CONTACT_EMAIL } from '../about/data.astro';
+
+type Price = Pick<PriceReportRow, 'rate_cents' | 'rate_period' | 'extra_cents' | 'last_increase' | 'bill_r2_key'>;
+type Review = Pick<ReviewRow, 'facility_slug' | 'ratings_json' | 'would_choose_again' | 'body' | 'tip' | 'display_name' | 'show_after'>;
+
+const load = ({ email_id, subject_id }: MagicLink) =>
+  env.DB.prepare(
+    `SELECT r.facility_slug, r.ratings_json, r.would_choose_again, r.body, r.tip, r.display_name, r.show_after,
+       p.rate_cents, p.rate_period, p.extra_cents, p.last_increase, p.bill_r2_key
+     FROM reviews r LEFT JOIN price_reports p ON p.submission_id = r.submission_id
+     WHERE r.submission_id = ? AND r.email_id = ?`,
+  )
+    .bind(subject_id, email_id)
+    .first<Review & Price>();
+
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const dollars = (cents: number) => usd.format(cents / 100);
+
+function priceLines({ rate_cents, rate_period, extra_cents, last_increase, bill_r2_key }: Price): string[] {
+  return [
+    rate_cents !== null && `${dollars(rate_cents)} a ${rate_period}`,
+    extra_cents !== null && `Extra charges: ${dollars(extra_cents)}`,
+    last_increase !== null && `Last increase: ${last_increase}`,
+    bill_r2_key !== null && 'A photo of a bill. We never show it on the site.',
+  ].filter((line) => line !== false);
+}
+
+const token = Astro.url.searchParams.get('t');
+const done = Astro.url.searchParams.get('done');
+const link = token ? await peekMagicLink(token, 'share') : null;
+const review = link && (await load(link));
+const place =
+  review &&
+  (await env.PAGES.prepare('SELECT name, city FROM facility_pages WHERE slug = ?')
+    .bind(review.facility_slug)
+    .first<{ name: string; city: string }>());
+const prices = review ? priceLines(review) : [];
+const ratings = Object.entries(JSON.parse(review?.ratings_json ?? '{}') as Ratings).map(([topic, value]) => `${topic} ${value} of 5`);
+const AGAIN = { yes: 'Yes', not_sure: 'Not sure', no: 'No' };
+
+const title = review
+  ? 'Is this your review?'
+  : done === 'confirmed'
+    ? 'Thank you'
+    : done === 'already'
+      ? 'You already sent a review of this place'
+      : LINK_EXPIRED.title;
+---
+
+<BaseLayout title={title} robots="noindex" analytics={false}>
+  <div class="wrap page-top">
+    <div class="question">
+      <h1>{title}</h1>
+      {
+        review ? (
+          <>
+            <p class="lead">Check it, then press Confirm. Nothing is sent until you do.</p>
+            <div class="inset">
+              {place && <p><strong>{place.name}</strong><br />{place.city}</p>}
+              {ratings.length > 0 && <p><strong>Ratings:</strong> {ratings.join(', ')}</p>}
+              {review.would_choose_again && <p><strong>Would choose it again:</strong> {AGAIN[review.would_choose_again]}</p>}
+              <p class="review__text">{review.body}</p>
+              {review.tip && <p class="review__text"><strong>Tip for a visit:</strong> {review.tip}</p>}
+              <p><strong>Name shown:</strong> {review.display_name ?? 'None. Your review is anonymous.'}</p>
+              <p><strong>When we show it:</strong> {review.show_after ? 'Only after the move-out' : 'When it has been checked'}</p>
+              {prices.length > 0 && (
+                <>
+                  <p><strong>Price you shared</strong></p>
+                  <ul>{prices.map((line) => <li>{line}</li>)}</ul>
+                </>
+              )}
+            </div>
+            <form method="post" action="/api/share/verify">
+              <input type="hidden" name="t" value={token} />
+              <div class="form-actions"><button class="btn btn--primary" type="submit">Confirm</button></div>
+            </form>
+            <p>Didn’t write this? Close this page. It won’t be published.</p>
+          </>
+        ) : done === 'confirmed' ? (
+          <>
+            <div style="margin-top:var(--space-4)">
+              <Alert kind="good" title="Your review is confirmed">
+                <p>We check it against our <a href="/review-guidelines">review guidelines</a> before it is published. The check usually takes up to 2 days.</p>
+                <p>If you chose to wait until after the move-out, we won’t show it before then.</p>
+                <p>If many reviews of one place arrive at once, we hold them for a closer check. That can take longer.</p>
+              </Alert>
+            </div>
+            <p>We never show your email address. To change or remove your review, write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from that address.</p>
+            <div class="btn-row"><a class="btn btn--primary" href="/">Go to the home page</a></div>
+          </>
+        ) : done === 'already' ? (
+          <>
+            <p class="lead">You can review each place once every 12 months, so we didn’t send this one. Your first review stays as it is.</p>
+            <p>To change or remove your first review, write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the same email address.</p>
+            <div class="btn-row"><a class="btn btn--primary" href="/">Go to the home page</a></div>
+          </>
+        ) : (
+          <>
+            <p class="lead">{LINK_EXPIRED.text}</p>
+            <p>You can ask for a new link on the page where you sent your review. If you closed it, start again.</p>
+            <div class="btn-row"><a class="btn btn--primary" href="/share">Share your experience</a></div>
+          </>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>

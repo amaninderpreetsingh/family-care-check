@@ -19,7 +19,12 @@ export const configSchemas = {
   'limit.corrections.ip': limit,
   'limit.reports.ip': limit,
   'limit.facility_reply.ip': limit,
-  spike: z.object({ max_24h: count, mean_multiple: z.number().positive(), mean_days: z.number().int().positive() }),
+  spike: z.object({
+    max_24h: count,
+    min_count: count,
+    mean_multiple: z.number().positive(),
+    mean_days: z.number().int().positive(),
+  }),
   small_home: z.object({ max_beds: count, min_reports: count }),
 };
 export type ConfigKey = keyof typeof configSchemas;
