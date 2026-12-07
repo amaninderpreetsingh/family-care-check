@@ -89,11 +89,14 @@ test('a source past its window is late, even if the jobs that set its status hav
   expect(staleness(source({}), now)).toEqual({ ok: true, text: 'On time.' });
   const stopped = source({ last_success_at: '2026-12-03T12:00:00Z', last_checked_at: '2026-12-03T12:00:00Z' });
   expect(staleness(stopped, now)).toEqual({ ok: false, text: 'Late by 10 days.' });
-  expect(missedChecks([stopped], now)).toBe(17);
-  // Fetched on time, but the file has stopped changing.
+  expect(missedChecks([stopped, stopped], now)).toEqual({ days: 17, names: [] });
+  // One source the daily check skips doesn't hide behind the others.
+  expect(missedChecks([source({}), { ...stopped, name: 'CMS' }], now)).toEqual({ days: 17, names: ['CMS'] });
+  expect(missedChecks([source({})], now)).toBeNull();
+  // Fetched on time, but the file has stopped changing: late since its content changed, not since the fetch.
   expect(staleness(source({ status: 'late', note: 'No new data since 2026-12-01.' }), now)).toEqual({
     ok: false,
-    text: 'Late. No new data since 2026-12-01.',
+    text: 'Late by 12 days. No new data since 2026-12-01.',
   });
 });
 

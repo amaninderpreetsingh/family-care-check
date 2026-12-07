@@ -3,7 +3,7 @@
 import { env } from '../env';
 import type { CorrectionRequestRow, ReportRow, ReviewRow, SuppressionRow } from '../models/app';
 import type { FacilityKind, FacilityPage, SpotCheckItem } from '../models/pages';
-import { findPage, HIDE_REASONS, hideReview, hideSummary } from './hide';
+import { findPage, HIDE_REASONS, hideReview, hideSummary, liveItems } from './hide';
 import { ownerLog } from './modlog';
 import { type PurgeResult, purgePages } from './purge';
 
@@ -111,14 +111,33 @@ function showsAiText({ record }: FacilityPage, itemId: string): boolean {
   return items.some(({ id, check }) => id === itemId && check === 'passed');
 }
 
-async function remove({ object_type, object_id, facility_slug }: ReportRow, reason: string): Promise<string[] | null> {
-  if (!object_id) return null;
-  if (object_type === 'review') return hideReview(object_id, reason);
+type NotRemoved = 'gone' | 'state text only' | 'not found' | 'written again';
+
+async function remove({ object_type, object_id, facility_slug }: ReportRow, reason: string, seen: string[]): Promise<string[] | NotRemoved> {
+  if (!object_id) return 'gone';
+  if (object_type === 'review') return (await hideReview(object_id, reason)) ?? 'gone';
   const page = facility_slug && (await findPage(facility_slug));
-  return page && showsAiText(page, object_id) ? hideSummary(page.slug, object_id, reason) : null;
+  if (!page) return 'gone';
+  if (!showsAiText(page, object_id)) {
+    const live = await liveItems(page.slug, object_id);
+    if (!live) return 'not found';
+    if (live.summaries.length === 0) return live.stateText ? 'state text only' : 'gone';
+    // An AI summary's id comes from its words, so these are the words the owner read. (A complaint's comes from its sentence.)
+    if (live.summaries.some(({ id }) => !seen.includes(id))) return 'written again';
+  }
+  return (await hideSummary(page.slug, object_id, reason)) ?? 'gone';
 }
 
-export type ReportResult = PurgeResult | 'closed' | 'already closed' | 'no note' | 'no reason' | 'gone';
+export type ReportResult = PurgeResult | NotRemoved | 'closed' | 'already closed' | 'no note' | 'no reason';
+
+/** The new AI text for an open report whose item was written again. */
+export async function writtenAgain(reportId: number) {
+  const report = await env.DB.prepare("SELECT * FROM reports WHERE id = ? AND status = 'open' AND object_type = 'ai_item'")
+    .bind(reportId)
+    .first<ReportRow>();
+  if (!report?.facility_slug || !report.object_id) return [];
+  return (await liveItems(report.facility_slug, report.object_id))?.summaries ?? [];
+}
 
 /**
  * Closes a report. Without `removeFor` it removes nothing. Nothing changes after:
@@ -126,9 +145,12 @@ export type ReportResult = PurgeResult | 'closed' | 'already closed' | 'no note'
  *   'already closed'
  *   'no note'         parseNote() refused the note
  *   'no reason'       the item can't be removed for that. A review needs a guideline reason
- *   'gone'            the item isn't on the site
+ *   'gone'            the item isn't on the site, and no other cites the same sentences
+ *   'state text only' no AI item cites those sentences now, but the state's own words are on the site
+ *   'not found'       the item isn't on the site, and we don't know which sentences it cited
+ *   'written again'   other items cite the same sentences. `seen` must have their ids, from writtenAgain()
  */
-export async function resolveReport(id: number, rawNote: unknown, removeFor: string | null): Promise<ReportResult> {
+export async function resolveReport(id: number, rawNote: unknown, removeFor: string | null, seen: string[] = []): Promise<ReportResult> {
   const report = await env.DB.prepare("SELECT * FROM reports WHERE id = ? AND status = 'open'").bind(id).first<ReportRow>();
   if (!report) return 'already closed';
   const note = parseNote(rawNote);
@@ -138,8 +160,8 @@ export async function resolveReport(id: number, rawNote: unknown, removeFor: str
   if (removeFor !== null) {
     const reasons = removalReasons(report.object_type);
     if (!reasons || !Object.hasOwn(reasons, removeFor)) return 'no reason';
-    const slugs = await remove(report, removeFor);
-    if (!slugs) return 'gone';
+    const slugs = await remove(report, removeFor, seen);
+    if (typeof slugs === 'string') return slugs;
     // Before the report is closed: if that fails, the item is still off the site.
     purged = await purgePages(slugs.map((slug) => `/facility/${slug}`));
   }

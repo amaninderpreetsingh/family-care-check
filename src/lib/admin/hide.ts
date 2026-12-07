@@ -1,7 +1,8 @@
 // Hides one AI summary or review from the site, for /admin/spot-check and /admin/reports.
 import { getFacilityBySlug } from '../db/pages';
 import { env } from '../env';
-import { citedSentences, citingItems, itemOfKey, sentencesKey, sentencesPrefix, STATE_TEXT_LIKE, stateTextKey } from '../facility/state-text';
+import { loadFacility } from '../facility/load';
+import { citedFingerprint, citedSentences, citingItems, hiddenItems, hidesStateText, itemOfKey, sentencesKey, sentencesPrefix, STATE_TEXT_LIKE, stateTextKey } from '../facility/state-text';
 import type { RemovalReason, ReviewRow, SuppressionRow } from '../models/app';
 import type { FacilityKind, FacilityPage, SpotCheckItem } from '../models/pages';
 import { ITEM_REASONS, REVIEW_REASONS } from '../reports/store';
@@ -98,6 +99,8 @@ interface Found {
   sentences: string[];
   /** Without its sentences either, hiding it would hide nothing. */
   onPage: boolean;
+  /** On the page with the state's own words only. */
+  raw: boolean;
   slugs: string[];
 }
 
@@ -121,6 +124,7 @@ async function findItem(slug: string, itemId: string): Promise<Found | null> {
     target,
     sentences: [...new Set([...cited, ...(await savedSentences(target))])],
     onPage: shown !== undefined,
+    raw: shown !== undefined && shown.item.check !== 'passed',
     slugs: [page.slug, other?.slug, other?.owner_change?.other_slug].filter((slug) => slug !== undefined),
   };
 }
@@ -133,11 +137,38 @@ export async function hideSummary(slug: string, itemId: string, reason: string):
   return item.slugs;
 }
 
-/** Also hides the state's own sentences for an item whose AI summary is already hidden. Returns the slugs to purge. */
+export interface Live {
+  /** AI items that show. hideSummary() with the old id hides them all. */
+  summaries: { id: string; plain: string | null }[];
+  /** Whether the state's own words show, with or without an AI summary. */
+  stateText: boolean;
+}
+
+/**
+ * What the page shows now from the sentences this item cited. Its report may have been summarized
+ * again, which gives its items new ids. null: we don't know what it cited.
+ */
+export async function liveItems(slug: string, itemId: string): Promise<Live | null> {
+  const item = await findItem(slug, itemId);
+  if (!item || item.sentences.length === 0) return null;
+  const loaded = await loadFacility(item.slugs[0]!);
+  if (loaded?.found !== 'page') return null;
+  const citing = citingItems(loaded.page.record).filter(({ sentences }) => sentences.some((hash) => item.sentences.includes(hash)));
+  return {
+    summaries: citing.flatMap(({ item: { id, check, plain } }) => (check === 'passed' && !loaded.suppressed.includes(id) ? [{ id, plain }] : [])),
+    stateText: citing.some((c) => !hidesStateText(loaded.suppressed, c.item.id)),
+  };
+}
+
+/** Also hides the state's own sentences for an item whose AI summary is already hidden, or that has none. Returns the slugs to purge. */
 export async function hideStateText(slug: string, itemId: string): Promise<string[] | 'gone' | 'not unpublished'> {
   const item = await findItem(slug, itemId);
   if (!item || (!item.onPage && item.sentences.length === 0)) return 'gone';
-  if (!(await isHidden(item.target))) return 'not unpublished';
+  if (!(await isHidden(item.target))) {
+    const live = await liveItems(slug, itemId);
+    // Anyone can report an item under the wrong home. That home shows none of its text.
+    if (live ? live.summaries.length > 0 || !live.stateText : !item.raw) return 'not unpublished';
+  }
   const target = { ...item.target, id: stateTextKey(itemId) };
   // The line shown in its place says it had personal details, so that is the only reason.
   await hideCited(target, item.sentences, 'personal_info');
@@ -178,10 +209,33 @@ export interface HiddenStateText {
   slug: string | null;
   name: string | null;
   kind: FacilityKind | null;
+  /**
+   * Set when the page no longer has every sentence that was hidden. If the state reworded one, the new
+   * words may be showing. The value is for recheckedStateText, once the owner has looked.
+   */
+  recheck: string | null;
+  /** With `recheck`: the report's items that show the state's own words and have no AI summary. */
+  raw: { id: string; text: string }[];
+  /** False: not looked at today, because there are more than MAX_CHECKED homes. */
+  checked: boolean;
+}
+
+/** Homes whose pages are read per request. The Free plan allows 50 queries and 10 ms of CPU. */
+export const MAX_CHECKED = 8;
+
+/** Each hide's citedFingerprint() when the owner last looked, by facility and key. */
+async function lastRechecks(keys: string[]): Promise<Map<string, string>> {
+  const { results } = await env.DB.prepare(
+    `SELECT facility_id, object_id, details_json ->> 'seen' AS seen FROM moderation_log
+     WHERE object_type = 'ai_item' AND action = 'rechecked' AND object_id IN (SELECT value FROM json_each(?)) ORDER BY id`,
+  )
+    .bind(JSON.stringify(keys))
+    .all<{ facility_id: string; object_id: string; seen: string }>();
+  return new Map(results.map((r) => [`${r.facility_id} ${r.object_id}`, r.seen]));
 }
 
 /** Every item whose state text is hidden now, newest first. */
-export async function hiddenStateText(): Promise<HiddenStateText[]> {
+export async function hiddenStateText(now = Date.now()): Promise<HiddenStateText[]> {
   const { results } = await env.DB.prepare(
     `SELECT id, object_id, facility_id, created_at FROM suppressions
      WHERE object_type = 'ai_item' AND lifted_at IS NULL AND object_id LIKE ? ORDER BY id DESC`,
@@ -193,10 +247,73 @@ export async function hiddenStateText(): Promise<HiddenStateText[]> {
   )
     .bind(JSON.stringify(results.map((r) => r.facility_id)))
     .all<{ facility_id: string; slug: string; name: string; kind: FacilityKind }>();
+  const { results: saved } = await env.DB.prepare(
+    `SELECT facility_id, object_id FROM suppressions
+     WHERE object_type = 'ai_item' AND lifted_at IS NULL AND facility_id IN (SELECT value FROM json_each(?))`,
+  )
+    .bind(JSON.stringify(results.map((r) => r.facility_id)))
+    .all<Pick<SuppressionRow, 'facility_id' | 'object_id'>>();
+  const rechecks = await lastRechecks(results.map((r) => r.object_id));
+  // With too many homes for one request, each day looks at the next ones.
+  const homes = pages.toSorted((a, b) => (a.facility_id < b.facility_id ? -1 : 1));
+  const start = homes.length > MAX_CHECKED ? (Math.floor(now / 86_400_000) * MAX_CHECKED) % homes.length : 0;
+  const today = [...homes.slice(start), ...homes.slice(0, start)].slice(0, MAX_CHECKED);
+  const shown = new Map(
+    await Promise.all(
+      today.map(async ({ facility_id, slug }) => {
+        const record = (await findPage(slug))?.record;
+        const ids = saved.filter((s) => s.facility_id === facility_id).map((s) => s.object_id);
+        return [facility_id, record && { ids, cited: citingItems(record), suppressed: hiddenItems(ids, record) }] as const;
+      }),
+    ),
+  );
   return results.map(({ object_id, ...row }) => {
     const page = pages.find((p) => p.facility_id === row.facility_id);
-    return { ...row, item: itemOfKey(object_id), slug: page?.slug ?? null, name: page?.name ?? null, kind: page?.kind ?? null };
+    const item = itemOfKey(object_id);
+    const home = shown.get(row.facility_id);
+    const hidden: HiddenStateText = {
+      ...row, item, slug: page?.slug ?? null, name: page?.name ?? null, kind: page?.kind ?? null,
+      recheck: null, raw: [], checked: !page || home !== undefined,
+    };
+    if (!home) return hidden;
+    const prefix = sentencesPrefix(object_id);
+    const hashes = home.ids.flatMap((id) => (id.startsWith(prefix) ? id.slice(prefix.length).split(',') : []));
+    const onPage = new Set(home.cited.flatMap((c) => c.sentences));
+    // Without sentences it was hidden by its id only.
+    if (hashes.length > 0 ? hashes.every((hash) => onPage.has(hash)) : home.cited.some((c) => c.item.id === item)) return hidden;
+
+    let report = home.cited.filter((c) => item.startsWith(`${c.report}-`));
+    // A nursing home inspection's id can change, so then it could be any of them.
+    if (report.length === 0 && page?.kind === 'snf') report = home.cited;
+    const fingerprint = citedFingerprint(report);
+    if (rechecks.get(`${row.facility_id} ${object_id}`) === fingerprint) return hidden;
+    const raw = report
+      .filter((c) => c.item.check !== 'passed' && c.sentences.length > 0 && !hidesStateText(home.suppressed, c.item.id))
+      .map((c) => ({ id: c.item.id, text: c.item.source_sentences.map((s) => s.text).join(' ') }));
+    return { ...hidden, recheck: fingerprint, raw };
   });
+}
+
+/** Hides the state's words for a `raw` item of a hide that needs a recheck. `id` is that hide's. Returns the slugs to purge. */
+export async function hideRawText(id: number, itemId: string): Promise<string[] | 'gone' | 'not unpublished'> {
+  const facilityId = await env.DB.prepare("SELECT facility_id FROM suppressions WHERE id = ? AND object_type = 'ai_item' AND object_id LIKE ?")
+    .bind(id, STATE_TEXT_LIKE)
+    .first<string>('facility_id');
+  const slug = facilityId && (await env.PAGES.prepare('SELECT slug FROM facility_pages WHERE facility_id = ?').bind(facilityId).first<string>('slug'));
+  return slug ? hideStateText(slug, itemId) : 'gone';
+}
+
+/** The owner looked at a changed report. `seen` is the `recheck` they were shown, so a later change asks again. */
+export async function recheckedStateText(id: number, seen: string): Promise<'rechecked' | 'gone'> {
+  const row = await env.DB.prepare(
+    "SELECT facility_id, object_id FROM suppressions WHERE id = ? AND object_type = 'ai_item' AND object_id LIKE ? AND lifted_at IS NULL",
+  )
+    .bind(id, STATE_TEXT_LIKE)
+    .first<Pick<SuppressionRow, 'facility_id' | 'object_id'>>();
+  // Log rows can't be erased, so nothing but a fingerprint gets in.
+  if (!row || !/^[0-9a-f]{16}$/.test(seen)) return 'gone';
+  await ownerLog({ objectType: 'ai_item', objectId: row.object_id, action: 'rechecked', facilityId: row.facility_id, details: { seen } }).run();
+  return 'rechecked';
 }
 
 /** Like hideSummary. */

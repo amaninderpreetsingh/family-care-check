@@ -1,6 +1,7 @@
 # Common first names of California residents and care workers, in lower case.
 # Left out on purpose: names that are also everyday words or places (grace, rose, will, mark, may,
 # frank, hope, joy, jordan, virginia). Titles, roles and the model catch those.
+# tracy and guadalupe are in: rules.py lets the towns through.
 aaron
 abdul
 abigail
@@ -206,6 +207,7 @@ gloria
 gordon
 greg
 gregory
+guadalupe
 guillermo
 gurpreet
 gustavo
@@ -531,6 +533,7 @@ todd
 tom
 tommy
 tony
+tracy
 tricia
 trung
 tyler

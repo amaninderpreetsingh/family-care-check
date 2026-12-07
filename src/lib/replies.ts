@@ -6,10 +6,10 @@
 //   4. That address gets a link to reply to one review.
 //
 // A reply waits for the review_checks job, like a review. Nothing here changes a review.
+import { findPage } from './admin/hide';
 import { ownerLog } from './admin/modlog';
 import { hashToken, issueMagicLink, peekMagicLink, redeemMagicLink, saveEmail } from './auth/magic';
 import { decryptEmail, type Email } from './crypto/email';
-import { getFacilityBySlug } from './db/pages';
 import { getFacilityReviews, type PublicReview } from './db/reviews-read';
 import { EmailCapError } from './email/resend';
 import { env } from './env';
@@ -21,13 +21,6 @@ import { reportError } from './observability/sentry';
 export const MAX_REPLY = 2000;
 /** Long enough for an email that the owner reads after a weekend. */
 export const CODE_DAYS = 7;
-
-/** Also finds a page by an old slug. */
-export async function findPage(slug: string): Promise<FacilityPage | null> {
-  let result = await getFacilityBySlug(slug);
-  if (result?.found === 'alias') result = await getFacilityBySlug(result.slug);
-  return result?.found === 'page' ? result.page : null;
-}
 
 /**
  * The reviews a facility can still reply to. Only ones its page shows: a link to any other
@@ -152,10 +145,23 @@ export async function openReplyLink(token: string): Promise<{ contactId: number;
   return page && review ? { contactId: contact.id, page, review } : null;
 }
 
-/** Saves the reply for the checks. False if the link no longer works or the review has a reply. */
+/** What this link's contact already replied to its review. Also for a used link, until the nightly job deletes it. */
+export async function savedReply(token: string): Promise<string | null> {
+  return env.DB.prepare(
+    `SELECT f.body FROM magic_tokens t JOIN facility_replies f ON t.subject_id = f.contact_id || ':' || f.review_id
+     WHERE t.token_sha256 = ? AND t.purpose = 'facility_reply'`,
+  )
+    .bind(await hashToken(token))
+    .first<string>('body');
+}
+
+/**
+ * Saves the reply for the checks. False if the link no longer works or the review has another reply.
+ * Sending the same words again is fine: the first answer may have been lost on the way.
+ */
 export async function saveReply(token: string, body: string): Promise<boolean> {
   const link = await openReplyLink(token);
-  if (!link) return false;
+  if (!link) return (await savedReply(token)) === body;
   // review_id is unique, so of two replies sent at once only one is saved.
   const saved = await env.DB.prepare(
     'INSERT INTO facility_replies (review_id, contact_id, body) VALUES (?, ?, ?) ON CONFLICT (review_id) DO NOTHING RETURNING id',
@@ -163,6 +169,7 @@ export async function saveReply(token: string, body: string): Promise<boolean> {
     .bind(link.review.id, link.contactId, body)
     .first();
   // Used up last, so if saving fails they can press Send again.
-  if (saved) await redeemMagicLink(token, 'facility_reply');
-  return saved !== null;
+  if (!saved) return (await savedReply(token)) === body;
+  await redeemMagicLink(token, 'facility_reply');
+  return true;
 }

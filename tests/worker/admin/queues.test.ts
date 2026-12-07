@@ -2,6 +2,7 @@ import type { APIContext } from 'astro';
 import { beforeEach, expect, test } from 'vitest';
 import newLicense from '../../../fixtures/pages/facilities/atria-foster-square-new.json';
 import oldLicense from '../../../fixtures/pages/facilities/atria-foster-square-old.json';
+import { hideStateText, liveItems } from '../../../src/lib/admin/hide';
 import { correctionQueue, openReports, publicCorrections } from '../../../src/lib/admin/queues';
 import { getFacilityReviews } from '../../../src/lib/db/reviews-read';
 import { env } from '../../../src/lib/env';
@@ -101,7 +102,7 @@ test('a reported AI summary is removed only if the page shows it', async () => {
   const madeUp = await report('ai_item', 'ann@example.org', 'user', 'other');
   const real = await report('ai_item', OLD_ITEM, 'user', 'summary_wrong');
   const remove = (id: string) => resolve({ queue: 'reports', id, action: 'remove', note: 'Wrong date', reason: 'summary_wrong' });
-  expect(await remove(madeUp)).toBe('gone');
+  expect(await remove(madeUp)).toBe('not found');
   expect(await logged('ai_item', 'ann@example.org')).toEqual([]);
 
   // Another report of the same item, saved under the old license, still says it was removed.
@@ -109,6 +110,29 @@ test('a reported AI summary is removed only if the page shows it', async () => {
   expect(await loadFacility(NEW)).toMatchObject({ suppressed: [OLD_ITEM] });
   await report('ai_item', OLD_ITEM, 'user', 'other');
   expect((await openReports()).reports.map((r) => r.hidden)).toEqual([null, 'summary_wrong']);
+});
+
+test('a reported summary that was written again is removed only after the owner has seen the new one', async () => {
+  // Reported under an id the page no longer has. The spot_check job copied what it cited.
+  const was = `${OLD_ITEM}-before`;
+  const { source_sentences } = oldLicense.record.rcfe_reports.find((r) => r.id === '415600980-18')!.items[0]!;
+  const json = JSON.stringify({ kind: 'summary', facility_slug: NEW, item_id: was, source_sentences });
+  await env.PAGES.prepare("INSERT INTO spot_check_items (id, sample_date, json) VALUES ('was', '2026-12-01', ?)").bind(json).run();
+  const id = await report('ai_item', was, 'user', 'summary_wrong');
+  const remove = (live?: string) =>
+    resolve({ queue: 'reports', id, action: 'remove', note: 'Wrong date', reason: 'summary_wrong', ...(live && { live }) });
+
+  expect(await liveItems(NEW, was)).toMatchObject({ summaries: [{ id: OLD_ITEM }], stateText: true });
+  for (const seen of [undefined, 'an-older-one']) expect(await remove(seen)).toBe('written again');
+  expect(await loadFacility(NEW)).toMatchObject({ suppressed: [] });
+  expect(await remove(OLD_ITEM)).toBe('purged');
+  expect(await loadFacility(NEW)).toMatchObject({ suppressed: [was, OLD_ITEM] });
+
+  // "Gone" only once the state's own words are off the site too.
+  await env.DB.prepare("UPDATE reports SET status = 'open'").run();
+  expect(await remove()).toBe('state text only');
+  await hideStateText(NEW, was);
+  expect(await remove()).toBe('gone');
 });
 
 test('/corrections shows the owner’s note for a corrected request, and nothing the sender wrote', async () => {

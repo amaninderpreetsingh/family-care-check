@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import atria from '../../../fixtures/pages/facilities/atria-foster-square-new.json';
 import { env } from '../../../src/lib/env';
 import type { DevOutboxRow, FacilityContactRow, FacilityReplyRow } from '../../../src/lib/models/app';
-import { openReplyLink } from '../../../src/lib/replies';
+import { openReplyLink, savedReply } from '../../../src/lib/replies';
 import { POST as contacts } from '../../../src/pages/admin/api/contacts';
 import * as replyRoute from '../../../src/pages/api/facility-reply';
 import { POST as report } from '../../../src/pages/api/reports';
@@ -109,8 +109,13 @@ test('a review gets one reply, which waits for the checks', async () => {
 
   expect(await send(token, '  ')).toBe(400);
   const twice = await Promise.all([send(token, 'We are sorry.'), send(token, 'We are sorry.')]);
-  expect(twice.sort()).toEqual([201, 410]);
+  // Also the answer to a retry, when the first answer was lost. Other words were not saved, so they get an error.
+  expect(twice).toEqual([201, 201]);
+  expect(await send(token, ' We are sorry. ')).toBe(201);
+  expect(await send(token, 'Changed.')).toBe(410);
   expect(await send(second, 'Again.')).toBe(410);
+  expect(await savedReply(token)).toBe('We are sorry.');
+  expect(await savedReply('0'.repeat(64))).toBeNull();
   expect(await rows<FacilityReplyRow>('facility_replies')).toMatchObject([
     { review_id: review, contact_id: Number(id), body: 'We are sorry.', status: 'awaiting_checks', published_at: null },
   ]);

@@ -2,8 +2,9 @@
 // form posts from other sites.
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
+import { findPage } from '../../../lib/admin/hide';
 import { emailSchema } from '../../../lib/crypto/email';
-import { addContact, findPage, getContact, newCode, revokeContact, sendLink, verifyContact } from '../../../lib/replies';
+import { addContact, getContact, newCode, revokeContact, sendLink, verifyContact } from '../../../lib/replies';
 
 /** "{contact id}.{code}", until the browser closes. In the URL, the code would end up in logs. */
 export const CODE_COOKIE = 'fcc-contact-code';

@@ -2,8 +2,8 @@
 // Open reports about reviews and AI summaries, from /correction.
 import Alert from '../../components/ui/Alert.astro';
 import AdminLayout from '../../layouts/AdminLayout.astro';
-import { hiddenStateText } from '../../lib/admin/hide';
-import { dayOf, MAX_NOTE, openReports, removalReasons, type ReportResult } from '../../lib/admin/queues';
+import { hiddenStateText, MAX_CHECKED } from '../../lib/admin/hide';
+import { dayOf, MAX_NOTE, openReports, removalReasons, type ReportResult, writtenAgain } from '../../lib/admin/queues';
 import { env } from '../../lib/env';
 import { formatDate } from '../../lib/facility/freshness';
 import type { ReportRow } from '../../lib/models/app';
@@ -29,12 +29,16 @@ const RESULTS: Record<ReportResult, { kind: 'good' | 'caution' | 'serious'; titl
   'no note': { kind: 'serious', title: 'Not saved', text: `Write a note of up to ${MAX_NOTE} characters, with no email address in it.` },
   'no reason': { kind: 'serious', title: 'Not removed', text: 'Choose the rule it breaks. Being negative is not a reason to remove a review.' },
   gone: { kind: 'serious', title: 'Not removed', text: 'It isn’t on the site any more. You can close the report without removing anything.' },
+  'state text only': { kind: 'caution', title: 'Nothing to remove', text: 'The AI summary isn’t on the site any more, but the state’s own text for it is. Check the facility page for personal details before you close the report.' },
+  'not found': { kind: 'serious', title: 'Not removed', text: 'We can’t find this item. It may have been written again in other words, so check the facility page before you close the report.' },
+  'written again': { kind: 'caution', title: 'Not removed yet', text: 'This summary was written again, so the words on the site are new. Read them, then remove them if they are wrong too.' },
 };
 
 /** Set by /admin/api/suppress, for the state's own text. */
 function stateTextResult(did: string, result: string): (typeof RESULTS)[ReportResult] {
+  if (result === 'rechecked') return { kind: 'good', title: 'Marked as rechecked', text: 'We’ll ask again if the page’s reports change.' };
   const title = did === 'show-state-text' ? 'State’s text shown again' : 'State’s text hidden';
-  if (result === 'purged') return { kind: 'good', title, text: 'The AI summary stays off the site.' };
+  if (result === 'purged') return { kind: 'good', title, text: 'An AI summary of it stays off the site.' };
   if (result === 'failed' || result === 'not configured') {
     return { kind: 'caution', title, text: 'Visitors may see the old version for up to 1 hour, because we couldn’t clear the saved copy of the page.' };
   }
@@ -51,8 +55,10 @@ const about = /^\d{1,15}$/.test(id) ? `Report ${id}: ` : '';
 const notPurged = asked === 'failed' || asked === 'not configured';
 // A removed report leaves the list below, so its message offers to hide the state's text too.
 const offer =
-  about !== '' && (notPurged || (asked === 'purged' && !did)) &&
+  about !== '' && (notPurged || ((asked === 'purged' || asked === 'state text only') && !did)) &&
   (await env.DB.prepare("SELECT 1 FROM reports WHERE id = ? AND object_type = 'ai_item'").bind(Number(id)).first()) !== null;
+
+const live = asked === 'written again' && !did && about !== '' ? await writtenAgain(Number(id)) : [];
 
 const items = reports.map((report) => {
   const labels: Record<string, string> = report.object_type === 'review' ? REVIEW_REASONS : ITEM_REASONS;
@@ -77,6 +83,33 @@ const items = reports.map((report) => {
         {!did && <p>The state’s own text for this item is still on the site. Hide it only if it has personal details.</p>}
         <input type="hidden" name="report" value={id} />
         <button class="btn btn--secondary" type="submit" name="action" value="hide-state-text">{did ? 'Try again' : 'Also hide the state’s text for this item'}</button>
+      </form>
+    )}
+    {live.length > 0 && (
+      <form method="post" action="/admin/api/resolve" data-report>
+        {live.map((item) => (
+          <>
+            <p class="sourced__plain">{item.plain}</p>
+            <input type="hidden" name="live" value={item.id} />
+          </>
+        ))}
+        <input type="hidden" name="queue" value="reports" />
+        <input type="hidden" name="id" value={id} />
+        <div class="field">
+          <label class="label" for="live-note">Your note</label>
+          <span class="hint" id="live-note-hint">Saved for good in the log. No names, email addresses or review text.</span>
+          <textarea class="textarea" id="live-note" name="note" rows="2" maxlength={MAX_NOTE} required aria-describedby="live-note-hint"></textarea>
+        </div>
+        <div class="field">
+          <label class="label" for="live-reason">Reason to remove it</label>
+          <div class="btn-row">
+            <select class="select" id="live-reason" name="reason" autocomplete="off">
+              <option value="">Choose a reason</option>
+              {Object.entries(removalReasons('ai_item') ?? {}).map(([value, label]) => <option value={value}>{label}</option>)}
+            </select>
+            <button class="btn btn--secondary" type="submit" name="action" value="remove">Remove the new summary</button>
+          </div>
+        </div>
       </form>
     )}
   </Alert>}
@@ -148,12 +181,36 @@ const items = reports.map((report) => {
     stateTexts.length > 0 && (
       <section aria-labelledby="state-text">
         <h2 id="state-text">State’s text we hid: {stateTexts.length}</h2>
+        {stateTexts.some((hidden) => !hidden.checked) && <p>We check {MAX_CHECKED} homes a day for changed reports. The others are checked on the next days.</p>}
         {stateTexts.map((hidden) => (
+          <>
+          {hidden.recheck && (
+            <Alert kind="serious" title="A report you hid text in has changed: recheck" heading="h3">
+              <p>The state’s new words may show what you hid. Read <a href={`/facility/${hidden.slug}`}>{hidden.name}</a>, item {hidden.item}. If the details are back in an AI summary, report it from the page, then remove it and hide its text here.</p>
+              {hidden.raw.length > 0 && <p>These parts of the report have no AI summary. Hide one only if it has personal details.</p>}
+              {hidden.raw.map((item) => (
+                <form class="field" method="post" action="/admin/api/resolve">
+                  <blockquote class="sourced__quote" id={`raw-${hidden.id}-${item.id}`}>{item.text}</blockquote>
+                  <input type="hidden" name="queue" value="state-text" />
+                  <input type="hidden" name="id" value={hidden.id} />
+                  <input type="hidden" name="item" value={item.id} />
+                  <button class="btn btn--secondary" type="submit" name="action" value="hide" aria-describedby={`raw-${hidden.id}-${item.id}`}>Hide the state’s text</button>
+                </form>
+              ))}
+              <form method="post" action="/admin/api/resolve">
+                <input type="hidden" name="queue" value="state-text" />
+                <input type="hidden" name="id" value={hidden.id} />
+                <input type="hidden" name="seen" value={hidden.recheck} />
+                <button class="btn btn--secondary" type="submit" name="action" value="rechecked" aria-describedby={`hidden-${hidden.id}`}>I rechecked it</button>
+              </form>
+            </Alert>
+          )}
           <form method="post" action="/admin/api/suppress">
             <p id={`hidden-${hidden.id}`}>{hidden.slug ? <a href={`/facility/${hidden.slug}`}>{hidden.name}</a> : 'A place no longer on the site'}, item {hidden.item}, hidden {formatDate(dayOf(hidden.created_at))}</p>
             <input type="hidden" name="hidden" value={hidden.id} />
             <button class="btn btn--secondary" type="submit" name="action" value="show-state-text" aria-describedby={`hidden-${hidden.id}`}>Undo: show the state’s text again</button>
           </form>
+          </>
         ))}
       </section>
     )

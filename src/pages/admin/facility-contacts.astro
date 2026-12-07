@@ -3,10 +3,11 @@
 import Alert from '../../components/ui/Alert.astro';
 import PhoneLink from '../../components/ui/PhoneLink.astro';
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import { findPage } from '../../lib/admin/hide';
 import { env } from '../../lib/env';
 import { formatDate } from '../../lib/facility/freshness';
 import type { FacilityContactRow } from '../../lib/models/app';
-import { CODE_DAYS, findPage, getContact, isCode, openReviews } from '../../lib/replies';
+import { CODE_DAYS, getContact, isCode, openReviews } from '../../lib/replies';
 import { CONTACT_EMAIL } from '../about/data.astro';
 import { CODE_COOKIE } from './api/contacts';
 
@@ -29,7 +30,8 @@ const RESULTS: Record<string, { kind: 'good' | 'serious'; title: string; text: s
 };
 
 const params = Astro.url.searchParams;
-const result = RESULTS[params.get('result') ?? ''];
+const asked = params.get('result') ?? '';
+const result = Object.hasOwn(RESULTS, asked) ? RESULTS[asked] : undefined;
 const contact = await getContact(Number(params.get('contact')));
 const page = contact && (await findPage(contact.facility_slug));
 const reviews = contact ? await openReviews(page, contact) : [];

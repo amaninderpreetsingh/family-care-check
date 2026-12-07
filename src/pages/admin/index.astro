@@ -4,10 +4,12 @@ import ResponsiveTable from '../../components/ui/ResponsiveTable.astro';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { FEATURES, getCosts, isFeature, MAX_CAP } from '../../lib/admin/costs';
 import { ago, days, missedChecks, staleness } from '../../lib/admin/freshness';
+import { hiddenStateText } from '../../lib/admin/hide';
 import { getFreshness } from '../../lib/db/pages';
 import { formatDate } from '../../lib/facility/freshness';
 
-const [sources, costs] = await Promise.all([getFreshness(), getCosts()]);
+const [sources, costs, stateTexts] = await Promise.all([getFreshness(), getCosts(), hiddenStateText()]);
+const recheck = stateTexts.filter((hidden) => hidden.recheck !== null).length;
 
 const missed = missedChecks(sources);
 const freshnessRows = sources.map((source) => {
@@ -39,12 +41,19 @@ const savedCap = isFeature(saved) ? costs.find((c) => c.feature === saved) : und
 ---
 
 <AdminLayout title="Overview" current="/admin">
+  {
+    recheck > 0 && (
+      <Alert kind="serious" title="A report you hid text in has changed: recheck">
+        <p>The state’s new words may show what you hid. <a href="/admin/reports#state-text">{recheck === 1 ? 'See the report to recheck' : `See the ${recheck} reports to recheck`}</a></p>
+      </Alert>
+    )
+  }
   <section aria-labelledby="freshness">
     <h2 id="freshness">How fresh the data is</h2>
     {
       missed !== null && (
-        <Alert kind="serious" title={`The daily check hasn’t run for ${days(missed)}`} heading="h3">
-          <p>The jobs on the Mac may have stopped. Newer problems won’t show below.</p>
+        <Alert kind="serious" title={missed.names.length > 0 ? 'The daily check is missing some sources' : `The daily check hasn’t run for ${days(missed.days)}`} heading="h3">
+          <p>{missed.names.length > 0 ? `Not checked for ${days(missed.days)} or more: ${missed.names.join('; ')}.` : 'The jobs on the Mac may have stopped.'} Newer problems won’t show below.</p>
         </Alert>
       )
     }
@@ -64,7 +73,7 @@ const savedCap = isFeature(saved) ? costs.find((c) => c.feature === saved) : und
 
   <section aria-labelledby="costs">
     <h2 id="costs">What live features cost</h2>
-    <p>At launch nothing here should cost money: photos are read on the visitor’s device, and web-review summaries are off.</p>
+    <p>At launch nothing here should cost money: photos are read on the visitor’s device, and web-review summaries aren’t part of the site yet.</p>
     <ResponsiveTable
       caption="Uses and cost against the caps"
       columns={[

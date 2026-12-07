@@ -35,12 +35,16 @@ export function citedSentences(report: string, { source_sentences }: Pick<Checke
   return [...new Set(hashes)];
 }
 
-/** Every finding and report item, with the sentences it cites. */
+/** Every finding and report item, with its inspection's or report's id and the sentences it cites. */
 export const citingItems = ({ inspections, rcfe_reports }: FacilityRecord) => [
   // A state inspection's id comes from one of its fines, which can change. The report's address doesn't.
-  ...inspections.flatMap((i) => i.findings.map((item) => ({ item, sentences: citedSentences(item.source_url, item) }))),
-  ...rcfe_reports.flatMap((r) => r.items.map((item) => ({ item, sentences: citedSentences(r.id, item) }))),
+  ...inspections.flatMap((i) => i.findings.map((item) => ({ report: i.id, item, sentences: citedSentences(item.source_url, item) }))),
+  ...rcfe_reports.flatMap((r) => r.items.map((item) => ({ report: r.id, item, sentences: citedSentences(r.id, item) }))),
 ];
+
+/** Changes when any sentence that these items cite does. */
+export const citedFingerprint = (items: { sentences: string[] }[]) =>
+  createHash('sha256').update([...new Set(items.flatMap((c) => c.sentences))].sort().join()).digest('hex').slice(0, 16);
 
 /** What the second suppression's object_id starts with. `key` is an item's id or its stateTextKey(). */
 export const sentencesPrefix = (key: string) => key + SENTENCES;

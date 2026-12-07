@@ -5,14 +5,16 @@ import Alert from '../../components/ui/Alert.astro';
 import Turnstile from '../../components/ui/Turnstile.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { LINK_EXPIRED } from '../../lib/auth/magic';
-import { MAX_REPLY, openReplyLink } from '../../lib/replies';
+import { MAX_REPLY, openReplyLink, savedReply } from '../../lib/replies';
 import '../../styles/pages/facility-families.css';
 import '../../styles/pages/share.css';
 import { CONTACT_EMAIL } from '../about/data.astro';
 
 const { token = '' } = Astro.params;
 const link = await openReplyLink(token);
-const title = link ? 'Reply to a review' : LINK_EXPIRED.title;
+// They may be back because the answer to Send was lost.
+const saved = !link && (await savedReply(token)) !== null;
+const title = link ? 'Reply to a review' : saved ? 'Reply saved' : LINK_EXPIRED.title;
 ---
 
 <BaseLayout title={title} robots="noindex" analytics={false}>
@@ -56,6 +58,11 @@ const title = link ? 'Reply to a review' : LINK_EXPIRED.title;
               </form>
               <p class="small">A reply doesn’t remove or change the review. If the review breaks our guidelines, <a href={`/correction?f=${link.page.slug}&review=${link.review.id}`}>report it</a>.</p>
             </div>
+          </>
+        ) : saved ? (
+          <>
+            <p class="lead">We have your reply to this review. You don’t need to do anything else.</p>
+            <div class="btn-row"><a class="btn btn--primary" href="/">Go to the home page</a></div>
           </>
         ) : (
           <>

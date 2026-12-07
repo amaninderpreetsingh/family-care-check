@@ -32,6 +32,14 @@ test('moderation_log rows can be added but never changed, deleted or replaced', 
   expect(results).toEqual([{ id: 1, actor: 'owner' }, { id: 2, actor: 'owner' }]);
 });
 
+test('a moderation_log id below 1 is refused, so it can’t block the rows that follow', async () => {
+  const add = (id: string) =>
+    env.DB.prepare(`INSERT INTO moderation_log (${id && 'id, '}actor, object_type, object_id, action) VALUES (${id && `${id}, `}'owner', 'review', '9', 'held')`).run();
+  for (const id of ['-1', '0']) await expect(add(id)).rejects.toThrow('moderation_log ids start at 1');
+  await add('');
+  expect(await env.DB.prepare('SELECT min(id) > 0 AS ok FROM moderation_log').first('ok')).toBe(1);
+});
+
 test('a review can only be removed or hidden for a guideline reason, and being negative is not one', async () => {
   await env.DB.prepare(
     `INSERT INTO reviews (id, submission_id, facility_id, facility_slug, relationship, body)

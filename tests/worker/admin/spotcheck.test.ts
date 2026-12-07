@@ -6,6 +6,7 @@ import { hiddenStateText } from '../../../src/lib/admin/hide';
 import { getFacilityReviews } from '../../../src/lib/db/reviews-read';
 import { env } from '../../../src/lib/env';
 import { loadFacility } from '../../../src/lib/facility/load';
+import { POST as resolve } from '../../../src/pages/admin/api/resolve';
 import { POST } from '../../../src/pages/admin/api/suppress';
 
 const NEW = 'atria-at-foster-square-foster-city-ca';
@@ -116,6 +117,10 @@ test('the state’s text is hidden on both license pages only when asked, and un
   const id = await sample('summary', NEW, item);
   const hideText = { id, action: 'hide-state-text' };
   expect(await press(hideText)).toBe('not unpublished');
+  // An item reported under a home whose page doesn't show it.
+  const wrongHome = await sample('summary', OLD, '415601223-2-1', [{ id: 's1', text: 'On the new license’s page only.' }]);
+  expect(await press({ id: wrongHome, action: 'hide-state-text' })).toBe('not unpublished');
+  expect(await suppressions()).toEqual([]);
   await unpublish(id, 'summary_wrong');
   for (const slug of [NEW, OLD]) expect(await hiddenOn(slug)).toEqual([item]);
 
@@ -186,6 +191,81 @@ test('a hide survives a new summary of the report, for the items that cite the s
   expect(await unpublish(id, 'personal_info')).toBe('purged');
   for (const slug of [NEW, OLD]) expect(await hiddenOn(slug)).toEqual([item, `${item}-new`]);
   expect(await unpublish(await sample('summary', OLD, `${unrelated}-older`), 'personal_info')).toBe('gone');
+  await env.PAGES.prepare('DELETE FROM facility_pages').run();
+});
+
+test('when the state rewords a report with hidden text, the owner is asked to recheck until they have', async () => {
+  const item = '415600980-18-1';
+  const id = await sample('summary', OLD, item);
+  await unpublish(id, 'personal_info');
+  await press({ id, action: 'hide-state-text' });
+  const recheck = async () => (await hiddenStateText())[0]!.recheck;
+  expect(await recheck()).toBeNull();
+
+  const reword = async (text: string) => {
+    const copy = structuredClone(oldLicense);
+    const changed = copy.record.rcfe_reports.find((r) => r.id === '415600980-18')!.items[0]!;
+    Object.assign(changed, { id: `${item}-new`, source_sentences: [{ id: 's1', text }] });
+    await env.PAGES.prepare('DELETE FROM facility_pages WHERE slug = ?').bind(OLD).run();
+    await savePage(copy);
+  };
+  await reword('Reworded by the state.');
+  // The hide has lapsed.
+  expect(await hiddenOn(OLD)).not.toContain(`${item}-new#state-text`);
+  const seen = await recheck();
+  expect(seen).toMatch(/^[0-9a-f]{16}$/);
+
+  const done = async (value: string) => {
+    const form = { queue: 'state-text', action: 'rechecked', id: String((await hiddenStateText())[0]!.id), seen: value };
+    const request = new Request('https://example.test/admin/api/resolve', { method: 'POST', body: new URLSearchParams(form) });
+    const redirect = (location: string) => new Response(null, { status: 303, headers: { Location: location } });
+    return ((await resolve({ request, redirect } as unknown as APIContext)) as Response).headers.get('Location');
+  };
+  expect(await done('ann@example.org')).toContain('result=gone');
+  expect(await recheck()).toBe(seen);
+  expect(await done(seen!)).toContain('result=rechecked');
+  expect(await recheck()).toBeNull();
+  // The hide itself stays, and the next change asks again.
+  expect(await hiddenOn(OLD)).toContain(`${item}#state-text`);
+  await reword('Reworded a second time.');
+  expect(await recheck()).not.toBeNull();
+  await env.PAGES.prepare('DELETE FROM facility_pages').run();
+});
+
+test('reworded text with no AI summary can be hidden from the recheck alert, on both license pages, and undone', async () => {
+  const item = '415600980-18-1';
+  const raw = '415600980-18-s1';
+  const id = await sample('summary', OLD, item);
+  await unpublish(id, 'personal_info');
+  await press({ id, action: 'hide-state-text' });
+
+  const reworded = <T extends typeof newLicense | typeof oldLicense>(page: T): T => {
+    const copy = structuredClone(page);
+    const changed = copy.record.rcfe_reports.find((r) => r.id === '415600980-18')!.items[0]!;
+    Object.assign(changed, { id: raw, check: 'pending', plain: null, quotes: [], source_sentences: [{ id: 's1', text: 'The state’s new words.' }] });
+    return copy;
+  };
+  await env.PAGES.prepare('DELETE FROM facility_pages').run();
+  await savePage(reworded(newLicense));
+  await savePage(reworded(oldLicense));
+  const [lapsed] = await hiddenStateText();
+  expect(lapsed!.raw).toEqual([{ id: raw, text: 'The state’s new words.' }]);
+
+  cloudflare.mockClear();
+  const form = { queue: 'state-text', action: 'hide', id: String(lapsed!.id), item: raw };
+  const request = new Request('https://example.test/admin/api/resolve', { method: 'POST', body: new URLSearchParams(form) });
+  const redirect = (location: string) => new Response(null, { status: 303, headers: { Location: location } });
+  const response = (await resolve({ request, redirect } as unknown as APIContext)) as Response;
+  expect(response.headers.get('Location')).toBe('/admin/reports?did=hide-state-text&result=purged');
+  for (const slug of [NEW, OLD]) expect(await hiddenOn(slug)).toContain(`${raw}#state-text`);
+  expect(new Set(purged())).toEqual(new Set([`/facility/${NEW}`, `/facility/${OLD}`]));
+  expect(await logged('ai_item', `${raw}#state-text`)).toMatchObject([{ action: 'suppressed', reason: 'personal_info' }]);
+
+  const [hidden, first] = await hiddenStateText();
+  expect(hidden).toMatchObject({ item: raw, recheck: null });
+  expect(first!.raw).toEqual([]);
+  expect(await press({ action: 'show-state-text', hidden: String(hidden!.id) })).toBe('purged');
+  for (const slug of [NEW, OLD]) expect(await hiddenOn(slug)).not.toContain(`${raw}#state-text`);
   await env.PAGES.prepare('DELETE FROM facility_pages').run();
 });
 

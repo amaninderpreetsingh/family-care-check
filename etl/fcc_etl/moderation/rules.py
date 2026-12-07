@@ -87,6 +87,20 @@ _TITLED = re.compile(
     rf"|\b(?i:{_ROLES}|{_KIN})[ \t]+(?P<role>{_NAME})"
     rf"|\b(?i:named|name is|name was|name's)[ \t]+(?P<named>{_NAME})"
 )
+# "dr patel" and "DR. PATEL", but only where a name is likely: at the start of a clause or after one of
+# these words. "Her primary dr ignored us" is a doctor with no name.
+_DOCTOR = re.compile(
+    r"(?:(?:^|[.!?,;:(\n]) ?|\b(?:for|by|with|from|to|told|asked|saw|see|named|is|was) )"
+    r"dr\b\.? ([a-z]{2,})(?![a-z]|'t\b)",  # not "dr didn't", but "dr muñoz"
+    re.IGNORECASE,
+)
+_NOT_DOCTORS = frozenset(
+    """
+    appointment appointments office offices order orders visit visits note notes near multiple several twice
+    immediately today tomorrow yesterday says refuses ignores lied gave took saw
+    made kept wrote put ran hung quit
+    """.split()
+)
 # Capitalised words that can follow "nurse" or "my mother" without being a name.
 _NOT_NAMES = frozenset(
     """
@@ -106,6 +120,10 @@ _NOT_NAMES = frozenset(
 )
 # San Jose, Santa Rosa, St. Joseph, Loma Linda.
 _PLACE_BEFORE = frozenset("san santa st saint loma yorba".split())
+# First names that are also California towns: "in Tracy", "near Guadalupe", "Tracy, CA".
+_TOWNS = frozenset(["tracy", "guadalupe"])
+_TOWN_BEFORE = frozenset(["in", "near", "outside"])
+_TOWN_AFTER = frozenset(["ca", "california", "location", "area"])
 _HOME_WORDS = frozenset(
     "home homes house care center centre villa manor place lodge living residence residences gardens garden"
     " terrace hospital healthcare rehabilitation rehab nursing senior seniors assisted guest board".split()
@@ -116,9 +134,17 @@ _WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*")
 # A diagnosis or a medicine, in a sentence about one person. What happened in their care (a fall,
 # a bedsore, an infection) is the review itself, and stays: "Say 'after a fall', not a diagnosis."
 
+# In small letters "aids" is mostly hearing aids, or aides misspelled. So only "he has aids" at the
+# end of a clause, or after words about an illness.
+_AIDS = (
+    rf"(?:{_KIN}|he|she|i|who|resident|patient|man|woman)\s+(?:has|had|have|got)\s+aids"
+    r"(?=\s*(?:[,;:)]|-|$|(?:and|but|so|because|since|too|now)\b))"
+    r"|(?:diagnosed|living|lives|lived|sick|ill)\s+with\s+aids"
+    r"|(?:suffers|suffering|suffered|died|dying|die)\s+(?:from|of)\s+aids"
+)
 _HEALTH = re.compile(
     r"(?P<general>\b(?:residents|patients|people|those|others|seniors)\s+(?:living\s+)?(?:with|who\s+ha(?:ve|d))\s+)?"
-    rf"\b(?:{_any_of(_words('health'))}|(?<!hearing )(?<!nurse )(?-i:AIDS))\b(?:'s)?"
+    rf"\b(?:{_any_of(_words('health'))}|(?<!hearing )(?<!nurse )(?-i:AIDS)|{_AIDS})\b(?:'s)?"
     r"(?!\s+(?:unit|units|wing|ward|floor|care|program|training|patients|residents|section|side|building|area)\b)",
     re.IGNORECASE,
 )
@@ -177,6 +203,11 @@ def _has_name(text: str, slug: str) -> bool:
     for match in _TITLED.finditer(text):
         if match[match.lastgroup].lower() not in _NOT_NAMES:
             return True
+    for match in _DOCTOR.finditer(text):
+        word = match[1].lower()
+        # "dr refused", "dr not listening"
+        if word not in _NOT_NAMES | _NOT_DOCTORS and not word.endswith(("ed", "ing")):
+            return True
     folded = unicodedata.normalize("NFKD", text.lower())  # josé is in the list as jose
     words = _WORD.findall("".join(char for char in folded if not unicodedata.combining(char)))
     slug_words = slug.split("-")
@@ -185,9 +216,20 @@ def _has_name(text: str, slug: str) -> bool:
             continue
         if i and words[i - 1] in _PLACE_BEFORE:
             continue
+        if word in _TOWNS and _is_town(words, i):
+            continue
         if not _in_facility_name(words, i, slug_words):
             return True
     return False
+
+
+def _is_town(words: list[str], i: int) -> bool:
+    before, after = words[max(i - 2, 0) : i], words[i + 1 : i + 2]
+    return (
+        not _TOWN_BEFORE.isdisjoint(before[-1:])
+        or not _TOWN_AFTER.isdisjoint(after)
+        or before == ["lady", "of"]  # Our Lady of Guadalupe
+    )
 
 
 def _in_facility_name(words: list[str], i: int, slug: list[str]) -> bool:
