@@ -1,0 +1,63 @@
+---
+// A guide is src/content/guides/{slug}.md. Its ## headings make the contents list.
+// does-medicare-pay-for-assisted-living.md shows the HTML for a panel, "Show more", a glossary term and a help line.
+import type { GetStaticPaths } from 'astro';
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import GuideToc from '../../components/guide/GuideToc.astro';
+import Related from '../../components/guide/Related.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../lib/facility/freshness';
+import { article } from '../../lib/seo/jsonld';
+import '../../styles/components/ui-a.css';
+import '../../styles/components/ui-b.css';
+import '../../styles/pages/guide.css';
+
+export const prerender = true;
+
+export const getStaticPaths = (async () =>
+  (await getCollection('guides')).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  entry: CollectionEntry<'guides'>;
+}
+
+const { entry } = Astro.props;
+const { title, description, last_reviewed, reviewer, related, sources } = entry.data;
+const { Content, headings } = await render(entry);
+const path = `/guides/${entry.id}`;
+
+const toc = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text }));
+if (related.length > 0) toc.push({ id: 'related', label: 'Related' });
+
+// Guides are checked every 3 months.
+const [year = 0, month = 0] = last_reviewed.split('-').map(Number);
+const nextCheck = new Date(Date.UTC(year, month - 1 + 3)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout title={title} description={description} canonical={path} nav="/guides" jsonLd={[article({ headline: title, path, dateModified: last_reviewed })]}>
+  <div class="wrap page-top">
+    <BackLink href="/guides">All guides</BackLink>
+    <div class="intro">
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <div class="guide-listen no-print">
+        <button class="btn btn--secondary" type="button" data-read-aloud aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-speaker"></use></svg><span data-read-label>Read aloud</span></button>
+        <p class="read-status no-read" data-read-status role="status"></p>
+      </div>
+      <p class="data-date">Last reviewed {formatDate(last_reviewed)}. Next check due {nextCheck}.</p>
+      {reviewer && <p class="reviewed"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check" /></svg><span>Reviewed by {reviewer.name}, {reviewer.role}.</span></p>}
+    </div>
+    <div class="layout">
+      <GuideToc items={toc} />
+      <div class="content">
+        <Content />
+        {related.length > 0 && <Related links={related} />}
+        <p class="small">Sources: {sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url}>{s.title}</a></>)}. Not medical, legal or financial advice.</p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

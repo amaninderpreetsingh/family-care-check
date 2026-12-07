@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import BackLink from '../../components/ui/BackLink.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/guide.css';
+
+export const prerender = true;
+
+const guides = (await getCollection('guides')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'en'));
+---
+
+<BaseLayout title="Guides" description="Short, plain-English guides for California families to nursing homes, assisted living and who pays." canonical="/guides">
+  <div class="wrap page-top">
+    <BackLink href="/">Home</BackLink>
+    <div class="intro">
+      <h1>Guides</h1>
+      <p class="lead">Short answers in plain English, with the sources and the date we last reviewed them.</p>
+    </div>
+    <ul class="option-list">
+      {
+        guides.map(({ id, data }) => (
+          <li><a class="option" href={`/guides/${id}`}><span class="option__title">{data.title}</span> <span class="option__text">{data.description}</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chev-right" /></svg></a></li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
