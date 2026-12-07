@@ -1,0 +1,132 @@
+name: Deploy
+run-name: Deploy ${{ inputs.dry_run && '(dry run) ' || '' }}${{ github.event.workflow_run.head_sha || github.sha }}
+
+# Runbook: docs/runbooks/deploy.md
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and check everything, but change nothing on Cloudflare
+        type: boolean
+        default: true
+
+permissions: {}
+
+env:
+  # The commit CI tested. On workflow_run, github.sha is the newest commit on main instead.
+  DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  # Its own job, so a run for an old commit stops here and can't push a newer
+  # one out of the deploy queue below.
+  gate:
+    # A pull request from a fork can also have a branch called main: only a push counts.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+    steps:
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NEEDS_CI_CHECK: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
+        run: |
+          newest="$(gh api "repos/$GH_REPO/commits/main" --jq .sha)"
+          if [ "$newest" != "$DEPLOY_SHA" ]; then
+            echo "::notice::Skipped: main has moved on to $newest, which deploys after its own CI run."
+            exit 0
+          fi
+          if [ "$NEEDS_CI_CHECK" = true ]; then
+            passed="$(gh run list --workflow ci.yml --branch main --event push --commit "$DEPLOY_SHA" --status success --json databaseId --jq length)"
+            if [ "$passed" -eq 0 ]; then
+              echo "::error::CI has not passed for $DEPLOY_SHA."
+              exit 1
+            fi
+          fi
+          echo "go=true" >>"$GITHUB_OUTPUT"
+
+  deploy:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      contents: read
+    concurrency:
+      # A dry run has its own queue, so it can't replace a deploy that is waiting.
+      group: ${{ inputs.dry_run && 'deploy-dry-run' || 'deploy' }}
+      cancel-in-progress: false
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+      FCC_WRANGLER_CONFIG: .wrangler/live/wrangler.json
+    steps:
+      # "Re-run failed jobs" on an old run reuses the gate's saved answer, so ask again.
+      - name: Stop if main has a newer commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          newest="$(gh api "repos/$GH_REPO/commits/main" --jq .sha)"
+          if [ "$newest" != "$DEPLOY_SHA" ]; then
+            echo "::error::main has moved on to $newest, which deploys after its own CI run."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+          persist-credentials: false
+      # No npm cache here: a deploy installs only what the lockfile says.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci
+
+      - name: Render the live config (fails on any placeholder)
+        env:
+          FCC_D1_PAGES_ID: ${{ vars.FCC_D1_PAGES_ID }}
+          FCC_D1_APP_ID: ${{ vars.FCC_D1_APP_ID }}
+          FCC_INDEXING: ${{ vars.FCC_INDEXING }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+          PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN }}
+          PUBLIC_GOOGLE_MAPS_BROWSER_KEY: ${{ vars.PUBLIC_GOOGLE_MAPS_BROWSER_KEY }}
+        run: node scripts/render-wrangler-config.mjs "$FCC_WRANGLER_CONFIG"
+      - run: npm run build
+      - name: Check the config the build made
+        run: node scripts/render-wrangler-config.mjs --check dist/server/wrangler.json
+      - name: Bundle without uploading
+        run: npx --no-install wrangler deploy --dry-run --config dist/server/wrangler.json
+
+      # Only these two steps see the Cloudflare token, and a dry run skips both.
+      - name: Apply database migrations
+        if: ${{ !inputs.dry_run }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --no-install wrangler d1 migrations apply PAGES --remote --config "$FCC_WRANGLER_CONFIG"
+          npx --no-install wrangler d1 migrations apply DB --remote --config "$FCC_WRANGLER_CONFIG"
+      # Provisioning off: a missing bucket is an error, not a new empty bucket.
+      - name: Deploy the Worker
+        if: ${{ !inputs.dry_run }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --no-install wrangler deploy --config dist/server/wrangler.json --experimental-provision=false --message "$DEPLOY_SHA"

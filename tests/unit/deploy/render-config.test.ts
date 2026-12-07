@@ -1,0 +1,83 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { afterEach, beforeEach, expect, test } from 'vitest';
+
+// Made-up values. The script only writes a file; nothing here connects anywhere.
+const VARS = {
+  FCC_D1_PAGES_ID: '3f2b8c1e-9d47-4a60-b5e2-7c81d09fa634',
+  FCC_D1_APP_ID: 'a94e07d5-18c3-4fb2-96da-e2573b60c81f',
+  PUBLIC_TURNSTILE_SITE_KEY: '0x4AAAAAAAexample',
+  DEPLOY_SHA: '0123456789abcdef0123456789abcdef01234567',
+};
+
+let dir: string;
+let out: string;
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'fcc-deploy-'));
+  out = join(dir, 'wrangler.json');
+});
+afterEach(() => {
+  rmSync(dir, { recursive: true, force: true });
+});
+
+function run(args: string[], vars: Record<string, string> = {}) {
+  const result = spawnSync(process.execPath, ['scripts/render-wrangler-config.mjs', ...args], {
+    encoding: 'utf8',
+    env: { PATH: process.env.PATH, HOME: dir, ...vars },
+  });
+  return { status: result.status, output: result.stdout + result.stderr };
+}
+
+test('renders wrangler.toml with the live databases, buckets and vars', { timeout: 30_000 }, () => {
+  expect(run([out], VARS)).toMatchObject({ status: 0 });
+  const config = JSON.parse(readFileSync(out, 'utf8'));
+
+  expect(config).toMatchObject({ name: 'family-care-check', workers_dev: false, preview_urls: false });
+  expect(config.d1_databases).toMatchObject([
+    { binding: 'PAGES', database_name: 'fcc-pages-production', database_id: VARS.FCC_D1_PAGES_ID },
+    { binding: 'DB', database_name: 'fcc-app-production', database_id: VARS.FCC_D1_APP_ID },
+  ]);
+  expect(config.d1_databases.map((d: { migrations_dir: string }) => resolve(dir, d.migrations_dir))).toEqual([
+    resolve('migrations/pages'),
+    resolve('migrations/app'),
+  ]);
+  expect(config.r2_buckets).toEqual([
+    { binding: 'RAW', bucket_name: 'fcc-raw-production' },
+    { binding: 'PRIVATE', bucket_name: 'fcc-private-production' },
+  ]);
+  // Exact: FAKE_EXTERNALS must be absent, and search engines stay out by default.
+  expect(config.vars).toEqual({
+    ENVIRONMENT: 'production',
+    INDEXING: 'off',
+    CACHE_VERSION: VARS.DEPLOY_SHA,
+    SITE_URL: 'https://familycarecheck.com',
+    PUBLIC_TURNSTILE_SITE_KEY: VARS.PUBLIC_TURNSTILE_SITE_KEY,
+    PUBLIC_CF_ANALYTICS_TOKEN: '',
+    PUBLIC_GOOGLE_MAPS_BROWSER_KEY: '',
+  });
+});
+
+test.each([
+  ['a missing id', 'FCC_D1_PAGES_ID', ''],
+  ['a local id', 'FCC_D1_APP_ID', 'fcc-app-local'],
+  ['an all-zero id', 'FCC_D1_APP_ID', '00000000-0000-0000-0000-000000000000'],
+  ['the always-passes Turnstile key', 'PUBLIC_TURNSTILE_SITE_KEY', '1x00000000000000000000AA'],
+  ['an unknown indexing mode', 'FCC_INDEXING', 'on'],
+])('%s stops the deploy and writes nothing', { timeout: 30_000 }, (_label, name, value) => {
+  const { status, output } = run([out], { ...VARS, [name]: value });
+  expect(status).toBe(1);
+  expect(output).toContain(name);
+  expect(existsSync(out)).toBe(false);
+});
+
+test('--check refuses a build that still has a local database', { timeout: 30_000 }, () => {
+  run([out], VARS);
+  expect(run(['--check', out])).toMatchObject({ status: 0 });
+
+  const config = JSON.parse(readFileSync(out, 'utf8'));
+  config.d1_databases[1].database_id = 'fcc-app-local';
+  writeFileSync(out, JSON.stringify(config));
+  expect(run(['--check', out])).toMatchObject({ status: 1, output: expect.stringContaining('database DB') });
+});
