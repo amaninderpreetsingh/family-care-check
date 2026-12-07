@@ -1,0 +1,48 @@
+---
+import Accordion from '../../components/ui/Accordion.astro';
+import AccordionGroup from '../../components/ui/AccordionGroup.astro';
+import Dialog from '../../components/ui/Dialog.astro';
+import HowWeScoreDialog from '../../components/ui/HowWeScoreDialog.astro';
+import More from '../../components/ui/More.astro';
+import Toast from '../../components/ui/Toast.astro';
+import StyleguideLayout from '../../layouts/StyleguideLayout.astro';
+---
+
+<StyleguideLayout title="UI components B">
+  <h2>Accordions</h2>
+  <p><a href="#sg-fines" data-acc-open="#sg-fines">See the fines</a></p>
+  <button class="btn btn--secondary" type="button" data-acc-all="#sg-record" aria-pressed="false">Open all sections</button>
+  <AccordionGroup id="sg-record">
+    <Accordion id="sg-visits" title="State visits" summary="4 in 3 years" icon="clipboard"><p>Example text about state visits.</p></Accordion>
+    <Accordion id="sg-fines" title="Fines" summary="None on record" icon="fine"><p>Example text about fines.</p></Accordion>
+  </AccordionGroup>
+
+  <h2>Questions</h2>
+  <AccordionGroup>
+    <Accordion id="sg-faq" title="Can I visit without an appointment?" faq><p>Example answer.</p></Accordion>
+  </AccordionGroup>
+
+  <h2>Show details</h2>
+  <More><p>Example details.</p></More>
+  <More summary="Show 2 more" hide="Show fewer"><p>Two more examples.</p></More>
+
+  <h2>Dialogs</h2>
+  <button class="btn btn--secondary" type="button" data-dialog="dlg-score">How we score</button>
+  <button class="btn btn--secondary" type="button" data-dialog="sg-dialog">Open example</button>
+
+  <h2>Toast</h2>
+  <button class="btn btn--secondary" type="button" id="sg-toast">Show a toast</button>
+
+  <HowWeScoreDialog />
+  <Dialog id="sg-dialog" title="Example dialog">
+    <p>Example text.</p>
+    <div class="dlg__actions"><button class="btn" type="button" data-dialog-close>Done</button></div>
+  </Dialog>
+  <Toast />
+</StyleguideLayout>
+
+<script>
+  document.getElementById('sg-toast')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('fcc:toast', { detail: { message: 'Example place added to compare (1 of 4).' } }));
+  });
+</script>

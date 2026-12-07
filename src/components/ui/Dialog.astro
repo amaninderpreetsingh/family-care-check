@@ -1,0 +1,21 @@
+---
+// A modal dialog, or a bottom sheet on phones. Any element with data-dialog="ID" opens it.
+import '../../styles/components/ui-b.css';
+
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<dialog class="dlg" id={id} aria-labelledby={`${id}-t`}>
+  <div class="dlg__head"><h2 id={`${id}-t`} class="dlg__title" tabindex="-1">{title}</h2>
+    <button class="dlg__close" type="button" data-dialog-close><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close" /></svg>Close</button></div>
+  <div class="dlg__body"><slot /></div>
+</dialog>
+
+<script>
+  import '../../scripts/ui-b.ts';
+</script>

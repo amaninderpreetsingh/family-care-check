@@ -1,0 +1,21 @@
+---
+// Opened by data-dialog="dlg-score". Include once on every page that shows a score.
+// The wording differs from the mock where the mock was ahead of the draft formula:
+// no size or recency adjustment yet, and no score for nursing homes.
+import Dialog from './Dialog.astro';
+---
+
+<Dialog id="dlg-score" title="How we score">
+  <p>Our score is our opinion, built only from public records. It is a draft. Nobody pays us to change it.</p>
+  <dl class="parts">
+    <div><dt>Quality</dt><dd>How an assisted living home does on its public record: citations and how serious they were, fines, and upheld complaints. Nursing homes don't have our score yet, so we show Medicare's stars.</dd></div>
+    <div><dt>Fit</dt><dd>How well it fits your answers: the care needed, distance, and who pays. Only shown after you make a plan.</dd></div>
+    <div><dt>Match</dt><dd>Fit and Quality together. You can sort by any of the three.</dd></div>
+  </dl>
+  <h3>Keeping it fair</h3>
+  <p>Serious findings count more. A home licensed for 216 people gets many more state visits than a 6-bed home, so it can look worse. This draft doesn't adjust for size yet, or for how recent a finding is. The final score will.</p>
+  <h3>What we never do</h3>
+  <ul><li>Take money from facilities, or let them pay to rank higher.</li><li>Use stars or colors alone to show a score.</li><li>Hide what the data can't tell you.</li></ul>
+  <p class="small">If a place has too few records, we show "Not enough data to score" instead of guessing.</p>
+  <a class="btn btn--secondary btn--block" href="/how-we-score">Read the full scoring method</a>
+</Dialog>

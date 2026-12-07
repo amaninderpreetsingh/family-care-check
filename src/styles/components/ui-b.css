@@ -1,0 +1,162 @@
+/* Accordions, "Show details", dialogs and toasts, from mocks/components.css in its
+   order: skin first, then mechanics, then the later passes. */
+
+/* ---------- Accordions (skin) -------------------------------------------- */
+.acc-group { border-top: 1px solid var(--color-border); }
+.acc { border-bottom: 1px solid var(--color-border); }
+.acc__h { margin: 0; font-size: inherit; }
+.acc__btn { padding: var(--space-4) var(--space-2) var(--space-4) 0; min-height: 4rem; color: var(--color-heading); border-radius: var(--radius-sm); }
+.acc__btn:hover { background: var(--color-surface-brand); }
+.acc__btn:hover .acc__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+.acc__btn .icon:not(.acc__chev) { color: var(--color-primary); width: 1.5rem; height: 1.5rem; }
+.acc__title { font-family: var(--font-serif); font-weight: var(--font-weight-heading); font-size: var(--font-size-h4); line-height: 1.25; }
+.acc__sum { margin-left: auto; font-size: var(--font-size-small); color: var(--color-text-muted); text-align: right; font-family: var(--font-sans); font-weight: 400; }
+.acc__sum + .acc__chev { margin-left: var(--space-3); }
+.acc__chev { color: var(--color-primary); }
+.acc__inner { padding: 0 0 var(--space-6) 2.5rem; max-width: 52rem; }
+.acc--faq .acc__inner { padding-left: 0; }
+.acc.is-open > .acc__h .acc__btn { color: var(--color-heading); }
+@media (max-width: 40rem) {
+  .acc__btn { flex-wrap: wrap; row-gap: 0; }
+  .acc__title { flex: 1 1 0; min-width: 0; }
+  .acc__sum { order: 3; width: 100%; text-align: left; margin-left: 2.5rem; }
+  .acc__inner { padding-left: 0; }
+}
+
+/* ---------- Dialogs (skin) ------------------------------------------------ */
+.dlg { background: var(--color-surface); color: var(--color-text); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); width: 40rem; }
+.dlg__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-5) var(--space-4) var(--space-6); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; background: var(--color-surface); }
+.dlg__head h2 { font-size: var(--font-size-h3); }
+.dlg__close { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); min-width: var(--target-min); padding: 0 var(--space-4); background: var(--color-surface); border: var(--border-width-control) solid var(--color-border-strong); border-radius: var(--radius-md); font: inherit; font-weight: var(--font-weight-strong); color: var(--color-text); cursor: pointer; }
+.dlg__close:hover { background: var(--color-bg-sunken); }
+.dlg__body { padding: var(--space-5) var(--space-6) var(--space-6); }
+.dlg__body h3 { font-size: var(--font-size-h4); margin: var(--space-5) 0 var(--space-2); }
+.dlg__actions { display: grid; gap: var(--space-3); margin-top: var(--space-5); }
+.dlg__list { list-style: none; padding: 0; }
+.dlg__list li { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); margin: 0; }
+.parts { display: grid; gap: var(--space-3); margin: var(--space-4) 0; }
+.parts div { display: grid; grid-template-columns: 7rem 1fr; gap: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--color-surface-brand); border-radius: var(--radius-sm); }
+.parts dt { font-weight: var(--font-weight-strong); }
+.parts dd { margin: 0; }
+@media (max-width: 40rem) {
+  .dlg { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .dlg__head { padding-left: var(--space-5); }
+  .dlg__body { padding: var(--space-5); }
+  .dlg__head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 3rem; height: 4px; margin-left: -1.5rem; border-radius: 2px; background: var(--color-border-strong); }
+  .parts div { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* ---------- Toasts (skin) ------------------------------------------------- */
+.toast { background: var(--color-surface-inverse); color: var(--color-text-inverse); border-radius: var(--radius-md); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5); box-shadow: var(--shadow-overlay); }
+.toast__close { background: none; border: var(--border-width-control) solid var(--color-text-inverse); color: var(--color-text-inverse); border-radius: var(--radius-md); padding: 0 var(--space-4); font-weight: var(--font-weight-strong); }
+.toast__close:hover { background: var(--color-primary); }
+body:has(.tray.is-shown) .toasts { bottom: 6.5rem; }
+
+/* ---------- "Show details" ------------------------------------------------ */
+.more { border-top: 1px solid var(--color-border); margin-top: var(--space-1); }
+.more > summary { list-style: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); cursor: pointer; color: var(--color-link); font-weight: var(--font-weight-strong); }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+.more > summary:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+.more__chev { transition: transform var(--motion-duration-quick) var(--motion-ease-out); }
+.more[open] .more__chev { transform: rotate(180deg); }
+.more[open] > summary { font-size: 0; } .more[open] > summary::after { content: "Hide details"; font-size: var(--font-size-body); }
+.more[open] > summary .more__chev { width: 1.25rem; height: 1.25rem; }
+.more__body { padding-bottom: var(--space-2); }
+.more > summary[data-hide] { font-size: var(--font-size-body); }
+.more[open] > summary[data-hide] { font-size: 0; }
+.more[open] > summary[data-hide]::after { content: attr(data-hide); }
+
+/* ---- Accordions -------------------------------------------------------- */
+.acc__btn {
+  display: flex; align-items: center; gap: var(--space-4);
+  width: 100%; min-height: var(--target-min);
+  text-align: left; cursor: pointer;
+  font: inherit; color: inherit; background: none; border: 0;
+}
+.acc__chev {
+  flex: none; width: 1.5rem; height: 1.5rem; margin-left: auto;
+  transition: transform var(--motion-duration-expand) var(--motion-ease-out);
+}
+.acc__btn[aria-expanded="true"] .acc__chev { transform: rotate(180deg); }
+.acc__panel {
+  overflow: hidden;
+  transition: height var(--motion-duration-expand) var(--motion-ease-out);
+}
+.acc__panel[hidden] { display: none; }
+
+/* ---- Dialogs (native <dialog>) ---------------------------------------- */
+html.is-dialog-open { overflow: hidden; }          /* body scroll lock */
+dialog.dlg {
+  padding: 0; border: 0; margin: auto;
+  max-width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.dlg::backdrop { background: var(--color-scrim); }
+dialog.dlg[open] {
+  animation: dlg-in var(--motion-duration-dialog-in) var(--motion-ease-out) both;
+}
+dialog.dlg[open]::backdrop {
+  animation: dlg-fade var(--motion-duration-dialog-in) var(--motion-ease-out) both;
+}
+dialog.dlg.is-closing {
+  animation: dlg-out var(--motion-duration-dialog-out) var(--motion-ease-in) both;
+}
+dialog.dlg.is-closing::backdrop {
+  animation: dlg-fade var(--motion-duration-dialog-out) var(--motion-ease-in) reverse both;
+}
+@keyframes dlg-in  { from { opacity: 0; transform: translateY(8px) scale(var(--motion-dialog-scale)); } to { opacity: 1; transform: none; } }
+@keyframes dlg-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(var(--motion-dialog-scale)); } }
+@keyframes dlg-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Phone: dialogs become bottom sheets that slide up */
+@media (max-width: 40rem) {
+  dialog.dlg {
+    margin: auto 0 0 0; width: 100%; max-width: 100%;
+    max-height: 88dvh;
+  }
+  dialog.dlg[open]       { animation-name: sheet-in; }
+  dialog.dlg.is-closing  { animation-name: sheet-out; }
+  @keyframes sheet-in  { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes sheet-out { from { transform: none; } to { transform: translateY(100%); } }
+}
+
+/* ---- Toasts ------------------------------------------------------------ */
+.toasts {
+  position: fixed; z-index: 50; left: 50%; bottom: var(--space-5);
+  transform: translateX(-50%);
+  display: grid; gap: var(--space-3);
+  width: min(34rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: var(--space-4);
+  opacity: 0; transform: translateY(12px);
+  transition: opacity var(--motion-duration-quick) var(--motion-ease-out),
+              transform var(--motion-duration-quick) var(--motion-ease-out);
+}
+.toast.is-in { opacity: 1; transform: none; }
+.toast__msg { margin: 0; flex: 1; }
+.toast__close { min-height: var(--target-min); min-width: var(--target-min); cursor: pointer; font: inherit; }
+
+/* ---- Later passes ------------------------------------------------------ */
+.dlg__close { border-width: 1px; }
+.dlg__title, .acc__title { text-wrap: balance; }
+.acc__inner p { max-width: var(--measure); }
+
+/* "Show details": opens smoothly where the browser supports it */
+@supports (interpolate-size: allow-keywords) {
+  .more { interpolate-size: allow-keywords; }
+  .more::details-content { block-size: 0; overflow: clip; transition: block-size var(--motion-duration-expand) var(--motion-ease-out), content-visibility var(--motion-duration-expand) allow-discrete; }
+  .more[open]::details-content { block-size: auto; }
+}
+
+@media print {
+  .toasts { display: none !important; }
+  .acc__panel[hidden] { display: block !important; }
+  .more > summary { display: none; }
+  .more::details-content { block-size: auto !important; }
+}

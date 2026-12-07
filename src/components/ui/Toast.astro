@@ -1,0 +1,11 @@
+---
+// Where toasts appear. Include once per page. To show one from any script:
+// document.dispatchEvent(new CustomEvent('fcc:toast', { detail: { message: 'Saved.' } }))
+import '../../styles/components/ui-b.css';
+---
+
+<div class="toasts" role="status" aria-live="polite"></div>
+
+<script>
+  import '../../scripts/ui-b.ts';
+</script>

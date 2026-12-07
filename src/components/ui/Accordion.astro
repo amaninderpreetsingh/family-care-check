@@ -1,0 +1,26 @@
+---
+// One section that opens under its heading. Other parts of the page can open it:
+// data-acc-open="#id", a plain link to #id, or the page URL's #id.
+import '../../styles/components/ui-b.css';
+
+interface Props {
+  id: string;
+  title: string;
+  /** Short result shown on the closed row, e.g. "2 fines". */
+  summary?: string | undefined;
+  /** Sprite icon name without the "i-". */
+  icon?: string | undefined;
+  faq?: boolean | undefined;
+}
+
+const { id, title, summary, icon, faq = false } = Astro.props;
+---
+
+<div class:list={['acc', faq && 'acc--faq']} id={id}>
+  <h3 class="acc__h"><button class="acc__btn" id={`${id}-lbl`} type="button" aria-expanded="false" aria-controls={`${id}-panel`}>{icon && <svg class="icon" aria-hidden="true" focusable="false"><use href={`#i-${icon}`} /></svg>}<span class="acc__title">{title}</span>{summary && <span class="acc__sum">{summary}</span>}<svg class="icon acc__chev" aria-hidden="true" focusable="false"><use href="#i-chev-down" /></svg></button></h3>
+  <div class="acc__panel" id={`${id}-panel`} role="region" aria-labelledby={`${id}-lbl`} hidden><div class="acc__inner"><slot /></div></div>
+</div>
+
+<script>
+  import '../../scripts/ui-b.ts';
+</script>

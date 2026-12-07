@@ -1,0 +1,13 @@
+---
+// Wraps Accordions. For an "Open all sections" button, point it at this id or an ancestor's:
+// <button class="btn btn--secondary" type="button" data-acc-all="#record" aria-pressed="false">Open all sections</button>
+import '../../styles/components/ui-b.css';
+
+interface Props {
+  id?: string | undefined;
+}
+
+const { id } = Astro.props;
+---
+
+<div class="acc-group" id={id}><slot /></div>
