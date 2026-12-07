@@ -1,0 +1,175 @@
+---
+// Emails a private link to the plan in this browser tab. The address is never kept in the browser.
+import Alert from '../../components/ui/Alert.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import More from '../../components/ui/More.astro';
+import Turnstile from '../../components/ui/Turnstile.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/plan.css';
+
+export const prerender = true;
+---
+
+<BaseLayout title="Save your plan" robots="noindex" nav="/plan">
+  <div class="wrap page-top">
+    <BackLink href="/plan/result">Back to the plan</BackLink>
+    <div class="intro">
+      <h1>Save your plan</h1>
+      <p class="lead">We’ll email you a private link to this plan. No password needed.</p>
+    </div>
+    <div class="plan-alert" role="status" tabindex="-1" id="sent" hidden>
+      <Alert kind="good" title="Link sent">
+        <p>Check your email for a message from Family Care Check. If you don’t see it, check your spam folder. The link keeps your ticked steps and works for 180 days. <a href="/plan/result">Back to the plan</a></p>
+      </Alert>
+    </div>
+    <div class="plan-alert" role="alert" tabindex="-1" id="failed" hidden>
+      <Alert kind="serious" title="We couldn’t send this"><p></p></Alert>
+    </div>
+    {/* The button works only once the script runs: a plain submit would put the address in the URL. */}
+    <form class="measure" id="save-form" novalidate>
+      <div class="field">
+        <label class="label" for="email">Your email address</label>
+        <p class="field-error" id="email-error" hidden></p>
+        <input class="input" id="email" type="email" maxlength="254" autocomplete="email" aria-describedby="email-error" />
+      </div>
+      <More summary="Also send it to a family member" hide="Hide">
+        <div class="field">
+          <label class="label" for="email2">Family member’s email (optional)</label>
+          <span class="hint" id="email2-hint">They get their own copy, with its own link.</span>
+          <p class="field-error" id="email2-error" hidden></p>
+          <input class="input" id="email2" type="email" maxlength="254" autocomplete="off" aria-describedby="email2-hint email2-error" />
+        </div>
+      </More>
+      <Turnstile />
+      <div class="form-actions"><button class="btn btn--primary" type="submit" disabled>Send the link</button></div>
+      <p role="status" id="sending"></p>
+    </form>
+    <p>We save your answers with the link, including the rough money ranges. We never sell your information or share it with facilities. You can delete the plan at any time from the link.</p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { plan } from '../../lib/store/session';
+
+  const TICKS_KEY = 'fcc:v1:plan-steps'; // plan-result.ts writes it
+  const BAD_EMAIL = 'Enter an email address like name@example.com';
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('save-form');
+  const status = $('sending');
+  const failed = $('failed');
+  const inputs = [$<HTMLInputElement>('email'), $<HTMLInputElement>('email2')] as const;
+  /** Addresses that have their link, so trying again doesn't send it twice. */
+  const done = new Set<string>();
+
+  /** The server, or the bot check, said no. The message is for the page. */
+  class Refused extends Error {
+    code: string;
+    constructor(code: string, message: string) {
+      super(message);
+      this.code = code;
+    }
+  }
+
+  function check() {
+    if (Object.keys(plan.get()).length === 0) location.replace('/plan');
+  }
+
+  function ticks(): unknown {
+    try {
+      return JSON.parse(sessionStorage.getItem(TICKS_KEY) ?? '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function showError(input: HTMLInputElement, message: string) {
+    const error = $(`${input.id}-error`);
+    error.textContent = message;
+    error.hidden = message === '';
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  function focusOn(input: HTMLInputElement) {
+    const more = input.closest('details');
+    if (more) more.open = true;
+    input.focus();
+  }
+
+  /** The bot check can take a few seconds, or need a tap. */
+  async function turnstileToken(): Promise<string> {
+    for (let i = 0; i < 40; i++) {
+      const token = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value;
+      if (token) return token;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    throw new Refused('turnstile', 'We couldn’t check that you’re a person, not a robot. Wait a few seconds, then try again.');
+  }
+
+  async function send(email: string) {
+    const token = await turnstileToken();
+    try {
+      const response = await fetch('/api/plan/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, plan: { answers: plan.get(), done: ticks() }, 'cf-turnstile-response': token }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (response.ok) return;
+      const { error = '', message } = (await response.json().catch(() => ({}))) as { error?: string; message?: string };
+      throw new Refused(error, message ?? 'Something went wrong on our side. Try again in a few minutes.');
+    } finally {
+      // A token works once.
+      (window as Window & { turnstile?: { reset(): void } }).turnstile?.reset();
+    }
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (status.textContent) return;
+    failed.hidden = true;
+    const [first, second] = inputs;
+    const wrong = inputs.filter((input) => !input.validity.valid || (input === first && input.value.trim() === ''));
+    for (const input of inputs) showError(input, wrong.includes(input) ? BAD_EMAIL : '');
+    if (wrong[0]) {
+      focusOn(wrong[0]);
+      return;
+    }
+    status.textContent = 'Sending…';
+    for (const input of inputs) {
+      const email = input.value.trim().toLowerCase();
+      if (email === '' || done.has(email)) continue;
+      try {
+        await send(email);
+        done.add(email);
+      } catch (error) {
+        status.textContent = '';
+        const { code, message } = error instanceof Refused ? error : { code: '', message: 'Check your connection, then try again.' };
+        if (code === 'email') {
+          showError(input, message);
+          focusOn(input);
+          return;
+        }
+        failed.querySelector('p')!.textContent = input === second ? `Your link was sent, but not your family member’s. ${message}` : message;
+        failed.hidden = false;
+        failed.focus();
+        return;
+      }
+    }
+    status.textContent = '';
+    form.hidden = true;
+    $('sent').hidden = false;
+    $('sent').focus();
+  });
+  form.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled = false;
+
+  // The browser kept this page as it was, but the plan may have changed since.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) location.reload();
+  });
+  // A page the browser loads ahead of time can have older answers, so wait until it is opened.
+  if ((document as Document & { prerendering?: boolean }).prerendering) {
+    document.addEventListener('prerenderingchange', check, { once: true });
+  } else check();
+</script>

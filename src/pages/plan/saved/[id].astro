@@ -1,0 +1,88 @@
+---
+// Where the link in the plan email leads: /plan/saved/{id}?t={token}. "Open my plan" puts the
+// saved answers in this browser tab and goes to /plan/result, so the token leaves the address.
+import Alert from '../../../components/ui/Alert.astro';
+import More from '../../../components/ui/More.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { deletePlan, openPlan } from '../../../lib/plan/saved';
+import '../../../styles/pages/plan.css';
+
+const id = Astro.params.id!;
+const token = Astro.url.searchParams.get('t');
+
+if (Astro.request.method === 'POST') {
+  const deleted = await deletePlan(id, token);
+  return Astro.redirect(`/plan/saved/${encodeURIComponent(id)}${deleted ? '?done=deleted' : ''}`, 303);
+}
+
+const plan = token ? await openPlan(id, token) : null;
+const deleted = !token && Astro.url.searchParams.get('done') === 'deleted';
+const title = plan ? 'Your saved plan' : deleted ? 'Your plan is deleted' : 'This link doesn’t open a plan';
+---
+
+<BaseLayout title={title} robots="noindex" nav="/plan" analytics={false}>
+  {/* Keeps ?t= from the next page. Not no-referrer: that breaks the form's Origin check. */}
+  <meta name="referrer" content="strict-origin" slot="head" />
+  <div class="wrap page-top">
+    <div class="question">
+      <h1>{title}</h1>
+      {
+        plan ? (
+          <>
+            <p class="lead">Open it to see the steps, the places and who might help pay.</p>
+            <noscript>
+              <Alert kind="info" title="The care plan needs JavaScript"><p>Turn it on in your browser to open your plan.</p></Alert>
+            </noscript>
+            <div class="plan-alert" role="alert" tabindex="-1" id="unsaved" hidden>
+              <Alert kind="serious" title="Your browser didn’t open the plan">
+                <p>Turn off private browsing, or allow this site to store data. Then try again.</p>
+              </Alert>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn--primary" type="button" id="open-plan" data-saved={JSON.stringify(plan)} disabled>Open my plan</button>
+            </div>
+            <p>Anyone with this link can open the plan, so share it only with people you trust. It works for 180 days from the day you saved it. If you change the plan, save it again to get a new link.</p>
+            <More summary="Delete this plan" hide="Keep it">
+              <p>This deletes the saved plan for everyone who has this link. You can’t undo it.</p>
+              <form method="post"><button class="btn btn--secondary" type="submit">Delete the plan</button></form>
+            </More>
+          </>
+        ) : deleted ? (
+          <>
+            <p class="lead">The link in your email no longer works. A copy you sent to someone else has its own link, and they can delete it there.</p>
+            <p>To have us delete your email address too, see <a href="/privacy">our privacy page</a>.</p>
+            <div class="btn-row"><a class="btn btn--primary" href="/plan">Make a new plan</a></div>
+          </>
+        ) : (
+          <>
+            <p class="lead">Links work for 180 days. This plan may have expired or been deleted, or part of the link may be missing.</p>
+            <p>Try opening the link from your email again. If that doesn’t work, you can make a new plan in a few minutes.</p>
+            <div class="btn-row"><a class="btn btn--primary" href="/plan">Make a new plan</a></div>
+          </>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import type { SavedPlan } from '../../../lib/plan/saved';
+  import { plan } from '../../../lib/store/session';
+
+  const TICKS_KEY = 'fcc:v1:plan-steps'; // plan-result.ts reads it
+
+  const button = document.querySelector<HTMLButtonElement>('#open-plan');
+  button?.addEventListener('click', () => {
+    const { answers, done } = JSON.parse(button.dataset.saved!) as SavedPlan;
+    plan.clear(); // update() would mix in answers already in this tab
+    if (plan.update(answers)) {
+      sessionStorage.setItem(TICKS_KEY, JSON.stringify(done));
+      location.assign('/plan/result');
+      return;
+    }
+    const unsaved = document.getElementById('unsaved')!;
+    unsaved.hidden = false;
+    unsaved.focus();
+  });
+  button?.removeAttribute('disabled');
+</script>
