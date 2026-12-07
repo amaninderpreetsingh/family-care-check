@@ -1,0 +1,16 @@
+---
+// Cloudflare's bot check. Put it inside the <form>. It adds a hidden field named
+// cf-turnstile-response (TURNSTILE_FIELD) and shows only if it needs a tap.
+// A token works once: after a failed submit call window.turnstile.reset().
+import { env } from '../../lib/env';
+---
+
+<div
+  class="cf-turnstile"
+  data-sitekey={env.PUBLIC_TURNSTILE_SITE_KEY}
+  data-appearance="interaction-only"
+  data-size="flexible"
+>
+</div>
+<noscript><p>Turn on JavaScript to send this form.</p></noscript>
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
