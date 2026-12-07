@@ -5,7 +5,10 @@ import type { GetStaticPaths } from 'astro';
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import GuideToc from '../../components/guide/GuideToc.astro';
 import Related from '../../components/guide/Related.astro';
+import AffiliateLink from '../../components/ui/AffiliateLink.astro';
+import Alert from '../../components/ui/Alert.astro';
 import BackLink from '../../components/ui/BackLink.astro';
+import { AFFILIATES, AMAZON_NOTICE, type AffiliateId } from '../../data/affiliates';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate } from '../../lib/facility/freshness';
 import { article } from '../../lib/seo/jsonld';
@@ -26,11 +29,14 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { title, description, last_reviewed, reviewer, related, sources } = entry.data;
+const { title, description, last_reviewed, reviewer, related, sources, affiliate_allowed } = entry.data;
 const { Content, headings } = await render(entry);
 const path = `/guides/${entry.id}`;
 
 const toc = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text }));
+// Markdown can't hold AffiliateLink, so the fall-safety guide gets its paid links here.
+const paid = affiliate_allowed ? (Object.keys(AFFILIATES) as AffiliateId[]) : [];
+if (paid.length > 0) toc.push({ id: 'where-to-buy', label: 'Where to buy' });
 if (related.length > 0) toc.push({ id: 'related', label: 'Related' });
 
 // Guides are checked every 3 months.
@@ -51,10 +57,16 @@ const nextCheck = new Date(Date.UTC(year, month - 1 + 3)).toLocaleDateString('en
       <p class="data-date">Last reviewed {formatDate(last_reviewed)}. Next check due {nextCheck}.</p>
       {reviewer && <p class="reviewed"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check" /></svg><span>Reviewed by {reviewer.name}, {reviewer.role}.</span></p>}
     </div>
+    {paid.length > 0 && (
+      <Alert kind="info" title="Some links on this page can pay us">
+        <p>If you buy through a link marked “Paid link”, we may earn money. No brand pays to be here. We haven’t tested these products: each link opens an Amazon search, and we tell you what to look for. {AMAZON_NOTICE}</p>
+      </Alert>
+    )}
     <div class="layout">
       <GuideToc items={toc} />
       <div class="content">
         <Content />
+        {paid.length > 0 && <><h2 id="where-to-buy">Where to buy</h2>{paid.map((id) => <AffiliateLink id={id} />)}</>}
         {related.length > 0 && <Related links={related} />}
         <p class="small">Sources: {sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url}>{s.title}</a></>)}. Not medical, legal or financial advice.</p>
       </div>
