@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-12-07T08:29:13.223446Z",
+  "message": {
+    "role": "assistant",
+    "content": "{\n  \"items\": [\n    {\n      \"plain_text\": \"On March 4, 2024, staff left the medication cart unlocked in the hallway.\",\n      \"sentence_ids\": [1]\n    },\n    {\n      \"plain_text\": \"The licensee was fined $500.\",\n      \"sentence_ids\": [2]\n    }\n  ]\n}"
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 17137196875,
+  "load_duration": 14429224000,
+  "prompt_eval_count": 74,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 316779000,
+  "eval_count": 96,
+  "eval_duration": 2379643000
+}

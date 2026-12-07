@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-12-07T08:28:41.030993Z",
+  "message": {
+    "role": "assistant",
+    "content": "*   Staff left the medication cart unlocked in the hallway on 03/04/2024 [1].\n*   The licensee was fined $500 [2]."
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 2076644459,
+  "load_duration": 45925959,
+  "prompt_eval_count": 73,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 434318458,
+  "eval_count": 40,
+  "eval_duration": 1588266584
+}
