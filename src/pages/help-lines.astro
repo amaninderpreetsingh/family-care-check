@@ -1,0 +1,113 @@
+---
+// Every county is in the page. With scripts on, only the chosen one shows.
+import BackLink from '../components/ui/BackLink.astro';
+import More from '../components/ui/More.astro';
+import PhoneLink from '../components/ui/PhoneLink.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate } from '../lib/facility/freshness';
+import { COUNTIES, linesForCounty, STATEWIDE } from '../lib/helplines';
+import '../styles/pages/help-lines.css';
+
+export const prerender = true;
+
+const LABELS: Record<string, string> = {
+  hicap: 'HICAP (Medicare advice)',
+  ombudsman: 'Long-Term Care Ombudsman',
+  aaa: 'Area Agency on Aging',
+};
+const statewide = STATEWIDE.map((l) => ({ ...l, source: l.sources[0]! }));
+const counties = COUNTIES.map((name) => {
+  const lines = linesForCounty(name);
+  // One Department of Aging page lists all of a county's lines. The oldest check date counts.
+  return { name, id: `county-${name.toLowerCase().replaceAll(' ', '-')}`, lines, source: lines[0]!.sources[0]!, checked: lines.map((l) => l.last_reviewed).sort()[0]! };
+});
+---
+
+<BaseLayout
+  title="Free help lines"
+  description="Free help for California families: HICAP, the Long-Term Care Ombudsman and the Area Agency on Aging in all 58 counties, with phone numbers."
+  canonical="/help-lines"
+>
+  <div class="wrap page-top">
+    <BackLink href="/">Home</BackLink>
+    <div class="intro">
+      <h1>Free help lines</h1>
+      <p class="lead">Real people, free help. None of them is paid by a facility.</p>
+    </div>
+    <section class="care-card care-card--urgent" aria-labelledby="e-h">
+      <div class="care-card__heading"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-serious" /></svg><h2 id="e-h">Someone in danger now?</h2></div>
+      <div class="care-card__body"><p class="phone-line"><PhoneLink number="911" label="Call 911" /></p></div>
+    </section>
+
+    <h2>California and national lines</h2>
+    <dl class="summary-list">
+      {
+        statewide.slice(0, 2).map(({ name, phone, hours, text, source, last_reviewed }) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>
+              <p class="phone-line"><PhoneLink number={phone} /></p>
+              <p>{text}{hours && ` Open ${hours}.`}</p>
+              <p class="data-date">Source: <a href={source.url}>{source.title}</a>. Checked {formatDate(last_reviewed)}.</p>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    <More summary="Show 3 more lines: licensing complaints, Eldercare Locator, 211">
+      <dl class="summary-list">
+        {
+          statewide.slice(2).map(({ name, phone, text, source, last_reviewed }) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>
+                <p class="phone-line"><PhoneLink number={phone} /></p>
+                <p>{text}</p>
+                <p class="data-date">Source: <a href={source.url}>{source.title}</a>. Checked {formatDate(last_reviewed)}.</p>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </More>
+
+    <h2>Help in your county</h2>
+    <div class="field county-picker">
+      <label class="label" for="county">County</label>
+      <p class="hint" id="county-hint">Choose the county where the person lives, or where the facility is.</p>
+      <select class="select" id="county" aria-describedby="county-hint" autocomplete="off">
+        <option value="">Choose a county</option>
+        {counties.map(({ name }) => <option value={name}>{name}</option>)}
+      </select>
+    </div>
+    <p class="sr-only" role="status" data-county-status></p>
+    {
+      counties.map(({ name, id, lines, source, checked }) => (
+        <section class="county" data-county={name} aria-labelledby={id}>
+          <h3 id={id}>{name} County</h3>
+          <dl class="summary-list">
+            {lines.map((l) => (
+              <div>
+                <dt>{LABELS[l.kind]}</dt>
+                <dd>
+                  <p class="phone-line"><PhoneLink number={l.phone} /></p>
+                  <p><strong>{l.name}.</strong> {l.text}</p>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p class="data-date">Source: <a href={source.url}>{source.title}, {name} County</a>. Checked {formatDate(checked)}.</p>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  const picker = document.querySelector<HTMLSelectElement>('#county')!;
+  const status = document.querySelector('[data-county-status]')!;
+  picker.addEventListener('change', () => {
+    document.querySelectorAll<HTMLElement>('[data-county]').forEach((s) => s.classList.toggle('is-chosen', s.dataset.county === picker.value));
+    status.textContent = picker.value && `Showing ${picker.value} County.`;
+  });
+</script>
