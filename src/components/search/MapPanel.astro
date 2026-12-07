@@ -1,0 +1,35 @@
+---
+// The results map, for ResultsList's `map` slot: <MapPanel slot="map" place={place} />.
+// Keep it in that slot. Its script must run before ResultsList's, which sends the first `fcc:results`.
+// OpenFreeMap only. Never put Google content on or beside it.
+import '../../styles/pages/search-map.css';
+import type { Place } from '../../lib/search/list';
+
+interface Props {
+  place: Place;
+}
+
+const { place } = Astro.props;
+---
+
+<div class="map" data-map data-lat={place.lat} data-lng={place.lng}>
+  <div class="map__area">
+    <div class="map__canvas" data-map-canvas></div>
+    <p class="map__error" role="alert" data-map-error hidden>
+      We couldn't load the map. The list has all the same places. To try the map again, reload the page.
+    </p>
+    <div class="map__preview" aria-live="polite" data-map-preview hidden></div>
+  </div>
+  <ul class="map__legend" aria-label="Map key">
+    <li><span class="key key--al" aria-hidden="true"></span>Assisted living</li>
+    <li><span class="key key--nh" aria-hidden="true"></span>Nursing homes</li>
+  </ul>
+  <p class="map__credit">
+    Map: <a href="https://openfreemap.org">OpenFreeMap</a>, <a href="https://www.openmaptiles.org/">© OpenMapTiles</a>, data from
+    <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
+  </p>
+</div>
+
+<script>
+  import '../../scripts/results-map.ts';
+</script>

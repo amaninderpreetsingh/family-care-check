@@ -1,0 +1,57 @@
+---
+// Example data, not real records.
+import Filters from '../../components/search/Filters.astro';
+import MapPanel from '../../components/search/MapPanel.astro';
+import ResultsList from '../../components/search/ResultsList.astro';
+import CompareTray from '../../components/ui/CompareTray.astro';
+import HowWeScoreDialog from '../../components/ui/HowWeScoreDialog.astro';
+import Toast from '../../components/ui/Toast.astro';
+import StyleguideLayout from '../../layouts/StyleguideLayout.astro';
+import type { SearchIndexEntry } from '../../lib/models/pages';
+
+const place = { name: 'Foster City', lat: 37.5585, lng: -122.2711 };
+
+const home = (name: string, more: Partial<SearchIndexEntry>): SearchIndexEntry => ({
+  slug: name.toLowerCase().replaceAll(' ', '-'),
+  name,
+  kind: 'rcfe',
+  scope: 'ca_full',
+  lat: 37.556,
+  lng: -122.268,
+  city: 'Foster City',
+  zip: '94404',
+  county: 'San Mateo',
+  capacity: 6,
+  quality: null,
+  stars: null,
+  headline: 'No complaints on record',
+  headline_kind: 'good',
+  type_line: 'Assisted living · 6 beds · Foster City',
+  flags: { memory: false, hospice: false, medicare: null, medicaid: null, alw: null },
+  ...more,
+});
+
+const items = [
+  home('Example Crane Home', { quality: 93, lat: 37.5635, lng: -122.2605 }),
+  home('Example Square', { quality: 59, headline: '8 complaints upheld', headline_kind: 'caution' }),
+  home('Example Isle Home', { quality: 26, lat: 37.545, lng: -122.262, headline: 'Fined for hot water, 2026', headline_kind: 'serious' }),
+  // We don't know where it is, so it has no pin.
+  home('Example Lagoon Home', { quality: 20, lat: null, lng: null }),
+  // Same address as Example Square
+  home('Example Square Nursing', {
+    kind: 'snf', stars: 4, capacity: 99, type_line: 'Nursing home · 99 beds · Foster City', headline: 'Fewer problems than most',
+  }),
+];
+---
+
+<StyleguideLayout title="Search map">
+  <div class="wrap">
+    <Filters place={place} items={items} q="Foster City, CA" />
+    <ResultsList place={place} items={items}>
+      <MapPanel slot="map" place={place} />
+    </ResultsList>
+  </div>
+  <HowWeScoreDialog />
+  <CompareTray />
+  <Toast />
+</StyleguideLayout>

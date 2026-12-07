@@ -1,0 +1,47 @@
+/* The search map: pins, key and preview. From mocks/components.css.
+   Pin and preview motion is in global/20-interactions.css. */
+
+.map { display: flex; flex-direction: column; height: 100%; min-height: 28rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-bg-sunken); }
+.map__area { position: relative; flex: 1; min-height: 0; }
+/* MapLibre's own stylesheet loads later, hence .map in front. */
+.map .map__canvas { position: absolute; inset: 0; isolation: isolate; font: inherit; }
+.map .map__canvas[hidden] { display: none; }
+.map__error { margin: 0; padding: var(--space-5); }
+.map__error[hidden] { display: none; }
+.map__credit { margin: 0; padding: var(--space-1) var(--space-3); background: var(--color-surface); font-size: var(--font-size-small); color: var(--color-text-muted); }
+
+/* ---------- Pins ---------- */
+.map .map__pin { z-index: var(--pin-order); }
+.map .map__pin:has(.is-hot, [aria-pressed="true"]) { z-index: 1000; }
+.pin { padding: 0 var(--space-2); border: 3px solid var(--color-surface); color: var(--color-on-primary); font: inherit; font-weight: var(--font-weight-strong); font-variant-numeric: tabular-nums lining-nums; box-shadow: var(--shadow-raised); }
+.pin--al { background: var(--color-pin-al); border-radius: 999px; }
+.pin--nh { background: var(--color-pin-nh); border-radius: 2px; }
+.pin.is-hot { box-shadow: 0 0 0 3px var(--color-heading); }
+.pin[aria-pressed="true"] { background: var(--color-heading); box-shadow: 0 0 0 4px var(--color-accent); }
+.pin:focus-visible { box-shadow: var(--focus-ring); }
+
+/* ---------- Zoom buttons ---------- */
+.map .maplibregl-ctrl-top-left { z-index: 1001; } /* above every pin */
+.map .maplibregl-ctrl-group button { width: var(--target-min); height: var(--target-min); }
+.map .maplibregl-ctrl-group button:focus-visible { box-shadow: var(--focus-ring); }
+
+/* ---------- Key ---------- */
+.map__legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: var(--space-2) var(--space-3) 0; background: var(--color-surface); border-top: 1px solid var(--color-border); font-size: var(--font-size-small); }
+.map__legend li { margin: 0; display: flex; align-items: center; gap: var(--space-2); }
+.key { width: 1rem; height: 1rem; border-radius: 3px; display: inline-block; }
+.key--al { background: var(--color-pin-al); border-radius: 999px; }
+.key--nh { background: var(--color-pin-nh); border-radius: 2px; }
+
+/* ---------- Preview ---------- */
+.map__preview { position: absolute; z-index: 3; scroll-margin: var(--space-5); left: var(--space-3); right: var(--space-3); bottom: var(--space-3); background: var(--color-surface); border: 2px solid var(--color-primary); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); padding: var(--space-4) 3.5rem var(--space-4) var(--space-4); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); }
+.map__preview-num { display: inline-grid; place-items: center; min-width: 2.25rem; height: 2.25rem; border-radius: var(--radius-sm); background: var(--color-heading); color: var(--color-on-primary); font-weight: var(--font-weight-strong); }
+.map__preview .card-sum { display: grid; justify-items: start; gap: var(--space-1); overflow-wrap: break-word; }
+.map__preview .card-sum p { margin: 0; }
+.card-sum__meta { font-size: var(--font-size-small); color: var(--color-text-muted); }
+.card-sum__t { font-family: var(--font-serif); font-weight: var(--font-weight-heading); font-size: var(--font-size-h4); color: var(--color-heading); }
+.map__preview-close { position: absolute; top: var(--space-2); right: var(--space-2); background: var(--color-surface); border: var(--border-width-control) solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text); display: grid; place-items: center; }
+.map__preview-close:hover { background: var(--color-bg-sunken); }
+
+/* The list has every place the map does. */
+@media print { .map { display: none; } }
+@media (scripting: none) { .map { display: none; } }
