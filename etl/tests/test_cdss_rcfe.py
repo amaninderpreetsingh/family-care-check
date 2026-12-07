@@ -170,3 +170,27 @@ def test_unsure_owner_changes_wait_for_the_owner(db, state):
         db.execute(decide, ("rejected", "200000003>200000005"))
     update(db, state, lines)
     assert [confirmed_by for *_, confirmed_by in links(db)] == [None, "owner", None, "auto"]
+
+
+def test_a_missing_street_suffix_still_links_but_another_street_never_does(db, state):
+    def pair(number, old_street, new_street):
+        closed = {"License_First_Date": "1/1/2020", "Closed_Date": "1/1/2026"}
+        yield home(number, old_street, Facility_Status="CLOSED", **closed)
+        yield home(number + 1, new_street, License_First_Date="1/1/2026")
+
+    lines = [
+        HEADER,
+        *pair(300000001, "1850 ALICE", "1850 ALICE ST"),
+        *pair(300000003, "20 OAK AVENUE", "20 OAK"),
+        *pair(300000005, "30 N MAIN", "30 S MAIN ST"),
+        *pair(300000007, "40 MAIN", "40 N MAIN ST"),
+        *pair(300000009, "50 ELM ST", "50 ELM AVE"),
+        # It could be either street.
+        *pair(300000011, "60 ELM", "60 ELM ST"),
+        home(300000013, "60 ELM AVE"),
+    ]
+    update(db, state, lines, accept_count=True)
+    assert links(db) == [
+        ("300000001", "300000002", "2026-01-01", "auto"),
+        ("300000003", "300000004", "2026-01-01", "auto"),
+    ]

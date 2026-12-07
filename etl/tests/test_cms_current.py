@@ -133,6 +133,41 @@ def test_a_dataset_left_out_of_a_release_removes_nothing(db):
     assert seen(db, *HARM) == (OLD, OLD, None)
 
 
+def test_a_release_without_some_datasets_warns_and_the_next_one_still_loads(db):
+    partial = release(OLD, lambda name, text: text if "ProviderInfo" in name else None)
+    cms = CMS(OLD, {OLD: partial})
+    result = poll(db, cms, cms, TODAY)
+    assert result.ok and f"Warning: release {OLD} left out" in result.message and HEALTH in result.message
+
+    cms.announced, cms.zips[NEW] = NEW, release(NEW)
+    assert poll(db, cms, cms, TODAY).ok
+    assert seen(db, "555813", "2023-10-27", "F0812", "F", "Health") == (NEW, NEW, None)
+
+
+def test_a_corrected_zip_with_the_same_date_replaces_what_the_first_one_said(db):
+    def without(*findings):
+        def change(name, text):
+            lines = text.splitlines(keepends=True)
+            kept = [x for x in lines if not any(day in x and f",{tag}," in x for day, tag in findings)]
+            return "".join(kept) if "HealthCitations" in name else text
+
+        return change
+
+    both = ("555813", "2023-10-27", "F0812", "F", "Health")
+    only_new = ("555813", "2026-09-11", "F0805", "E", "Health")
+    load(db, OLD)
+    load(db, NEW)
+    assert (seen(db, *both), seen(db, *only_new)) == ((OLD, NEW, None), (NEW, NEW, None))
+
+    load(db, NEW, release(NEW, without(("2023-10-27", "0812"), ("2026-09-11", "0805"))))
+    assert (seen(db, *both), seen(db, *only_new)) == ((OLD, OLD, NEW), None)
+    assert seen(db, *HARM) == (OLD, OLD, NEW)
+
+    load(db, NEW)
+    load(db, OLD, release(OLD, without(("2023-10-27", "0812"))))
+    assert seen(db, *both) == (NEW, NEW, None)
+
+
 @pytest.mark.parametrize(
     ("change", "error"),
     [

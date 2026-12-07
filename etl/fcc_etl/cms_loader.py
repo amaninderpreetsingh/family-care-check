@@ -1,7 +1,8 @@
 """Loads one CMS nursing-home release ZIP into the work database.
 
-Releases can be loaded in any order, and again: the result is the same. File and column names
-changed over the years, and these work back to January 2019.
+Releases can be loaded in any order, and again: the result is the same. If CMS corrected a ZIP but kept
+its date, the new content replaces the old. File and column names changed over the years, and these
+work back to January 2019.
 """
 
 import csv
@@ -362,8 +363,24 @@ def _load_history(
         "(SELECT min(released_on) FROM cms_loads"
         f" WHERE dataset = :dataset AND released_on > {spec.table}.last_seen_on)"
     )
+    # Rows that only an earlier version of this same release had.
+    withdrawn = f"{spec.only} AND ({key}) NOT IN (SELECT {key} FROM cms_stage)"
+    nearest = "SELECT release_id, released_on FROM cms_loads WHERE dataset = :dataset AND released_on"
     with db:
         _record(db, release_id, released_on, dataset, count)
+        db.execute(
+            f"DELETE FROM {spec.table} WHERE first_seen_on = :on AND last_seen_on = :on AND {withdrawn}", seen
+        )
+        db.execute(
+            f"UPDATE {spec.table} SET (last_seen_release_id, last_seen_on) ="
+            f" ({nearest} < :on ORDER BY released_on DESC LIMIT 1) WHERE last_seen_on = :on AND {withdrawn}",
+            seen,
+        )
+        db.execute(
+            f"UPDATE {spec.table} SET (first_seen_release_id, first_seen_on) ="
+            f" ({nearest} > :on ORDER BY released_on LIMIT 1) WHERE first_seen_on = :on AND {withdrawn}",
+            seen,
+        )
         db.execute(
             f"INSERT INTO {spec.table} ({columns}, first_seen_release_id, first_seen_on,"
             f" last_seen_release_id, last_seen_on) SELECT {columns}, :id, :on, :id, :on FROM cms_stage"

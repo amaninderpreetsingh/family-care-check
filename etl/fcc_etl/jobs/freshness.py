@@ -18,6 +18,14 @@ from fcc_etl.jobs import JobContext, JobResult, dhcs_alw, hcai, publish
 
 CALIFORNIA = ZoneInfo("America/Los_Angeles")
 
+# Days a state file's content may stay the same before it counts as late.
+CDSS_DAYS = 14  # rebuilt about weekly (cdss_rcfe.py:5)
+CDPH_DAYS = 21  # about weekly, but irregular
+
+CHANGED = "replace(substr(r2_key, length('raw/' || source || '/') + 1, 10), '/', '-')"
+"""The day we first got this content: snapshot() files it under raw/<source>/YYYY/MM/DD/. Fetching the same
+bytes again moves fetched_at, so that can't tell us a file has stopped changing."""
+
 
 @dataclass(frozen=True)
 class Source:
@@ -27,8 +35,8 @@ class Source:
     expected_days: int
     job: str
     since: str | None = "fetched_at"
-    """The `source_releases` column the window is counted from. None: the job's last success, for jobs
-    that read many small documents."""
+    """The `source_releases` column (or SQL) the window is counted from. None: the job's last full success,
+    for jobs that read many small documents."""
     upload: bool = False
 
 
@@ -37,8 +45,9 @@ SOURCES = [
         "cdss",
         "California (CDSS) statewide assisted living file",
         "https://www.ccld.dss.ca.gov/transparencyapi/api/DownloadStateData?id=ResidentialElderCareFacility",
-        7,
+        CDSS_DAYS,
         "cdss_rcfe",
+        since=CHANGED,
     ),
     Source(
         "cdss_reports",
@@ -61,8 +70,9 @@ SOURCES = [
         "cdph",
         "California (CDPH) enforcement file",
         "https://datavisualization.cdph.ca.gov/t/LNC/views/SEA_CHF/Details.csv",
-        7,
+        CDPH_DAYS,
         "cdph_sea",
+        since=CHANGED,
     ),
     Source(
         "chf",
@@ -107,13 +117,16 @@ def check(work: sqlite3.Connection, source: Source, now: datetime) -> dict:
         last = work.execute(
             f"SELECT {source.since} AS since, fetched_at AS success, published_date FROM source_releases"
             f" WHERE source = ? AND status IN ('loaded', 'superseded') AND {source.since} IS NOT NULL"
-            f" ORDER BY {source.since} DESC, id DESC LIMIT 1",
+            " ORDER BY since DESC, id DESC LIMIT 1",
             (source.id,),
         ).fetchone()
     else:
         last = work.execute(
             "SELECT finished_at AS since, finished_at AS success, NULL AS published_date FROM job_runs"
-            " WHERE job = ? AND status = 'ok' ORDER BY finished_at DESC LIMIT 1",
+            " WHERE job = ? AND status = 'ok'"
+            # A --limit run is a trial, not a full success.
+            " AND NOT EXISTS (SELECT 1 FROM json_each(stats, '$.args') WHERE value LIKE '--limit%')"
+            " ORDER BY finished_at DESC LIMIT 1",
             (source.job,),
         ).fetchone()
     run = work.execute(

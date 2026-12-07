@@ -1,4 +1,5 @@
 import sqlite3
+import sys
 from datetime import UTC, datetime
 
 import pytest
@@ -6,6 +7,7 @@ import pytest
 from fcc_etl import alerts, d1, jobs, workdb
 from fcc_etl.__main__ import main
 from fcc_etl.jobs import JobContext, freshness
+from fcc_etl.snapshot import snapshot
 
 NOW = datetime(2026, 12, 7, 18, 30, tzinfo=UTC)
 # source, release_label, published_date, fetched_at: each one inside its window on 7 December.
@@ -97,13 +99,18 @@ def sent(monkeypatch):
     return out
 
 
+def stored_key(source, day):
+    """Where snapshot() keeps a file: under the day we first got it."""
+    return f"raw/{source}/{day.replace('-', '/')}/abc.csv"
+
+
 def release(conn, source, label, published, fetched, status="loaded"):
     with conn:
         conn.execute(
             "INSERT INTO source_releases"
             " (source, release_label, published_date, url, sha256, bytes, fetched_at, r2_key, status)"
-            " VALUES (?, ?, ?, 'x', hex(randomblob(8)), 1, ?, 'x', ?)",
-            (source, label, published, fetched, status),
+            " VALUES (?, ?, ?, 'x', hex(randomblob(8)), 1, ?, ?, ?)",
+            (source, label, published, fetched, stored_key(source, fetched[:10]), status),
         )
 
 
@@ -124,10 +131,10 @@ def test_on_time_sources_are_written_and_nobody_is_alerted(work, cloudflare, sen
     assert result.ok, result.message
     stored = cloudflare.stored()
     assert {source: row["expected_days"] for source, row in stored.items()} == {
-        "cdss": 7,
+        "cdss": 14,
         "cdss_reports": 7,
         "cms": 45,
-        "cdph": 7,
+        "cdph": 21,
         "chf": 30,
         "hcai": 730,  # a year, plus up to a year for HCAI to publish
         "dhcs": 45,
@@ -144,7 +151,7 @@ def test_on_time_sources_are_written_and_nobody_is_alerted(work, cloudflare, sen
 def test_a_missed_window_is_written_emailed_and_notified(work, cloudflare, sent):
     with work:
         work.execute(
-            "UPDATE source_releases SET fetched_at = '2026-11-29T03:00:00+00:00' WHERE source = 'cdph'"
+            "UPDATE source_releases SET r2_key = ? WHERE source = 'cdph'", (stored_key("cdph", "2026-11-15"),)
         )
         work.execute("UPDATE source_releases SET release_label = '2026-10-22' WHERE source = 'cms'")
         work.execute("DELETE FROM job_runs WHERE job = 'chf_pdfs'")
@@ -157,13 +164,54 @@ def test_a_missed_window_is_written_emailed_and_notified(work, cloudflare, sent)
     late = {source for source, row in cloudflare.stored().items() if row["status"] == "late"}
     assert late == {"cdph", "chf", "cms"}
     notes = {source: row["note"] for source, row in cloudflare.stored().items()}
-    assert notes["cdph"] == "No new data since 2026-11-28."  # the California day
+    assert notes["cdph"] == "No new data since 2026-11-15."
     assert notes["cms"] == "No new data since 2026-10-22."
     [email], [notification] = sent["emails"], sent["notifications"]
     assert email["to"] == ["owner@example.com"]
     for name in ("enforcement file", "Cal Health Find", "Medicare (CMS):"):
         assert name in email["text"] and name in notification[-1]
     assert "assisted living" not in email["text"]
+
+
+def test_a_state_file_that_stopped_changing_is_late_however_often_we_fetch_it(work, cloudflare, sent):
+    class R2:
+        def put_object(self, **_):
+            pass
+
+    with work:
+        work.execute("DELETE FROM source_releases WHERE source IN ('cdss', 'cdph')")
+    for source in ("cdss", "cdph"):
+        for day in (10, 27):
+            at = datetime(2026, 11, day, 13, tzinfo=UTC)
+            snapshot(work, R2(), source, b"same", "csv", url="x", fetched_at=at)
+        snapshot(work, R2(), source, b"same", "csv", url="x", fetched_at=NOW)
+    with work:
+        work.execute("UPDATE source_releases SET status = 'loaded'")
+    check(cloudflare)
+    stored = cloudflare.stored()
+    for source in ("cdss", "cdph"):
+        assert (stored[source]["status"], stored[source]["note"]) == ("late", "No new data since 2026-11-10.")
+        assert stored[source]["last_success_at"] == "2026-12-07T18:30:00Z"
+
+
+def test_a_limited_run_is_not_a_full_success(work, tmp_path, cloudflare, sent, monkeypatch):
+    with work:
+        work.execute("DELETE FROM job_runs")
+    (tmp_path / "chf_pdfs.py").write_text(
+        "from fcc_etl.jobs import JobResult\n\ndef run(ctx):\n    return JobResult()\n"
+    )
+    monkeypatch.setattr(jobs, "__path__", [str(tmp_path)])
+    monkeypatch.delitem(sys.modules, "fcc_etl.jobs.chf_pdfs", raising=False)
+
+    def status():
+        chf = next(s for s in freshness.SOURCES if s.id == "chf")
+        return freshness.check(work, chf, datetime.now(UTC))["status"]
+
+    for args in (["--limit", "5"], ["--limit=5"]):
+        assert main(["run", "chf_pdfs", *args]) == 0
+        assert status() == "late"
+    assert main(["run", "chf_pdfs"]) == 0
+    assert status() == "ok"
 
 
 def test_the_alert_goes_out_even_if_the_site_cannot_be_updated(work, cloudflare, sent):

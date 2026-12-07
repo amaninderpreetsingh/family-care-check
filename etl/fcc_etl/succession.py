@@ -22,6 +22,7 @@ _SHORT = dict(
         " NORTH:N SOUTH:S EAST:E WEST:W NORTHEAST:NE NORTHWEST:NW SOUTHEAST:SE SOUTHWEST:SW"
     ).split()
 )
+_SUFFIXES = set("ST AVE DR RD LN CT BLVD CIR PL PKWY TER TRL HWY EXPY WAY".split())
 _UNIT_WORDS = {"UNIT", "APT", "SUITE", "STE"}  # "LN, B", "LN #B" and "LN UNIT B" are one address
 
 
@@ -29,6 +30,23 @@ def normalize_address(street: str, zip_code: str) -> str:
     """'707 Thayer Lane', '94404' -> '707 THAYER LN 94404'. The ZIP stands in for the city."""
     words = re.sub(r"[^A-Z0-9]+", " ", re.sub(r"[.']", "", street.upper())).split()
     return " ".join([*(_SHORT.get(word, word) for word in words if word not in _UNIT_WORDS), zip_code[:5]])
+
+
+def _join_missing_suffixes(places: dict[str, list[sqlite3.Row]]) -> None:
+    """Moves the licenses at '1850 ALICE' to '1850 ALICE ST', unless '1850 ALICE AVE' is there too.
+
+    Everything before the suffix must be the same, so N MAIN never joins S MAIN or MAIN.
+    """
+    full = defaultdict(list)
+    for address in places:
+        street, _, zip_code = address.rpartition(" ")
+        bare, _, last = street.rpartition(" ")
+        if last in _SUFFIXES:
+            full[f"{bare} {zip_code}"].append(address)
+    for bare, addresses in full.items():
+        # A number and a name at least, not just "1850".
+        if bare in places and len(addresses) == 1 and len(bare.split()) > 2:
+            places[addresses[0]] += places.pop(bare)
 
 
 def link(db: sqlite3.Connection, now: str) -> None:
@@ -44,6 +62,7 @@ def link(db: sqlite3.Connection, now: str) -> None:
         " WHERE f.opened_on IS NOT NULL AND state_status NOT LIKE 'Application%' ORDER BY i.id_value"
     ):
         places[row["address"]].append(row)
+    _join_missing_suffixes(places)
 
     decisions = {
         row["key"]: row["status"]

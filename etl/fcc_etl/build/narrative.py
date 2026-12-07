@@ -10,6 +10,7 @@ Rules that keep it fair:
 - A gap in our data is never called clean. "No fines" needs a coverage row for the source that lists fines.
 - A finding that left Medicare's file with its whole inspection still counts. That inspection's source_id must
   be cms_archive. If Medicare still lists the inspection, the finding was withdrawn and is left out.
+  Two surveys on one day are the same inspection only if their type and complaint flag match too.
 - Every number in a text must be in the facts it cites, or build_narrative raises.
 """
 
@@ -53,6 +54,10 @@ class _Know:
     facts: list
     concern: bool = True
     """Goes in the bottom line."""
+
+
+def _survey(inspection: dict) -> tuple[str, str, bool]:
+    return inspection["date"], inspection["type"], inspection["complaint"]
 
 
 def unsupported_numbers(text: str, facts: Iterable[str]) -> list[str]:
@@ -222,7 +227,7 @@ class _Snf(_Home):
 
         federal = [i for i in self.record["inspections"] if i["type"] != "state"]
         listed = {
-            i["date"]
+            _survey(i)
             for i in federal
             if i["source_id"] == "cms" or any(f["in_current_source"] for f in i["findings"])
         }
@@ -231,7 +236,7 @@ class _Snf(_Home):
                 i
                 | {
                     "findings": [
-                        f for f in i["findings"] if f["in_current_source"] or i["date"] not in listed
+                        f for f in i["findings"] if f["in_current_source"] or _survey(i) not in listed
                     ]
                 }
                 for i in federal

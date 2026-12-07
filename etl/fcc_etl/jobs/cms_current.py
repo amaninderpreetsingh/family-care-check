@@ -13,7 +13,7 @@ from datetime import UTC, date, datetime
 from urllib.parse import urljoin
 
 from fcc_etl import workdb
-from fcc_etl.cms_loader import HISTORY, PROVIDERS, load_release
+from fcc_etl.cms_loader import PROVIDERS, load_release
 from fcc_etl.http import Fetcher, FetchError
 from fcc_etl.jobs import JobContext, JobResult
 from fcc_etl.robots import BlockedURL
@@ -52,8 +52,8 @@ def poll(db: sqlite3.Connection, r2, fetcher: Fetcher, today: date) -> JobResult
             return JobResult(ok=False, message="\n".join([*messages, f"Release {day} is broken: {error}"]))
         messages.append(f"Loaded release {day}: {sum(loaded.rows.values())} rows.")
         if loaded.missing:
-            messages.append(f"Not in it: {', '.join(loaded.missing)}.")
-            ok = ok and not set(loaded.missing) & set(HISTORY)
+            # CMS does this: 2026-08-06 had no citations or penalties. Their rows stay as they were.
+            messages.append(f"Warning: release {day} left out {', '.join(loaded.missing)}.")
     if not due or due[-1] < announced:
         messages.append(f"CMS announced {announced}, but its ZIP isn't posted yet.")
         ok = ok and (today - date.fromisoformat(announced)).days <= MAX_WAIT_DAYS

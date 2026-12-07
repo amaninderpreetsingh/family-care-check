@@ -86,6 +86,19 @@ def test_a_withdrawn_finding_is_never_shown_as_a_dropped_one():
     assert answer(built, "Has a resident been harmed here?").startswith("Not in the federal inspections")
 
 
+@pytest.mark.parametrize("other", [{"complaint": False}, {"type": "fire", "complaint": True}])
+def test_another_survey_on_the_same_day_never_hides_a_harm_finding(other):
+    home = page("devonshire-oaks")
+    inspections = home["record"]["inspections"]
+    harm = next(i for i in inspections if i["date"] == "2023-08-01")
+    harm["complaint"] = True
+    listed = next(i for i in inspections if i["type"] == "federal" and i["source_id"] == "cms")
+    inspections.append(listed | {"id": "same-day", "date": "2023-08-01"} | other)
+    built = build_narrative(home)
+    assert (built.headline, built.headline_kind) == ("Resident harmed (Aug 2023)", "serious")
+    assert built.misses["inspections"]["text"].startswith("Harm-level finding, Aug 2023")
+
+
 def test_a_new_license_never_looks_clean_after_an_owner_change():
     built = build_narrative(page("atria-foster-square-new"))
     assert built.know[0]["lead"] == "The license changed on 24 July 2026."

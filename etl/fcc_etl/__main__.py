@@ -1,6 +1,7 @@
 """Command line: `python -m fcc_etl list` and `python -m fcc_etl run <job> [args...]`."""
 
 import argparse
+import json
 import sys
 from datetime import UTC, datetime
 
@@ -29,9 +30,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         result = load_job(options.job).run(JobContext(job=options.job, args=options.args))
     except Exception as error:
-        _heartbeat(options.job, started, JobResult(ok=False, message=repr(error)))
+        _heartbeat(options.job, options.args, started, JobResult(ok=False, message=repr(error)))
         raise
-    _heartbeat(options.job, started, result)
+    _heartbeat(options.job, options.args, started, result)
     if result.message:
         print(result.message)
     return 0 if result.ok else 1
@@ -41,16 +42,23 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _heartbeat(job: str, started: str, result: JobResult) -> None:
+def _heartbeat(job: str, args: list[str], started: str, result: JobResult) -> None:
     """Records the run for the freshness job. If that fails, the job's own result still stands."""
     try:
         db = workdb.connect()
         try:
             with db:
                 db.execute(
-                    "INSERT INTO job_runs (job, started_at, finished_at, status, message)"
-                    " VALUES (?, ?, ?, ?, ?)",
-                    (job, started, _now(), "ok" if result.ok else "failed", result.message),
+                    "INSERT INTO job_runs (job, started_at, finished_at, status, message, stats)"
+                    " VALUES (?, ?, ?, ?, ?, ?)",
+                    (
+                        job,
+                        started,
+                        _now(),
+                        "ok" if result.ok else "failed",
+                        result.message,
+                        json.dumps({"args": args}),
+                    ),
                 )
         finally:
             db.close()
