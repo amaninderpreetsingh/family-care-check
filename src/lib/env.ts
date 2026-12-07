@@ -34,7 +34,9 @@ export interface Env {
   CF_ACCESS_TEAM_DOMAIN: string;
   RESEND_API_KEY?: string;
   SENTRY_DSN?: string;
+  /** Admin pages need both to drop changed pages from the cache. */
   CF_PURGE_TOKEN?: string;
+  CF_ZONE_ID?: string;
   /** Not used at launch. */
   ANTHROPIC_API_KEY?: string;
   /** JWKS JSON. Honoured only when ENVIRONMENT is 'test'. */

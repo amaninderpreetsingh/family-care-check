@@ -1,0 +1,122 @@
+---
+import Alert from '../../components/ui/Alert.astro';
+import ResponsiveTable from '../../components/ui/ResponsiveTable.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { FEATURES, getCosts, isFeature, MAX_CAP } from '../../lib/admin/costs';
+import { ago, days, missedChecks, staleness } from '../../lib/admin/freshness';
+import { getFreshness } from '../../lib/db/pages';
+import { formatDate } from '../../lib/facility/freshness';
+
+const [sources, costs] = await Promise.all([getFreshness(), getCosts()]);
+
+const missed = missedChecks(sources);
+const freshnessRows = sources.map((source) => {
+  const { ok, text } = staleness(source);
+  const last = source.last_success_at;
+  return [
+    source.name,
+    last ? `${formatDate(last)}, ${ago(last)}` : 'Never',
+    `Every ${days(source.expected_days)}`,
+    { text, strong: !ok },
+  ];
+});
+
+const number = (value: number) => value.toLocaleString('en-US');
+const dollars = (microUsd: number) =>
+  (microUsd / 1_000_000).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+const costRows = costs.map(({ feature, cap, today, month }) => [
+  FEATURES[feature],
+  cap === 0 ? `${number(today.count)} (now off)` : `${number(today.count)} of ${number(cap)}`,
+  dollars(today.microUsd),
+  cap === 0 ? `${number(month.count)} (now off)` : `${number(month.count)} of ${number(cap * 30)}`,
+  dollars(month.microUsd),
+]);
+
+// Set by /admin/api/caps. Only known names get past isFeature.
+const saved = Astro.url.searchParams.get('saved');
+const invalid = Astro.url.searchParams.get('invalid');
+const savedCap = isFeature(saved) ? costs.find((c) => c.feature === saved) : undefined;
+---
+
+<AdminLayout title="Overview" current="/admin">
+  <section aria-labelledby="freshness">
+    <h2 id="freshness">How fresh the data is</h2>
+    {
+      missed !== null && (
+        <Alert kind="serious" title={`The daily check hasn’t run for ${days(missed)}`} heading="h3">
+          <p>The jobs on the Mac may have stopped. Newer problems won’t show below.</p>
+        </Alert>
+      )
+    }
+    {
+      sources.length > 0 ? (
+        <ResponsiveTable
+          caption="Last success for each source"
+          columns={[{ label: 'Source' }, { label: 'Last success' }, { label: 'Expected' }, { label: 'Status' }]}
+          rows={freshnessRows}
+          rowHeader
+        />
+      ) : (
+        <p>No sources yet. They appear after the freshness job runs on the Mac.</p>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="costs">
+    <h2 id="costs">What live features cost</h2>
+    <p>At launch nothing here should cost money: photos are read on the visitor’s device, and web-review summaries are off.</p>
+    <ResponsiveTable
+      caption="Uses and cost against the caps"
+      columns={[
+        { label: 'Feature' },
+        { label: 'Uses today', kind: 'num' },
+        { label: 'Cost today', kind: 'num' },
+        { label: 'Uses, 30 days', kind: 'num' },
+        { label: 'Cost, 30 days', kind: 'num' },
+      ]}
+      rows={costRows}
+      rowHeader
+    >
+      Days are UTC, so a new day starts in the afternoon in California. The 30-day limit is 30 times the current daily cap.
+    </ResponsiveTable>
+  </section>
+
+  <section aria-labelledby="caps">
+    <h2 id="caps">Daily caps</h2>
+    <p>The most uses allowed per day, from 0 to {number(MAX_CAP)}. 0 turns the feature off. Changes work at once and are logged.</p>
+    {
+      savedCap && (
+        <Alert kind="good" title="Cap saved" heading="h3" userTriggered>
+          <p>{FEATURES[savedCap.feature]}: {savedCap.cap === 0 ? 'off' : `${number(savedCap.cap)} a day`}.</p>
+        </Alert>
+      )
+    }
+    {
+      costs.map(({ feature, cap }) => {
+        const bad = feature === invalid;
+        return (
+          <form class="field" method="post" action="/admin/api/caps">
+            <input type="hidden" name="feature" value={feature} />
+            <label class="label" for={`cap-${feature}`}>{FEATURES[feature]} per day</label>
+            {bad && <p class="field-error" id={`cap-${feature}-error`} role="alert">Not saved. Enter a whole number from 0 to {number(MAX_CAP)}.</p>}
+            <div class="btn-row">
+              <input
+                class="input input--short"
+                id={`cap-${feature}`}
+                name="cap"
+                type="number"
+                min="0"
+                max={MAX_CAP}
+                required
+                value={cap}
+                aria-invalid={bad ? 'true' : undefined}
+                aria-describedby={bad ? `cap-${feature}-error` : undefined}
+              />
+              <button class="btn btn--secondary" type="submit">Save<span class="sr-only"> {FEATURES[feature]} cap</span></button>
+            </div>
+          </form>
+        );
+      })
+    }
+  </section>
+</AdminLayout>

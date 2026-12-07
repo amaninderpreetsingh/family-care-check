@@ -1,0 +1,10 @@
+/* Admin pages. No mock: built from the system's own parts. */
+.admin-nav { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.admin-nav ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); list-style: none; }
+.admin-nav li { margin: 0; }
+.admin-nav a { display: inline-flex; align-items: center; min-height: var(--target-min); }
+.admin-nav a:visited:not(:focus-visible) { color: var(--color-link); }
+.admin-nav [aria-current] { font-weight: var(--font-weight-strong); text-decoration-thickness: 3px; }
+
+.field-error { margin: 0 0 var(--space-2); color: var(--color-serious-icon); font-weight: var(--font-weight-strong); }
+.input[aria-invalid="true"] { border-color: var(--color-serious-border); }

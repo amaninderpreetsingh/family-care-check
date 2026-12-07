@@ -1,0 +1,56 @@
+---
+// The shell of every /admin page. No analytics and none of the public header or footer.
+// The middleware lets only the owner in (Cloudflare Access).
+import '../components/chrome/chrome.css';
+import IconSprite from '../components/chrome/IconSprite.astro';
+import { SITE_NAME } from '../data/site';
+import '../styles/pages/admin.css';
+
+import.meta.glob('/src/styles/global/*.css', { eager: true });
+
+// Every admin page.
+const NAV = [
+  { href: '/admin', label: 'Overview' },
+  { href: '/admin/spot-check', label: 'Spot-check' },
+  { href: '/admin/reports', label: 'Reports' },
+  { href: '/admin/corrections', label: 'Corrections' },
+  { href: '/admin/uploads', label: 'Uploads' },
+  { href: '/admin/facility-contacts', label: 'Facility contacts' },
+] as const;
+
+interface Props {
+  /** The page's h1. */
+  title: string;
+  current: (typeof NAV)[number]['href'];
+}
+
+const { title, current } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{`${title} | Admin | ${SITE_NAME}`}</title>
+    <script is:inline src="/head.js"></script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <IconSprite />
+    <a class="skip" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <div class="wrap site-header__row"><a class="wordmark" href="/">{SITE_NAME}</a></div>
+    </header>
+    <nav class="admin-nav" aria-label="Admin">
+      <ul class="wrap">{NAV.map(({ href, label }) => <li><a href={href} aria-current={href === current ? 'page' : undefined}>{label}</a></li>)}</ul>
+    </nav>
+    <main id="main" tabindex="-1">
+      <div class="wrap page-top">
+        <div class="intro"><h1>{title}</h1></div>
+        <slot />
+      </div>
+    </main>
+  </body>
+</html>
