@@ -1,0 +1,50 @@
+---
+// One review. Everything people wrote is plain text: never use set:html here.
+import type { PublicReview } from '../../lib/db/reviews-read';
+import '../../styles/pages/facility-families.css';
+import Badge from '../ui/Badge.astro';
+
+interface Props {
+  review: PublicReview;
+  slug: string;
+}
+
+const { review, slug } = Astro.props;
+const { from_year: from, to_year: to } = review;
+
+const WHO: Record<PublicReview['relationship'], { name: string; tag: string }> = {
+  resident: { name: 'A resident', tag: 'Reported by a resident' },
+  family_friend: { name: 'A family member or friend', tag: 'Reported by families' },
+  former_staff: { name: 'A former staff member', tag: 'Reported by former staff' },
+  other: { name: 'Someone who knows this place', tag: 'Reported by someone else' },
+};
+const TOPICS = [
+  ['care', 'Care'],
+  ['staff', 'Staff'],
+  ['communication', 'Communication'],
+  ['cleanliness', 'Cleanliness'],
+  ['food', 'Food'],
+  ['safety', 'Safety'],
+] as const;
+const AGAIN = { yes: 'Yes', not_sure: 'Not sure', no: 'No' };
+
+const who = WHO[review.relationship];
+// No end year means still there when they wrote it.
+const years = from === null ? to : to === null ? `since ${from}` : from === to ? from : `${from} to ${to}`;
+const meta = [review.display_name ?? who.name, years].filter((part) => part !== null).join(', ');
+---
+
+<li>
+  <article class="review-card">
+    <p class="review__meta">{meta}</p>
+    <div class="review__tags"><span class="tag">{who.tag}</span>{review.bill_verified && <Badge kind="good">Verified with a bill</Badge>}</div>
+    <dl class="review__ratings">
+      {TOPICS.map(([key, label]) => <div><dt>{label}</dt><dd>{review.ratings[key] ? `${review.ratings[key]} of 5` : 'Didn’t see'}</dd></div>)}
+    </dl>
+    {review.would_choose_again && <p><strong>Would choose it again:</strong> {AGAIN[review.would_choose_again]}</p>}
+    <p class="review__text">{review.body}</p>
+    {review.tip && <p class="review__text"><strong>Tip for a visit:</strong> {review.tip}</p>}
+    {review.reply && <div class="review__reply"><p><strong>Reply from the facility</strong></p><p class="review__text">{review.reply}</p></div>}
+    <div class="review__foot"><a href={`/correction?f=${slug}&review=${review.id}`}>Report this review</a></div>
+  </article>
+</li>

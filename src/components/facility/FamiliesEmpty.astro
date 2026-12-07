@@ -1,0 +1,23 @@
+---
+// In place of the review count when there are no reviews to show.
+interface Props {
+  /** FacilityReviews.too_few_reports. There may be 0, 1 or 2 reports, so this never says "be the first". */
+  tooFew: boolean;
+}
+
+const { tooFew } = Astro.props;
+---
+
+{
+  tooFew ? (
+    <>
+      <p><strong>No reviews to show yet.</strong></p>
+      <p>In a small home, a review or price could identify a family. We show them after 3 or more families have shared, and prices only as a range.</p>
+    </>
+  ) : (
+    <>
+      <p><strong>No family reviews yet. Be the first.</strong></p>
+      <p>If someone you know lives or lived here, your experience can help another family choose. Prices families pay are welcome too.</p>
+    </>
+  )
+}

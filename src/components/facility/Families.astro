@@ -1,0 +1,111 @@
+---
+// What families say: our own reviews and prices, with Google kept in its own box.
+// Slot "google": GoogleBox, which brings its own box and heading. Nothing from Google goes in our box or summary.
+// The mock's live Google line and web-review box are left out: Google loads on a tap, and web reviews aren't at launch.
+import type { FacilityReviews, PriceRange } from '../../lib/db/reviews-read';
+import { formatDate } from '../../lib/facility/freshness';
+import type { RemovalReason } from '../../lib/models/app';
+import type { FacilityPage } from '../../lib/models/pages';
+import '../../styles/pages/facility-families.css';
+import Alert from '../ui/Alert.astro';
+import More from '../ui/More.astro';
+import FamiliesEmpty from './FamiliesEmpty.astro';
+import ReviewItem from './ReviewItem.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'slug'>;
+  /** From getFacilityReviews, which applies the small-home rule. */
+  reviews: FacilityReviews;
+}
+
+const { facility: { slug }, reviews: data } = Astro.props;
+const { reviews, prices, summary } = data;
+
+const REMOVED: Record<RemovalReason, string> = {
+  names: 'for naming someone',
+  personal_info: 'for personal information',
+  health_details: 'for private health details',
+  threats_hate: 'for threats or hate',
+  profanity: 'for swearing',
+  spam_ads: 'as spam or an ad',
+  wrong_place: 'about a different place',
+  insider: 'from current staff or owners',
+  duplicate: 'as a duplicate',
+  author_request: 'because the writer asked',
+};
+const STAY = {
+  long_term: ' for long-term care',
+  short_term_rehab: ' for short-term rehab',
+  assisted_living: ' for assisted living',
+  memory_care: ' for memory care',
+};
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const dollars = (n: number) => `$${n.toLocaleString('en-US')}`;
+const priceLine = (p: PriceRange) =>
+  `${dollars(p.low)} to ${dollars(p.high)} a ${p.period}${p.stay_type ? STAY[p.stay_type] : ''}, from ${plural(p.families, 'family', 'families')}${p.bill_verified ? `, ${p.bill_verified} verified with a bill` : ''}`;
+
+const removed = Object.entries(data.removed) as [RemovalReason, number][];
+const removedTotal = removed.reduce((sum, [, n]) => sum + n, 0);
+// The review_summary job writes { text }. Anything else isn't shown.
+const content = summary?.content as { text?: unknown } | null | undefined;
+const summaryText = typeof content?.text === 'string' ? content.text : null;
+
+const hasGoogle = Astro.slots.has('google');
+const show = [reviews.length > 0 && 'every review', hasGoogle && 'Google reviews'].filter(Boolean).join(' and ');
+---
+
+<section class="section" id="families" aria-labelledby="fam-h">
+  <div class="wrap">
+    <div class="section__head"><div><h2 id="fam-h">What families say</h2><p>People’s own experiences, kept separate from the public records.</p></div></div>
+    <div class="fam1">
+      <dl class="fam1__facts">
+        <div>
+          <dt>On Family Care Check</dt>
+          <dd>
+            {reviews.length > 0 ? <p>{plural(reviews.length, 'review', 'reviews')}</p> : <FamiliesEmpty tooFew={data.too_few_reports} />}
+            {
+              summary && summaryText && (
+                <>
+                  <p class="review__text">{summaryText}</p>
+                  <p class="small">Written by AI from {plural(summary.review_count, 'review', 'reviews')} on this site, {formatDate(summary.generated_at)}. <a href={`/correction?f=${slug}`}>Report a problem with this summary</a></p>
+                </>
+              )
+            }
+          </dd>
+        </div>
+        {
+          prices.length > 0 && (
+            <div>
+              <dt>Prices families reported</dt>
+              <dd>
+                {prices.map((price) => <p>{priceLine(price)}</p>)}
+                <p class="small">Not a quote. Ask the facility for its current rate in writing.</p>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+      {data.held && <Alert kind="caution" title="Unusual activity" heading="h3"><p>Many new reviews came in for this place in a short time. We’re checking them before they appear.</p></Alert>}
+      {
+        removedTotal > 0 && (
+          <p class="small"><strong>Removed:</strong> {plural(removedTotal, 'review', 'reviews')} ({removed.map(([reason, n]) => `${n} ${REMOVED[reason]}`).join(', ')}). We never remove a review for being negative.</p>
+        )
+      }
+      <div class="btn-row"><a class="btn btn--primary" href={`/share?f=${slug}`}>Share your experience</a><a href="/review-guidelines">Review guidelines</a></div>
+      {
+        show && (
+          <More summary={`Show ${show}`} hide="Hide reviews">
+            {reviews.length > 0 && (
+              <div class="source-box" data-our-reviews>
+                <h3>Reviews on Family Care Check</h3>
+                <ul class="review-list">{reviews.map((review) => <ReviewItem review={review} slug={slug} />)}</ul>
+              </div>
+            )}
+            <slot name="google" />
+          </More>
+        )
+      }
+    </div>
+  </div>
+</section>
