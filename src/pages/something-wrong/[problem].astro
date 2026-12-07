@@ -1,0 +1,129 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import BackLink from '../../components/ui/BackLink.astro';
+import PhoneLink from '../../components/ui/PhoneLink.astro';
+import PlaceField from '../../components/ui/PlaceField.astro';
+import TemplateLetter from '../../components/wrong/TemplateLetter.astro';
+import { PHONES } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../lib/facility/freshness';
+import '../../styles/pages/wrong.css';
+
+export const prerender = true;
+
+export const getStaticPaths = (async () =>
+  (await getCollection('problems')).map((entry) => ({
+    params: { problem: entry.id },
+    props: { entry },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  entry: CollectionEntry<'problems'>;
+}
+
+interface Contact {
+  name: string;
+  phone?: string | undefined;
+  note?: string;
+  text: string;
+  url?: string | undefined;
+  /** Text of the link to `url`. */
+  link?: string;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+
+const contacts: Contact[] = [
+  {
+    name: 'Long-Term Care Ombudsman',
+    phone: PHONES.ombudsman.number,
+    note: 'CRISISline, 24 hours',
+    text: 'Free advocate for people in nursing homes and assisted living. They work for the resident, not the home.',
+  },
+  { ...data.regulators.snf, link: 'Make a complaint to CDPH online' },
+  { ...data.regulators.rcfe, link: 'Make a complaint to Community Care Licensing online' },
+  ...data.other_contacts.map((c) => ({ ...c, link: `${c.name}: report online` })),
+];
+
+const toc = [
+  { id: 'today', label: 'Do these today' },
+  { id: 'who', label: 'Who to call' },
+  { id: 'steps', label: 'Step by step' },
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text })),
+  { id: 'letter', label: 'Letter you can send' },
+  { id: 'record', label: 'Check the home’s record' },
+  { id: 'sources', label: 'Sources' },
+];
+---
+
+<BaseLayout title={data.title} description={data.description} canonical={`/something-wrong/${entry.id}`} nav="/something-wrong">
+  <div class="wrap page-top">
+    <BackLink href="/something-wrong" />
+    <div class="intro">
+      <h1>{data.title}</h1>
+      <p class="lead">{data.description}</p>
+      <p class="data-date">Last checked {formatDate(data.last_reviewed)}. General information, not legal advice.</p>
+    </div>
+    <div class="layout">
+      <nav class="toc" aria-label="On this page">
+        <details data-open-desktop>
+          <summary><svg class="icon more__chev" aria-hidden="true" focusable="false"><use href="#i-chev-down"></use></svg>On this page</summary>
+          <ul>{toc.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+        </details>
+      </nav>
+      <div class="content">
+        <section class="care-card care-card--urgent" id="today" aria-labelledby="today-h">
+          <div class="care-card__heading"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-caution"></use></svg><h2 id="today-h">Do these today</h2></div>
+          <div class="care-card__body"><ol>{data.today.map((item) => <li set:html={item} />)}</ol></div>
+        </section>
+
+        <section aria-labelledby="who">
+          <h2 id="who">Who to call</h2>
+          <dl class="summary-list">
+            {
+              contacts.map((c) => (
+                <div>
+                  <dt>{c.name}</dt>
+                  <dd>
+                    {c.phone && <p class="phone-line"><PhoneLink number={c.phone} />{c.note && <span>{c.note}</span>}</p>}
+                    <p set:html={c.text} />
+                    {c.url && <p><a class="tap" href={c.url}>{c.link}</a></p>}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </section>
+
+        <section class="panel panel--sun" aria-labelledby="steps">
+          <h2 id="steps">Step by step</h2>
+          <ol class="step-list">{data.steps.map((step) => <li><h3>{step.title}</h3><p set:html={step.text} /></li>)}</ol>
+        </section>
+
+        <Content />
+
+        <h2 id="letter">A letter you can send</h2>
+        <p>Fill in the parts in brackets. Send it by email and by post, and keep a copy.</p>
+        <TemplateLetter letter={data.letter} />
+
+        <section class="wrong-lookup no-print" aria-labelledby="record">
+          <h2 id="record">Check the home’s record</h2>
+          <p>A home’s history can help you explain the problem. Find the home to see its inspections and complaints.</p>
+          <PlaceField id="rec-q" />
+        </section>
+
+        <h2 id="sources">Sources</h2>
+        <ul class="wrong-sources">{data.sources.map((s) => <li><a class="tap" href={s.url}>{s.title}</a></li>)}</ul>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  if (window.matchMedia('(min-width: 60rem)').matches) {
+    document.querySelectorAll<HTMLDetailsElement>('[data-open-desktop]').forEach((d) => (d.open = true));
+  }
+</script>

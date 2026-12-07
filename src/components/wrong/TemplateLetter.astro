@@ -1,0 +1,32 @@
+---
+// A letter to copy or print. The [bracketed] parts are highlighted for the family to fill in.
+interface Props {
+  letter: string;
+}
+
+const parts = Astro.props.letter.trim().split(/(\[[^\]]+\])/);
+---
+
+<div class="letter" id="letter-text">{parts.map((part) => (part.startsWith('[') ? <span class="fill">{part}</span> : part))}</div>
+<div class="cta-row no-print">
+  <button class="btn btn--primary" type="button" data-copy-letter>Copy the letter</button>
+  <button class="link-btn quiet-link" type="button" data-print-guide><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print"></use></svg>Print this guide</button>
+</div>
+<p role="status" id="copy-status" class="small no-print"></p>
+
+<script>
+  document.querySelector('[data-print-guide]')?.addEventListener('click', () => window.print());
+
+  document.querySelector('[data-copy-letter]')?.addEventListener('click', async () => {
+    const status = document.getElementById('copy-status');
+    if (!status) return;
+    status.textContent = ''; // so a second copy is announced too
+    let message = 'Letter copied. Paste it into an email or a document.';
+    try {
+      await navigator.clipboard.writeText(document.getElementById('letter-text')?.textContent ?? '');
+    } catch {
+      message = 'Could not copy. Select the letter text and copy it yourself.';
+    }
+    setTimeout(() => (status.textContent = message), 100);
+  });
+</script>

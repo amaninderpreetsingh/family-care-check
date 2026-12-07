@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import Alert from '../../components/ui/Alert.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import PhoneLink from '../../components/ui/PhoneLink.astro';
+import { PHONES } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/wrong.css';
+
+export const prerender = true;
+
+const problems = (await getCollection('problems')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Something’s wrong at a facility"
+  description="What to do, who to call and what to write when something goes wrong at a California nursing home or assisted living home."
+  canonical="/something-wrong"
+>
+  <div class="wrap page-top">
+    <BackLink href="/">Home</BackLink>
+    <div class="intro">
+      <h1>Something’s wrong at a facility</h1>
+      <p class="lead">Pick the problem that fits best. Each guide says what to do now, who to call and what to write.</p>
+    </div>
+    <Alert kind="serious" title="If someone is in danger now, call 911"><p class="phone-line"><PhoneLink number="911" label="Call 911" /></p></Alert>
+    <ul class="option-list">
+      {
+        problems.map(({ id, data }) => (
+          <li><a class="option" href={`/something-wrong/${id}`}><span class="option__title">{data.option.title}</span> <span class="option__text">{data.option.text}</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chev-right" /></svg></a></li>
+        ))
+      }
+    </ul>
+    {/* The mock's fifth choice, "Something else", has no guide. This line covers it. */}
+    <p>Not sure, or something else? Call the <button type="button" class="gloss" popovertarget="gl-ombudsman">Long-Term Care Ombudsman<span class="sr-only">: what this means</span></button><span class="gloss__pop" id="gl-ombudsman" popover="auto"><strong class="gloss__t">Ombudsman</strong> <span>A free, independent advocate for people living in care homes. California’s Long-Term Care Ombudsman can visit, look into complaints and speak up for the resident.</span></span> CRISISline, free, 24 hours: <a href={PHONES.ombudsman.tel}>{PHONES.ombudsman.number}</a>.</p>
+  </div>
+</BaseLayout>
