@@ -1,0 +1,107 @@
+---
+// One place in a list: name, type, score or Medicare stars, one headline from its record,
+// then one action ("See full record") and the quiet compare toggle.
+// Slots: `score` replaces the score box, `why` adds a reason line (text only), `more` holds details on request.
+// The page needs the dlg-score dialog. Put cards in <ol class="results"> so they adapt to its width.
+import '../../styles/components/ui-c.css';
+
+interface Props {
+  name: string;
+  href: string;
+  slug: string;
+  /** For example "Assisted living · 6 beds · Foster City". */
+  type_line: string;
+  headline?: string | null;
+  headline_kind?: 'good' | 'caution' | 'serious' | 'info';
+  /** Our draft score, 0 to 100. Without it the card shows Medicare stars and "No score yet". */
+  quality?: number | null;
+  /** Medicare overall stars, 1 to 5. */
+  stars?: number | null;
+  /** Place in the list, matching its map pin. */
+  number?: number;
+}
+
+const { name, href, slug, type_line, headline, headline_kind = 'info', quality, stars, number } = Astro.props;
+// Rendered first, because a conditional slot counts as present even when it is empty.
+const why = (await Astro.slots.render('why'))?.trim();
+const STAR = '12 2.5 14.9 8.9 21.8 9.6 16.6 14.2 18.1 21 12 17.4 5.9 21 7.4 14.2 2.2 9.6 9.1 8.9';
+---
+
+<article class="rcard rcard--plain">
+  <div class="rcard__body">
+    <h3 class="rcard__title">
+      {number != null && <span class="rcard__num" aria-hidden="true">{number}</span>}
+      <a href={href}><span>{number != null && <span class="sr-only">{number}. </span>}{name}</span></a>
+    </h3>
+    <p class="rcard__meta">{type_line}</p>
+    {why && <p class="rcard__why" set:html={why} />}
+    {
+      headline && (
+        <p class="rcard__status">
+          <span class={`badge badge--${headline_kind}`}>
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href={`#i-${headline_kind}`} />
+            </svg>
+            {headline}
+          </span>
+        </p>
+      )
+    }
+    <div class="rcard__facts">
+      <slot name="score">
+        {
+          quality != null ? (
+            <button
+              class="score score--sm"
+              type="button"
+              data-dialog="dlg-score"
+              aria-label={`Quality score ${quality} out of 100, draft. How we score`}
+            >
+              <span class="score__num">
+                {quality}
+                <small>out of 100</small>
+              </span>
+              <span class="score__label">Draft score</span>
+            </button>
+          ) : (
+            <p class="stars-box">
+              {stars != null && (
+                <Fragment>
+                  <span class="stars-box__row">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <svg
+                        class:list={['stars-box__s', { 'is-on': n <= stars }]}
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <polygon points={STAR} />
+                      </svg>
+                    ))}
+                  </span>
+                  <span class="stars-box__n">
+                    <strong>{stars} of 5</strong> Medicare stars
+                  </span>
+                </Fragment>
+              )}
+              <span class="stars-box__none">No score yet</span>
+            </p>
+          )
+        }
+      </slot>
+    </div>
+    <div class="rcard__foot">
+      <a class="btn btn--secondary" href={href}><span>See full record<span class="sr-only">: {name}</span></span></a>
+      <button class="btn btn--ghost" type="button" data-compare={slug} data-compare-name={name} aria-pressed="false">
+        <svg class="icon i-plus" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg>
+        <svg class="icon i-check" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>
+        <span><span data-compare-label>Add to compare</span><span class="sr-only">: {name}</span></span>
+      </button>
+    </div>
+    {Astro.slots.has('more') && <div class="rcard__more"><slot name="more" /></div>}
+  </div>
+</article>
+
+<script>
+  import '../../scripts/ui-c.ts';
+</script>

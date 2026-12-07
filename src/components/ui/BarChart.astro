@@ -1,0 +1,42 @@
+---
+// Bar chart. Every value is printed as text (`display`); the bars only illustrate it.
+import '../../styles/components/ui-c.css';
+
+type Kind = 'this' | 'ca' | 'us';
+
+interface Props {
+  caption: string;
+  /** `kind` sets the bar colour. Left out, rows are this home, California, U.S. in order. */
+  rows: { label: string; value: number; display: string; kind?: Kind }[];
+  /** Value of a full-width bar. Defaults to the largest row. */
+  max?: number;
+  note?: string;
+}
+
+const { caption, rows, max = Math.max(...rows.map((r) => r.value)), note } = Astro.props;
+const order: Kind[] = ['this', 'ca', 'us'];
+const bars = rows.map((r, i) => ({
+  ...r,
+  kind: r.kind ?? order[i] ?? 'us',
+  width: Math.min(100, Math.max(0.8, max > 0 ? (100 * r.value) / max : 0)).toFixed(1),
+}));
+---
+
+<figure class="chart">
+  <figcaption>{caption}</figcaption>
+  <ul class="bars" role="list">
+    {
+      bars.map((b) => (
+        <li class:list={{ 'is-this': b.kind === 'this' }}>
+          <span class="bars__label">{b.label}</span>
+          <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <rect class="track" width="100" height="10" />
+            <rect class={`bar-${b.kind}`} width={b.width} height="10" />
+          </svg>
+          <span class="bars__val">{b.display}</span>
+        </li>
+      ))
+    }
+  </ul>
+  {note && <p class="chart__note">{note}</p>}
+</figure>

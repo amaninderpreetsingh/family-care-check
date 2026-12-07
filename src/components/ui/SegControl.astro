@@ -1,0 +1,48 @@
+---
+// Segmented control. Give each option `controls` (a panel id), or a `key` and listen
+// for the bubbling `fcc:seg` event {detail: {key, dir}}.
+import '../../styles/components/ui-c.css';
+
+interface Props {
+  id: string;
+  /** Accessible name, or use `labelledby`. */
+  label?: string;
+  labelledby?: string;
+  options: { label: string; id?: string; key?: string; dir?: 'asc' | 'desc'; controls?: string; icon?: string }[];
+  /** Index of the option selected at first. */
+  selected?: number;
+  /** 'class': toggle .is-off on panels instead of hiding them. */
+  panels?: 'class';
+}
+
+const { id, label, labelledby, options, selected = 0, panels } = Astro.props;
+---
+
+<div class="seg" id={id} role="tablist" aria-label={label} aria-labelledby={labelledby} data-panels={panels}>
+  <span class="seg__ind" aria-hidden="true"></span>
+  {
+    options.map((o, i) => (
+      <button
+        role="tab"
+        type="button"
+        id={o.id}
+        aria-selected={i === selected ? 'true' : 'false'}
+        aria-controls={o.controls}
+        tabindex={i === selected ? 0 : -1}
+        data-key={o.key}
+        data-dir={o.dir}
+      >
+        {o.icon && (
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href={`#i-${o.icon}`} />
+          </svg>
+        )}
+        {o.label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import '../../scripts/ui-c.ts';
+</script>

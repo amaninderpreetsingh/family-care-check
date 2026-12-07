@@ -1,0 +1,60 @@
+---
+// Table that turns into labelled blocks on phones. The roles are explicit because
+// changing a table's CSS display removes its built-in ones. Default slot: a note below.
+import '../../styles/components/ui-c.css';
+
+type Cell = string | number | { text: string; strong?: boolean; href?: string };
+
+interface Props {
+  caption: string;
+  /** `short` is the label used in the phone layout. */
+  columns: { label: string; short?: string; kind?: 'num' | 'date' }[];
+  rows: Cell[][];
+  /** The first cell of each row names the row. */
+  rowHeader?: boolean;
+}
+
+const { caption, columns, rows, rowHeader = false } = Astro.props;
+const cells = rows.map((row) =>
+  row.map((c, i) => ({
+    ...(typeof c === 'object' ? c : { text: String(c), strong: false, href: undefined }),
+    kind: columns[i]?.kind,
+    label: columns[i]?.short ?? columns[i]?.label,
+    header: rowHeader && i === 0,
+  })),
+);
+---
+
+<div class="table-wrap">
+  <table class="table" role="table">
+    <caption>{caption}</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        {columns.map((c) => <th scope="col" role="columnheader" class={c.kind}>{c.label}</th>)}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        cells.map((row) => (
+          <tr role="row">
+            {row.map(({ text, strong, href, kind, label, header }) => {
+              const Tag = header ? 'th' : 'td';
+              const Text = strong ? 'strong' : 'span';
+              return (
+                <Tag
+                  role={header ? 'rowheader' : 'cell'}
+                  scope={header ? 'row' : undefined}
+                  class={kind}
+                  data-label={label}
+                >
+                  <Text>{href ? <a href={href}>{text}</a> : text}</Text>
+                </Tag>
+              );
+            })}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  {Astro.slots.has('default') && <p class="table-note"><slot /></p>}
+</div>

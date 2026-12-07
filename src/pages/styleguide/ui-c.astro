@@ -1,0 +1,108 @@
+---
+import BarChart from '../../components/ui/BarChart.astro';
+import CompareTray from '../../components/ui/CompareTray.astro';
+import FacilityCard from '../../components/ui/FacilityCard.astro';
+import ResponsiveTable from '../../components/ui/ResponsiveTable.astro';
+import SegControl from '../../components/ui/SegControl.astro';
+import StyleguideLayout from '../../layouts/StyleguideLayout.astro';
+
+// Made-up places.
+const places = [
+  {
+    name: 'Example Garden Home',
+    type_line: 'Assisted living · 6 beds · Foster City',
+    quality: 93,
+    headline: 'No complaints, clean inspections',
+    headline_kind: 'good',
+  },
+  {
+    name: 'Example Bay House',
+    type_line: 'Assisted living · 6 beds · Foster City',
+    quality: 74,
+    headline: 'Improper eviction upheld, 2026',
+    headline_kind: 'serious',
+  },
+  {
+    name: 'Example Oaks Nursing and Rehabilitation Center',
+    type_line: 'Nursing home · 39 beds · 5 miles away',
+    stars: 4,
+    headline: 'A resident was harmed, 2023',
+    headline_kind: 'serious',
+  },
+  {
+    name: 'Example Creek Post-Acute',
+    type_line: 'Nursing home · 120 beds · 6 miles away',
+    stars: 2,
+    headline: 'Fined for too few nursing hours',
+    headline_kind: 'caution',
+  },
+  {
+    name: 'Example New Place',
+    type_line: 'Assisted living · 80 beds · 7 miles away',
+    headline: 'New license, short record',
+    headline_kind: 'info',
+  },
+] as const;
+---
+
+<StyleguideLayout title="UI components C">
+  <div class="wrap">
+    <h2>Segmented control</h2>
+    <SegControl
+      id="seg-demo"
+      label="Show as"
+      options={[
+        { label: 'List', id: 't-list', controls: 'view-list', icon: 'list' },
+        { label: 'Map', id: 't-map', controls: 'view-map', icon: 'map' },
+      ]}
+    />
+    <div id="view-list" role="tabpanel" aria-labelledby="t-list">
+      <h2>Facility cards</h2>
+      <ol class="results" role="list">
+        {
+          places.map((p, i) => (
+            <li>
+              <FacilityCard {...p} number={i + 1} slug={`example-${i + 1}`} href={`/facility/example-${i + 1}`}>
+                {i === 3 && (
+                  <Fragment slot="why">
+                    <strong>Biggest plus:</strong> fewer patients sent back to hospital than expected.
+                  </Fragment>
+                )}
+              </FacilityCard>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div id="view-map" role="tabpanel" aria-labelledby="t-map" hidden><p>The map goes here.</p></div>
+
+    <h2>Bar chart</h2>
+    <BarChart
+      caption="Nursing hours per resident per day"
+      rows={[
+        { label: 'This home', value: 4.1, display: '4.1 hours' },
+        { label: 'California', value: 4.4, display: '4.4 hours' },
+        { label: 'U.S.', value: 3.8, display: '3.8 hours' },
+      ]}
+      note="Higher is better."
+    />
+
+    <h2>Responsive table</h2>
+    <ResponsiveTable
+      caption="California penalties"
+      columns={[
+        { label: 'Issued', kind: 'date' },
+        { label: 'What for' },
+        { label: 'Amount', kind: 'num' },
+        { label: 'Status' },
+      ]}
+      rows={[
+        ['15 Aug 2023', 'Too few nursing hours (2 to 11 days)', '$25,000', { text: 'Closed, paid', strong: true }],
+        ['14 Jan 2026', 'Too few nursing hours (2 to 11 days)', '$25,000', { text: 'Read the original', href: '#main' }],
+      ]}
+    >
+      Example data.
+    </ResponsiveTable>
+  </div>
+  <CompareTray />
+</StyleguideLayout>

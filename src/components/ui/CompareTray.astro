@@ -1,0 +1,21 @@
+---
+// Bar at the bottom of the screen, shown once a place is picked. One per page.
+import '../../styles/components/ui-c.css';
+import { COMPARE_MAX } from '../../scripts/compare-store.ts';
+---
+
+<div class="tray" role="region" aria-label="Places to compare">
+  <div class="wrap tray__row">
+    <p><span data-compare-count>0</span> of {COMPARE_MAX} picked</p>
+    <div class="tray__actions">
+      <button class="btn btn--ghost" type="button" data-compare-clear>Clear</button>
+      <a class="btn btn--primary" href="/compare" data-compare-link>
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-compare"></use></svg>Compare
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../../scripts/ui-c.ts';
+</script>
