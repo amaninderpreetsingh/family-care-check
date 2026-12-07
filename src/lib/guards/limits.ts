@@ -20,7 +20,8 @@ type LimitKey = Extract<ConfigKey, `limit.${string}`>;
 
 /** Each feature must pass the keys it has limits for, so none is skipped by mistake. */
 export type GuardOptions = { token: unknown } & (
-  | { feature: 'share'; emailHmac: string; facilityId: string }
+  // facilityId null: only the link is sent again, so the facility gets no new review.
+  | { feature: 'share'; emailHmac: string; facilityId: string | null }
   | { feature: 'plan_save'; emailHmac: string }
   | { feature: 'corrections' | 'reports' | 'facility_reply' }
   // Paid: these also take one unit of their daily cap.
@@ -41,7 +42,7 @@ export async function guardRequest(request: Request, options: GuardOptions, now 
     if (!(await underLimit(`limit.${options.feature}.email`, options.emailHmac, now))) return rateLimited('email');
   }
   if (options.feature === 'share') {
-    if (!(await underLimit('limit.share.facility', options.facilityId, now))) return rateLimited('facility');
+    if (options.facilityId !== null && !(await facilityIsOpen(options.facilityId, now))) return rateLimited('facility');
   }
   if (options.feature === 'discharge' || options.feature === 'web_reviews') return reserveBudget(options.feature, now);
   return { ok: true };
@@ -106,17 +107,35 @@ function network(ip: string): string {
 /** Counts one use of `key`. False when it has already reached the limit. */
 async function underLimit(configKey: LimitKey, key: string, now: Date): Promise<boolean> {
   const { max, per }: ConfigValue<LimitKey> = await getConfig(configKey);
-  const length = per === 'hour' ? 3_600_000 : 86_400_000;
-  const start = Math.floor(now.getTime() / length) * length;
+  const { start, end } = windowAt(now, per);
   const [, counted] = await env.DB.batch([
     env.DB.prepare('DELETE FROM rate_limits WHERE expires_at <= ?').bind(now.toISOString()),
     env.DB.prepare(
       `INSERT INTO rate_limits (bucket, key, window_start, count, expires_at) SELECT ?1, ?2, ?3, 1, ?4 WHERE ?5 > 0
        ON CONFLICT (bucket, key, window_start) DO UPDATE SET count = count + 1 WHERE count < ?5
        RETURNING count`,
-    ).bind(configKey.slice('limit.'.length), key, new Date(start).toISOString(), new Date(start + length).toISOString(), max),
+    ).bind(configKey.slice('limit.'.length), key, start, end, max),
   ]);
   return counted?.results.length === 1;
+}
+
+/**
+ * Counts only reviews whose writer confirmed their email. If unconfirmed ones counted,
+ * a facility could block its own reviews by sending 20 forms a day. Every share has a review.
+ */
+async function facilityIsOpen(facilityId: string, now: Date): Promise<boolean> {
+  const { max, per } = await getConfig('limit.share.facility');
+  const confirmed = await env.DB.prepare('SELECT count(*) AS n FROM reviews WHERE facility_id = ? AND verified_at >= ?')
+    .bind(facilityId, windowAt(now, per).start)
+    .first<number>('n');
+  return confirmed !== null && confirmed < max;
+}
+
+/** The UTC hour or day that `now` is in. */
+function windowAt(now: Date, per: 'hour' | 'day') {
+  const length = per === 'hour' ? 3_600_000 : 86_400_000;
+  const start = Math.floor(now.getTime() / length) * length;
+  return { start: new Date(start).toISOString(), end: new Date(start + length).toISOString() };
 }
 
 const utcDay = (now: Date) => now.toISOString().slice(0, 10);

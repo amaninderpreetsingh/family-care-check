@@ -56,12 +56,25 @@ test('the sixth discharge read in an hour is denied before the paid call, and th
   expect(await discharge(IP, 'good', new Date('2026-12-06T13:00:00.000Z'))).toEqual({ ok: true });
 });
 
-test('share limits also apply per email and per facility, across visitors', async () => {
-  await setConfig('limit.share.facility', { max: 4, per: 'day' });
+test('share limits also apply per email, and per facility for confirmed reviews only', async () => {
+  await setConfig('limit.share.facility', { max: 2, per: 'day' });
   const from = (n: number, options: GuardOptions) => guardRequest(request(`198.51.100.${n}`), options, NOON);
+  const review = (id: string, verifiedAt: string | null) =>
+    env.DB.prepare(
+      `INSERT INTO reviews (submission_id, facility_id, facility_slug, relationship, body, verified_at)
+       VALUES (?, 'f1', 'f1', 'other', 'x', ?)`,
+    ).bind(id, verifiedAt);
   for (let i = 0; i < 3; i++) expect(await from(i, share('email-a'))).toEqual({ ok: true });
   expect(await from(3, share('email-a'))).toMatchObject({ reason: 'rate_limited', key: 'email' });
+
+  // Three unconfirmed, one from yesterday and one from today: only the last counts.
+  await env.DB.batch([
+    ...['p1', 'p2', 'p3'].map((id) => review(id, null)),
+    review('yesterday', '2026-12-05T23:59:59.999Z'),
+    review('today-1', '2026-12-06T00:00:00.000Z'),
+  ]);
   expect(await from(4, share('email-b'))).toEqual({ ok: true });
+  await review('today-2', '2026-12-06T11:00:00.000Z').run();
   expect(await from(5, share('email-c'))).toMatchObject({ reason: 'rate_limited', key: 'facility' });
   expect(await from(6, share('email-d', 'f2'))).toEqual({ ok: true });
 });

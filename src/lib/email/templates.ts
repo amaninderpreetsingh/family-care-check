@@ -66,3 +66,16 @@ export const planEmail = (link: URL) =>
       'Didn’t save a plan? Ignore this email.',
     ],
   });
+
+/** Goes out instead of shareEmail. The page shows the same text for both, so only the inbox's owner learns this. */
+export const alreadyReviewedEmail = (guidelines: URL) =>
+  message(guidelines, {
+    subject: 'You already sent a review of this place',
+    intro:
+      'Someone used this email address to send a review. We didn’t save it, because you already sent a review of the same place in the last 12 months.',
+    button: 'Read our review guidelines',
+    notes: [
+      'To change or remove your review, write to data@familycarecheck.com from this address.',
+      'Didn’t write a new review? Ignore this email. Your first review stays as it is.',
+    ],
+  });
