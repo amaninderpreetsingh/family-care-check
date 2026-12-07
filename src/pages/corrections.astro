@@ -1,0 +1,44 @@
+---
+// The public list of mistakes we fixed. The owner writes each note in /admin/corrections,
+// which also purges this page.
+import BackLink from '../components/ui/BackLink.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { dayOf, MAX_PUBLIC, publicCorrections } from '../lib/admin/queues';
+import { formatDate } from '../lib/facility/freshness';
+import { CORRECTION_FIELDS } from '../lib/reports/store';
+import '../styles/pages/info.css';
+
+const corrections = await publicCorrections();
+const fields: Record<string, string> = CORRECTION_FIELDS;
+---
+
+<BaseLayout title="Corrections" description="Mistakes people told us about and what we changed." canonical="/corrections">
+  <div class="wrap page-top">
+    <BackLink href="/">Home</BackLink>
+    <div class="intro">
+      <h1>Corrections</h1>
+      <p class="lead">When someone tells us about a mistake and we fix it, we list it here. We never show who told us.</p>
+    </div>
+    {
+      corrections.length > 0 ? (
+        <>
+          {corrections.length === MAX_PUBLIC && <p>These are the newest {MAX_PUBLIC}.</p>}
+          <dl class="summary-list">
+            {corrections.map(({ field, facility_slug, name, note, resolved_at }) => (
+              <div>
+                <dt>{formatDate(dayOf(resolved_at))}</dt>
+                <dd>
+                  <p>{name ? <a href={`/facility/${facility_slug}`}>{name}</a> : 'A place no longer on our site'}. {fields[field] ?? CORRECTION_FIELDS.other}.</p>
+                  <p style="white-space:pre-line;overflow-wrap:anywhere">{note}</p>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      ) : (
+        <p>No corrections yet.</p>
+      )
+    }
+    <p>Found a mistake? <a href="/correction">Request a correction</a>.</p>
+  </div>
+</BaseLayout>

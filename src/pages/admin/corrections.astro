@@ -1,0 +1,78 @@
+---
+// Correction requests from /correction. The owner fixes the data first, then publishes a note here.
+import Alert from '../../components/ui/Alert.astro';
+import More from '../../components/ui/More.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { correctionQueue, dayOf, MAX_NOTE } from '../../lib/admin/queues';
+import { formatDate } from '../../lib/facility/freshness';
+import { CORRECTION_FIELDS } from '../../lib/reports/store';
+import '../../styles/components/ui-a.css';
+import '../../styles/pages/facility-families.css';
+
+/** Set by /admin/api/resolve. */
+const NOT_PURGED = { kind: 'caution', title: 'Saved', text: 'The public page may show the old list for up to 1 hour, because we couldn’t clear its saved copy.' } as const;
+const RESULTS = {
+  purged: { kind: 'good', title: 'Saved', text: 'The public corrections page is up to date.' },
+  failed: NOT_PURGED,
+  'not configured': NOT_PURGED,
+  'no note': { kind: 'serious', title: 'Not saved', text: `Write a note of up to ${MAX_NOTE} characters, with no email address in it.` },
+  gone: { kind: 'serious', title: 'Not saved', text: 'This request was deleted.' },
+} as const;
+
+const { total, open, closed } = await correctionQueue();
+const asked = Astro.url.searchParams.get('result') ?? '';
+const result = Object.hasOwn(RESULTS, asked) ? RESULTS[asked as keyof typeof RESULTS] : null;
+const id = Astro.url.searchParams.get('item') ?? '';
+const about = /^\d{1,15}$/.test(id) ? `Request ${id}: ` : '';
+const fields: Record<string, string> = CORRECTION_FIELDS;
+
+const sections = [
+  { key: 'open', title: total === 0 ? 'No open requests' : `Open requests: ${total}`, requests: open },
+  { key: 'closed', title: 'Closed requests', requests: closed },
+].filter(({ key, requests }) => key === 'open' || requests.length > 0);
+---
+
+<AdminLayout title="Corrections" current="/admin/corrections">
+  <p>Fix the data first. Then write what changed and press “Publish correction”. Your note goes on the public <a href="/corrections">corrections page</a>. What people wrote is never shown there.</p>
+  {result && <Alert kind={result.kind} title={about + result.title} userTriggered><p>{result.text}</p></Alert>}
+
+  {
+    sections.map(({ key, title, requests }) => (
+      <section aria-labelledby={key}>
+        <h2 id={key}>{title}</h2>
+        {key === 'open' && total > requests.length && <p>These are the oldest {requests.length}. Close some to see more.</p>}
+        {requests.map((request) => {
+          const form = (
+            <form method="post" action="/admin/api/resolve">
+              <input type="hidden" name="queue" value="corrections" />
+              <input type="hidden" name="id" value={request.id} />
+              <div class="field">
+                <label class="label" for={`note-${request.id}`}>What changed, or why nothing did</label>
+                <span class="hint" id={`note-${request.id}-hint`}>Public if you publish it, and saved for good in the log. No names or email addresses.</span>
+                <textarea class="textarea" id={`note-${request.id}`} name="note" rows="2" maxlength={MAX_NOTE} required aria-describedby={`note-${request.id}-hint`}>{request.public_note}</textarea>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn--secondary" type="submit" name="action" value="corrected" aria-describedby={`request-${request.id}`}>Publish correction</button>
+                <button class="btn btn--secondary" type="submit" name="action" value="declined" aria-describedby={`request-${request.id}`}>{request.status === 'corrected' ? 'Take off the public page' : 'Close without a correction'}</button>
+              </div>
+            </form>
+          );
+          return (
+            <article class="sourced" aria-labelledby={`request-${request.id}`}>
+              <h3 id={`request-${request.id}`}>{fields[request.field] ?? request.field}: <a href={`/facility/${request.facility_slug}`}>{request.name ?? request.facility_slug}</a></h3>
+              <p>Request {request.id}, {formatDate(dayOf(request.created_at))}. {request.requester === 'facility' ? 'From someone who says they work for this place or own part of it.' : 'From a visitor.'}{request.email_id !== null && ' They left an email address.'}</p>
+              <blockquote class="sourced__quote review__text">{request.claim}</blockquote>
+              {request.evidence_url && <p class="review__text"><a href={request.evidence_url} rel="noopener noreferrer nofollow">{request.evidence_url}</a> (their link, not checked)</p>}
+              {request.status === 'open' ? form : (
+                <>
+                  <p><strong>{request.status === 'corrected' ? 'Published.' : 'Closed without a correction.'}</strong> {request.public_note}</p>
+                  <More summary="Change this" hide="Close">{form}</More>
+                </>
+              )}
+            </article>
+          );
+        })}
+      </section>
+    ))
+  }
+</AdminLayout>
