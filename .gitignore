@@ -7,11 +7,15 @@ dist/
 coverage/
 playwright-report/
 test-results/
+# copied from node_modules by scripts/vendor-tesseract.mjs
+public/vendor/tesseract/
 # python
 __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
+.ruff_cache/
+*.egg-info/
 # data (raw snapshots live in R2 / local, never in git)
 data/raw/
 data/work/
@@ -22,6 +26,8 @@ data/work/
 .env.*
 !.env.example
 .dev.vars
+.dev.vars.*
+!.dev.vars.example
 # os / tools
 .DS_Store
 *.log

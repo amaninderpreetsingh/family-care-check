@@ -1,0 +1,19 @@
+# Local placeholders, not secrets. `cp .dev.vars.example .dev.vars` for `npm run dev`.
+# The e2e server and the Vitest worker project read THIS file, so they never need real keys.
+
+# Cloudflare's public always-passes test secret.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+EMAIL_HMAC_PEPPER=local-placeholder-pepper
+# base64 of 32 zero bytes
+EMAIL_ENC_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+IP_SALT_SECRET=local-placeholder-salt
+CF_ACCESS_AUD=local-access-aud
+CF_ACCESS_TEAM_DOMAIN=local.cloudflareaccess.invalid
+# scripts/e2e-serve.sh replaces this with a fresh public key on every start.
+ACCESS_TEST_JWKS={"keys":[]}
+
+# Unset locally: FAKE_EXTERNALS=1 means these are never called.
+ANTHROPIC_API_KEY=
+RESEND_API_KEY=
+SENTRY_DSN=
+CF_PURGE_TOKEN=

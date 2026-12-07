@@ -1,0 +1,391 @@
+/* ==========================================================================
+   [Name] design tokens: the single source of truth for colour, type,
+   spacing, radius, shadow and focus. Custom properties only.
+   Style direction: "Calm & trustworthy" (warm paper, deep teal, ink).
+
+   Layers
+     1. Scales: raw colour ramps. Never used directly in components.
+     2. Semantic tokens: what components use. Light theme in :root,
+        dark theme in [data-theme="dark"]. Higher-contrast mode in
+        [data-contrast="more"].
+   Rules
+     - Components reference semantic tokens only (--color-*), never --teal-700.
+     - Status colours are never the only signal: always icon + words.
+     - The accent (ochre) never carries meaning. It is used for the focus
+       halo, <mark> highlights and the editorial rule. Nothing else.
+     - Every text/background pair below is checked by contrast_check.py.
+   ========================================================================== */
+
+:root {
+  /* ---------- 1. Scales ---------------------------------------------- */
+
+  /* Deep teal (brand). Hue ~ 184deg. 700 is the primary. */
+  --teal-50:  #EDF5F4;
+  --teal-100: #D3E8E6;
+  --teal-200: #A8D0CD;
+  --teal-300: #78B3B0;
+  --teal-400: #4A9592;
+  --teal-500: #2A7A78;
+  --teal-600: #1A6567;
+  --teal-700: #125457;
+  --teal-800: #0D4144;
+  --teal-900: #092F32;
+
+  /* Warm neutral: paper to ink. Brown-grey, not slate. */
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  #FBFAF7;
+  --neutral-100: #F3F0EA;
+  --neutral-200: #E5E0D7;
+  --neutral-300: #CFC8BC;
+  --neutral-400: #A69E92;
+  --neutral-500: #7C7469;
+  --neutral-600: #5F584F;
+  --neutral-700: #4A443D;
+  --neutral-800: #35312C;
+  --neutral-900: #23201C;
+
+  /* Accent: ochre. Used sparingly (see rules above). */
+  --ochre-100: #F8ECCF;
+  --ochre-300: #EBC064;
+  --ochre-500: #C2902B;
+  --ochre-700: #7D5A14;
+
+  /* Status: chosen for colour-vision-deficiency separation by
+     lightness as well as hue (green-blue / orange / crimson). */
+  --good-50:   #E6F3EC;
+  --good-500:  #3D8F66;
+  --good-700:  #1C6644;
+  --good-900:  #0F4229;
+
+  --caution-50:  #FDEEDC;
+  --caution-500: #BF6A12;
+  --caution-700: #9A4A06;
+  --caution-900: #5E2D03;
+
+  --serious-50:  #FBE9EB;
+  --serious-500: #C73E52;
+  --serious-700: #A3182F;
+  --serious-900: #66101E;
+
+  /* ---------- 2. Semantic colour: light theme (default) --------------- */
+  color-scheme: light;
+
+  --color-bg:              var(--neutral-50);   /* page */
+  --color-bg-sunken:       var(--neutral-100);  /* bands, table header, footer */
+  --color-surface:         var(--neutral-0);    /* cards, inputs */
+  --color-surface-brand:   var(--teal-50);      /* quiet brand panel */
+  --color-surface-inverse: var(--teal-800);     /* site header, phone-help band */
+
+  --color-text:            var(--neutral-900);
+  --color-text-muted:      var(--neutral-700);  /* never lighter than this */
+  --color-text-inverse:    var(--neutral-0);
+  --color-heading:         var(--teal-900);
+
+  --color-link:            var(--teal-700);
+  --color-link-hover:      var(--teal-900);
+  --color-link-visited:    #6A4521;              /* umber: visited links only */
+
+  --color-border:          var(--neutral-300);  /* decorative dividers */
+  --color-border-strong:   var(--neutral-600);  /* inputs, controls: 3:1+ */
+
+  --color-primary:         var(--teal-700);
+  --color-primary-hover:   var(--teal-800);
+  --color-primary-active:  var(--teal-900);
+  --color-on-primary:      var(--neutral-0);
+
+  --color-secondary-bg:       var(--neutral-0);
+  --color-secondary-bg-hover: var(--teal-50);
+  --color-secondary-text:     var(--teal-700);
+  --color-secondary-border:   var(--teal-700);
+
+  --color-accent:          var(--ochre-500);
+  --color-accent-soft:     var(--ochre-100);    /* <mark> background */
+  --color-accent-text:     var(--ochre-700);
+
+  --color-focus:           var(--ochre-300);    /* inner halo */
+  --color-focus-outer:     var(--neutral-900);  /* outer ring, 3:1+ on any bg */
+
+  --color-good-bg:         var(--good-50);
+  --color-good-border:     var(--good-500);
+  --color-good-text:       var(--good-900);
+  --color-good-icon:       var(--good-700);
+
+  --color-caution-bg:      var(--caution-50);
+  --color-caution-border:  var(--caution-500);
+  --color-caution-text:    var(--caution-900);
+  --color-caution-icon:    var(--caution-700);
+
+  --color-serious-bg:      var(--serious-50);
+  --color-serious-border:  var(--serious-700);
+  --color-serious-text:    var(--serious-900);
+  --color-serious-icon:    var(--serious-700);
+
+  --color-info-bg:         var(--teal-50);
+  --color-info-border:     var(--teal-500);
+  --color-info-text:       var(--teal-900);
+
+  /* ---------- Typography ---------------------------------------------- */
+  /* "... Fallback" faces are local Georgia / Arial with size and metric overrides
+     measured in Playwright (design/system/_test/font_metrics.js), so text
+     doesn't jump when the web fonts arrive. */
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", "Source Serif 4 Fallback", Georgia, "Times New Roman", serif;
+  --font-sans:  "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Atkinson Hyperlegible Next Fallback", Verdana, Tahoma, system-ui, sans-serif;
+
+  /* Type 18/16 (owner, 2026-12-06, after the "feel premium" research: option B,
+     "make the text 18/16"). Every step is the old compact step x 1.125.
+     rem-based so the browser's text-size setting and the Aa panel
+     (100 / 125 / 150 / 200%) still scale it. Nothing renders below 16px. */
+  --font-size-small: 1rem;       /* 16px  captions, meta, table notes */
+  --font-size-body:  1.125rem;   /* 18px  body, inputs, buttons */
+  --font-size-lead:  1.25rem;    /* 20px  intro paragraph */
+  --font-size-h4:    1.1875rem;  /* 19px  serif, minor headings, card titles */
+  --font-size-h3:    1.3125rem;  /* 21px */
+  --font-size-h2:    clamp(1.5rem, 1.375rem + 0.45vw, 1.6875rem);   /* 24 -> 27px */
+  --font-size-h1:    clamp(1.8125rem, 1.5rem + 1vw, 2.25rem);       /* 29 -> 36px */
+  --font-size-display: clamp(2.125rem, 1.7rem + 1.35vw, 2.6875rem); /* 34 -> 43px home H1 */
+  --font-size-stat:  clamp(1.8125rem, 1.65rem + 0.55vw, 2.125rem);  /* 29 -> 34px big numbers */
+  --font-size-score: 2.375rem;   /* 38px numeral in the score badge */
+
+  --line-height-body:    1.5;
+  --line-height-heading: 1.2;
+  --font-weight-body:    400;
+  --font-weight-strong:  700;
+  --font-weight-heading: 600;
+  --heading-opsz:        24;      /* keep Source Serif sturdy, not high-contrast display */
+  --measure:             34em;    /* max line length for reading (about 65 characters) */
+
+  /* ---------- Spacing (4px base) -------------------------------------- */
+  --space-1: 0.25rem;  /*  4 */
+  --space-2: 0.5rem;   /*  8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.5rem;   /* 24 */
+  --space-6: 2rem;     /* 32 */
+  --space-7: 3rem;     /* 48 */
+  --space-8: 4rem;     /* 64 */
+  --space-9: 6rem;     /* 96 */
+  --section-gap:    clamp(2.5rem, 2rem + 1.5vw, 3.5rem);  /* 40 -> 56 between bands */
+  --section-gap-sm: 2.5rem;                                /* phone */
+  --container:      76rem;                                 /* 1216px */
+  --header-offset:  4.5rem;                                /* sticky section bar */
+
+  /* ---------- Size ------------------------------------------------------ */
+  --target-min:  48px;   /* every tappable control; WCAG 2.5.5 is 44 */
+  --control-height: 3rem; /* 48px buttons and inputs */
+  --border-width: 1px;
+  --border-width-control: 2px;
+  --status-rule-width: 6px;  /* left rule on alerts */
+  --icon-stroke: 2;
+
+  /* ---------- Radius: restrained, varies with role ---------------------- */
+  --radius-sm: 4px;   /* badges, inputs, table */
+  --radius-md: 6px;   /* buttons, score box */
+  --radius-lg: 10px;  /* cards, panels, photos */
+
+  /* ---------- Shadow: none on cards. Cards are flat with a 1px border
+     (owner pick 2026-12-05). Shadows only on things that float. -------- */
+  --shadow-raised:  0 1px 2px rgb(35 32 28 / 0.08);   /* sticky bars */
+  --shadow-overlay: 0 6px 24px rgb(35 32 28 / 0.16);  /* menus, dialogs, map preview */
+  --shadow-tray:    0 -4px 20px rgb(9 47 50 / 0.14);  /* compare tray (sticks to bottom) */
+
+  /* ---------- Focus ring: ochre halo inside a dark ring ---------------- */
+  --focus-ring: 0 0 0 3px var(--color-focus), 0 0 0 6px var(--color-focus-outer);
+  --focus-outline-fallback: 3px solid var(--color-focus-outer); /* forced-colors */
+
+  /* ---------- Motion: only ever user-triggered; zeroed under prefers-reduced-motion
+     at the end of this file ---------------------------- */
+  --duration-quick: 120ms;
+  --easing: cubic-bezier(0.2, 0, 0, 1);
+  --motion-duration-press: 100ms;
+  --motion-duration-quick: 150ms;
+  --motion-duration-dialog-in: 180ms;
+  --motion-duration-dialog-out: 140ms;
+  --motion-duration-expand: 220ms;
+  --motion-duration-indicator: 200ms;
+  --motion-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-dialog-scale: 0.98;
+  --motion-duration-menu: 280ms;
+  --motion-duration-page: 250ms;     /* new page in: short 8px rise + fade */
+  --motion-duration-page-out: 150ms; /* old page out */
+  --motion-page-travel: 8px;
+  --motion-duration-photo: 180ms;    /* photo fade-in, opacity only */
+
+  /* ---------- System extensions (merged C home + B facility, 2026-12-05) */
+  /* Sunlight: a pale ochre band. At most one per page (steps, questions to
+     ask). Always ink text. Never status, never a button. Yellower and much
+     lighter than caution orange, and caution always has its icon + words. */
+  --sun-50:  #FDF7E6;
+  --sun-100: #FBEFCF;
+  --sun-200: #F6E3AE;
+  --ochre-600: #9C7420;   /* chart: California average (non-text, 3:1) */
+  --teal-950: #062224;    /* solid chip on photos */
+
+  --color-surface-sun:        var(--sun-100);  /* the one sunlit band */
+  --color-surface-sun-soft:   var(--sun-50);   /* current item in "On this page" */
+  --color-step-bg:            var(--ochre-300);/* step numeral blocks, ink numerals */
+  --color-step-text:          var(--neutral-900);
+  --color-step-rail:          var(--ochre-500);/* decorative connecting line */
+
+  --color-surface-inverse-deep: var(--teal-900); /* concern band, hero panel */
+  --color-text-inverse-muted:   var(--teal-100);
+  --color-link-inverse:         var(--sun-100);
+  --color-photo-label:          var(--teal-950);
+  --color-border-hover:         var(--teal-500); /* card hover: border only */
+  --color-scrim:                rgb(9 47 50 / 0.6);
+
+  /* Charts: this home / California average / US average. Values are always
+     printed next to each bar, so colour is never the only cue. */
+  --color-chart-home:  var(--teal-700);
+  --color-chart-ca:    var(--ochre-600);
+  --color-chart-us:    var(--neutral-500);
+  --color-chart-track: var(--neutral-100);
+
+  /* Placeholder map (search) */
+  --color-map-water: var(--teal-100);
+  --color-map-land:  var(--sun-50);
+  --color-map-road:  var(--neutral-0);
+  --color-pin-al:    var(--teal-700);   /* assisted living: round pin, white numeral */
+  --color-pin-nh:    var(--teal-900);   /* nursing home: square pin, white numeral */
+  --color-pin-hot:   var(--ochre-300);  /* hovered / selected ring */
+}
+
+/* Dark theme: opt-in toggle, also honoured from the OS setting by the app.
+   Warm near-black, never pure black; teal lifted for contrast. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg:              #1B1916;
+  --color-bg-sunken:       #141210;
+  --color-surface:         #25221E;
+  --color-surface-brand:   #102E30;
+  --color-surface-inverse: #0B2224;
+
+  --color-text:            #F3F0EA;
+  --color-text-muted:      #DDD7CD;
+  --color-text-inverse:    #F3F0EA;
+  --color-heading:         #CDE7E4;
+
+  --color-link:            #A8DED9;
+  --color-link-hover:      #C3E8E5;
+  --color-link-visited:    #E2C29B;
+
+  --color-border:          #4A443D;
+  --color-border-strong:   #A69E92;
+
+  --color-primary:         #A8DED9;
+  --color-primary-hover:   #C3E8E5;
+  --color-primary-active:  #D3EEEC;
+  --color-on-primary:      #0B2224;
+
+  --color-secondary-bg:       #25221E;
+  --color-secondary-bg-hover: #102E30;
+  --color-secondary-text:     #A8DED9;
+  --color-secondary-border:   #A8DED9;
+
+  --color-accent:          #EBC064;
+  --color-accent-soft:     #4A3A12;
+  --color-accent-text:     #F2D48F;
+
+  /* dark: the inner ring is a page-coloured gap, the outer ring is ochre */
+  --color-focus:           #1B1916;
+  --color-focus-outer:     #EBC064;
+
+  --color-good-bg:         #12301F;
+  --color-good-border:     #7FD3B0;
+  --color-good-text:       #CDEBD9;
+  --color-good-icon:       #7FCAA2;
+
+  --color-caution-bg:      #3A2410;
+  --color-caution-border:  #F0A85A;
+  --color-caution-text:    #F8DCC0;
+  --color-caution-icon:    #F0B27A;
+
+  --color-serious-bg:      #3B1219;
+  --color-serious-border:  #CC4F66;
+  --color-serious-text:    #F7D3D8;
+  --color-serious-icon:    #F09AA6;
+
+  --color-info-bg:         #102E30;
+  --color-info-border:     #5FAFAA;
+  --color-info-text:       #CDE7E4;
+
+  /* system extensions, dark */
+  --color-surface-sun:          #2E2610;
+  --color-surface-sun-soft:     #2A2414;
+  --color-step-bg:              #EBC064;
+  --color-step-text:            #1B1916;
+  --color-surface-inverse-deep: #0B2224;
+  --color-text-inverse-muted:   #CDE7E4;
+  --color-link-inverse:         #F2D48F;
+  --color-border-hover:         #A8DED9;
+  --color-chart-home:  #A8DED9;
+  --color-chart-ca:    #EBC064;
+  --color-chart-us:    #A69E92;
+  --color-chart-track: #35312C;
+  --color-map-water: #102E30;
+  --color-map-land:  #25221E;
+  --color-map-road:  #4A443D;
+  --color-pin-al:    #A8DED9;
+  --color-pin-nh:    #CDE7E4;
+
+  --shadow-raised:  0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-overlay: 0 6px 24px rgb(0 0 0 / 0.5);
+}
+
+/* "More contrast" mode (the site's high-contrast toggle, or OS setting):
+   pure ink on white, borders darkened. Same hues, so the palette holds. */
+[data-contrast="more"] {
+  --color-bg:            #FFFFFF;
+  --color-bg-sunken:     #FFFFFF;
+  --color-text:          #000000;
+  --color-text-muted:    var(--neutral-900);
+  --color-heading:       #000000;
+  --color-link:          var(--teal-900);
+  --color-border:        var(--neutral-700);
+  --color-border-strong: var(--neutral-900);
+  --color-primary:       var(--teal-900);
+  --color-primary-hover: #000000;
+}
+
+/* Reduced motion: every duration goes to zero. Motion is only ever a
+   response to the user, and none at all when they ask for less: either the
+   device setting, or the site's own "Motion: Reduced" switch in the Aa panel
+   (stored in localStorage "site-motion", set on <html data-motion="reduce">
+   before first paint, like the theme). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-quick: 0ms;
+    --motion-duration-press: 0ms; --motion-duration-quick: 0ms;
+    --motion-duration-dialog-in: 0ms; --motion-duration-dialog-out: 0ms;
+    --motion-duration-expand: 0ms; --motion-duration-indicator: 0ms;
+    --motion-duration-menu: 0ms; --motion-duration-page: 0ms; --motion-duration-page-out: 0ms;
+    --motion-duration-photo: 0ms; --motion-page-travel: 0px;
+    --motion-dialog-scale: 1;
+  }
+}
+:root[data-motion="reduce"] {
+  --duration-quick: 0ms;
+  --motion-duration-press: 0ms; --motion-duration-quick: 0ms;
+  --motion-duration-dialog-in: 0ms; --motion-duration-dialog-out: 0ms;
+  --motion-duration-expand: 0ms; --motion-duration-indicator: 0ms;
+  --motion-duration-menu: 0ms; --motion-duration-page: 0ms; --motion-duration-page-out: 0ms;
+  --motion-duration-photo: 0ms; --motion-page-travel: 0px;
+  --motion-dialog-scale: 1;
+}
+
+/* Deliberate addition to the design source: dark theme and "More contrast" together. */
+[data-theme="dark"][data-contrast="more"] {
+  --color-bg:             #1B1916;
+  --color-bg-sunken:      #141210;
+  --color-text:           #FFFFFF;
+  --color-text-muted:     #F3F0EA;
+  --color-heading:        #FFFFFF;
+  --color-link:           #C3E8E5;
+  --color-link-hover:     #FFFFFF;
+  --color-border:         #A69E92;
+  --color-border-strong:  #F3F0EA;
+  --color-primary:        #C3E8E5;
+  --color-primary-hover:  #FFFFFF;
+  --color-primary-active: #D3EEEC;
+}

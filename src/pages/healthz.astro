@@ -1,0 +1,9 @@
+---
+import StyleguideLayout from '../layouts/StyleguideLayout.astro';
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<StyleguideLayout title="Site check">
+  <p>The site is up.</p>
+</StyleguideLayout>

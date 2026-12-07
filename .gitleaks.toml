@@ -1,0 +1,9 @@
+title = "Family Care Check"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Cloudflare's public Turnstile test keys and the all-zero local encryption key"
+regexTarget = "match"
+regexes = ['''\b[123]x0{20}AA\b''', '''\b[123]x0{31}AA\b''', '''\bA{43}=''']

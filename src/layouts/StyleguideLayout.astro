@@ -1,0 +1,31 @@
+---
+// Bare page for styleguide demos and /healthz: global CSS and icons, no site chrome.
+import IconSprite from '../components/chrome/IconSprite.astro';
+
+import.meta.glob('/src/styles/global/*.css', { eager: true });
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} | Family Care Check</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <IconSprite />
+    <main id="main">
+      <h1>{title}</h1>
+      <slot />
+    </main>
+  </body>
+</html>

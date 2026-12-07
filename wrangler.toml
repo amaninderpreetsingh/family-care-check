@@ -1,0 +1,36 @@
+# LOCAL ONLY. Every name here is fcc-*-local and the tests refuse to run if this
+# file names a live resource. The deploy workflow (task DP1) renders its own config.
+name = "family-care-check"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "PAGES"
+database_name = "fcc-pages-local"
+database_id = "fcc-pages-local"
+migrations_dir = "migrations/pages"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fcc-app-local"
+database_id = "fcc-app-local"
+migrations_dir = "migrations/app"
+
+[[r2_buckets]]
+binding = "RAW"
+bucket_name = "fcc-raw-local"
+
+[[r2_buckets]]
+binding = "PRIVATE"
+bucket_name = "fcc-private-local"
+
+[vars]
+ENVIRONMENT = "local"
+INDEXING = "off"
+CACHE_VERSION = "local"
+SITE_URL = "http://127.0.0.1:4321"
+FAKE_EXTERNALS = "1"
+# Cloudflare's public always-passes test key.
+PUBLIC_TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+PUBLIC_CF_ANALYTICS_TOKEN = ""
+PUBLIC_GOOGLE_MAPS_BROWSER_KEY = ""

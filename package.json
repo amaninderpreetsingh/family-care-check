@@ -1,0 +1,59 @@
+{
+  "name": "family-care-check",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.10.0"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.4.10",
+    "@astrojs/react": "7.1.9",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "astro": "7.4.14",
+    "maplibre-gl": "6.21.0",
+    "react": "19.3.1",
+    "react-aria-components": "1.23.0",
+    "react-dom": "19.3.1",
+    "tesseract.js": "7.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "@cloudflare/workers-types": "5.20261203.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-astro": "1.7.0",
+    "fast-check": "4.11.0",
+    "globals": "17.15.0",
+    "postcss-html": "2.0.1",
+    "stylelint": "17.16.0",
+    "stylelint-config-standard": "40.0.0",
+    "text-readability": "1.1.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "4.1.12",
+    "wrangler": "4.171.0"
+  },
+  "scripts": {
+    "vendor": "node scripts/vendor-tesseract.mjs",
+    "predev": "npm run vendor",
+    "dev": "astro dev --ignore-lock --host 127.0.0.1 --port ${ORCH_PORT:-4321}",
+    "prebuild": "npm run vendor",
+    "build": "astro build",
+    "typecheck": "astro check && tsc --noEmit",
+    "lint": "eslint . --max-warnings=0 && stylelint 'src/**/*.{css,astro}' 'public/**/*.css' --allow-empty-input --max-warnings=0",
+    "test": "vitest run",
+    "seed": "node scripts/seed-local.mjs",
+    "e2e:serve": "bash scripts/e2e-serve.sh",
+    "check:size": "node scripts/check-worker-size.mjs"
+  }
+}

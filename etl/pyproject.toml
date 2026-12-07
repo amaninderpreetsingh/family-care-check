@@ -1,0 +1,35 @@
+[project]
+name = "fcc-etl"
+version = "0.0.0"
+description = "Family Care Check data pipeline"
+requires-python = ">=3.12"
+dependencies = [
+  "boto3",
+  "certifi",
+  "jsonschema",
+  "openpyxl",
+  "pymupdf",
+  "rapidfuzz",
+  "requests",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["fcc_etl*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
