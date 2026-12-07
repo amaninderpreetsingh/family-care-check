@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.familycarecheck.chf_pdfs</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__REPO__/etl/.venv/bin/python</string>
+    <string>-m</string>
+    <string>fcc_etl</string>
+    <string>run</string>
+    <string>chf_pdfs</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__REPO__/etl</string>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict>
+      <key>Weekday</key>
+      <integer>1</integer>
+      <key>Hour</key>
+      <integer>6</integer>
+      <key>Minute</key>
+      <integer>57</integer>
+    </dict>
+    <dict>
+      <key>Weekday</key>
+      <integer>4</integer>
+      <key>Hour</key>
+      <integer>6</integer>
+      <key>Minute</key>
+      <integer>57</integer>
+    </dict>
+  </array>
+  <key>StandardOutPath</key>
+  <string>__LOGS__/chf_pdfs.log</string>
+  <key>StandardErrorPath</key>
+  <string>__LOGS__/chf_pdfs.log</string>
+</dict>
+</plist>

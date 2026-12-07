@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.familycarecheck.bill_extract</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__REPO__/etl/.venv/bin/python</string>
+    <string>-m</string>
+    <string>fcc_etl</string>
+    <string>run</string>
+    <string>bill_extract</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__REPO__/etl</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>FCC_ENV</key>
+    <string>production</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict>
+      <key>Hour</key>
+      <integer>3</integer>
+      <key>Minute</key>
+      <integer>41</integer>
+    </dict>
+  </array>
+  <key>StandardOutPath</key>
+  <string>__LOGS__/bill_extract.log</string>
+  <key>StandardErrorPath</key>
+  <string>__LOGS__/bill_extract.log</string>
+</dict>
+</plist>
