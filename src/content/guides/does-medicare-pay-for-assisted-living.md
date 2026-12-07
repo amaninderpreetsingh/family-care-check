@@ -18,6 +18,8 @@ sources:
 related:
   - title: 'Make a care plan: see who might pay in your case'
     href: /plan
+  - title: Will Medicare pay for rehab after the hospital?
+    href: /guides/medicare-rehab-3-day-rule
   - title: How does Medi-Cal pay for a nursing home?
     href: /guides/medi-cal-long-term-care
   - title: 'Assisted living or a nursing home: which is right?'
@@ -48,7 +50,7 @@ This kind of help is called “personal care”. Medicare doesn’t pay for it w
 
 If you live in assisted living, Medicare still pays for the same health care it always did:
 
-- <strong>Up to 100 days of <button type="button" class="gloss" popovertarget="gl-snf">rehab in a nursing home<span class="sr-only">: what this means</span></button><span class="gloss__pop" id="gl-snf" popover="auto"><strong class="gloss__t">Skilled nursing</strong> <span>24-hour care from licensed nurses in a nursing home. Medicare pays for a short skilled-nursing stay for rehab after at least 3 days in hospital, if you qualify.</span></span></strong> after a hospital stay of at least 3 days. After day 20 there is a daily copay.
+- <strong>Up to 100 days of <button type="button" class="gloss" popovertarget="gl-snf">rehab in a nursing home<span class="sr-only">: what this means</span></button><span class="gloss__pop" id="gl-snf" popover="auto"><strong class="gloss__t">Skilled nursing</strong> <span>24-hour care from licensed nurses in a nursing home. Medicare pays for a short skilled-nursing stay for rehab after at least 3 days in a row as a hospital inpatient, if you qualify.</span></span></strong> after at least 3 days in a row as a hospital inpatient. Time under observation doesn’t count. After day 20 there is a daily copay. [See Medicare’s rules and costs](https://www.medicare.gov/coverage/skilled-nursing-facility-care).
 - Doctor visits and hospital stays
 - Medicines, if you have a Medicare drug plan
 
