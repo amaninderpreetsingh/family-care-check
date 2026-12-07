@@ -1,0 +1,112 @@
+---
+// The files the owner downloads by hand, and what the Mac made of them.
+import Alert from '../../components/ui/Alert.astro';
+import ResponsiveTable from '../../components/ui/ResponsiveTable.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { listUploads, MAX_MB, SOURCES } from '../../lib/admin/uploads';
+import { formatDate } from '../../lib/facility/freshness';
+import type { UploadRow } from '../../lib/models/app';
+
+const uploads = await listUploads();
+
+function result({ source, status, error, processed_at }: UploadRow) {
+  if (status === 'failed') return { text: `Not used. ${error ?? ''}`, strong: true };
+  if (status === 'processed') return `Loaded${processed_at ? ` ${formatDate(processed_at)}` : ''}`;
+  return source === 'cdph_listing' ? 'Waiting. Used only if the Mac can’t download the listing itself.' : 'Waiting for the Mac';
+}
+const size = (bytes: number) =>
+  bytes < 1_000_000 ? `${Math.ceil(bytes / 1000)} KB` : `${(bytes / 1_000_000).toFixed(1)} MB`;
+const rows = uploads.map((upload) => [
+  upload.filename,
+  SOURCES[upload.source].label,
+  formatDate(upload.uploaded_at),
+  size(upload.size_bytes),
+  result(upload),
+]);
+---
+
+<AdminLayout title="Uploads" current="/admin/uploads">
+  <p>Files from state sites that our jobs can’t download. Add each file just as you downloaded it. The Mac loads it on its next run.</p>
+  {
+    Astro.url.searchParams.has('saved') && (
+      <Alert kind="good" title="File uploaded" userTriggered>
+        <p>Its status is in the list below.</p>
+      </Alert>
+    )
+  }
+
+  <section aria-labelledby="add">
+    <h2 id="add">Add a file</h2>
+    <form id="upload-form" data-max-mb={MAX_MB}>
+      <div class="field">
+        <label class="label" for="source">What is it?</label>
+        <select class="select" id="source" name="source" required>
+          <option value="">Choose one</option>
+          {Object.entries(SOURCES).map(([value, { label, types }]) => <option value={value}>{label}: {types.join(' or ')}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="file">File, up to {MAX_MB} MB</label>
+        <input class="input" style="padding-block: var(--space-2)" id="file" name="file" type="file" accept=".csv,.xlsx" required aria-describedby="upload-error" />
+      </div>
+      <p class="field-error" id="upload-error" role="alert"></p>
+      <button class="btn btn--primary" type="submit">Upload</button>
+      <p id="upload-status" role="status"></p>
+    </form>
+  </section>
+
+  <section aria-labelledby="files">
+    <h2 id="files">Uploaded files</h2>
+    {
+      rows.length > 0 ? (
+        <ResponsiveTable
+          caption="The last 50 files"
+          columns={[{ label: 'File' }, { label: 'What it is' }, { label: 'Uploaded', kind: 'date' }, { label: 'Size', kind: 'num' }, { label: 'Status' }]}
+          rows={rows}
+          rowHeader
+        />
+      ) : (
+        <p>No files yet.</p>
+      )
+    }
+  </section>
+</AdminLayout>
+
+<script>
+  const form = document.getElementById('upload-form') as HTMLFormElement;
+  const error = document.getElementById('upload-error')!;
+  const status = document.getElementById('upload-status')!;
+
+  /** Returns what went wrong, or null. */
+  async function upload(source: string, file: File): Promise<string | null> {
+    // Before reading it: a huge file could crash the tab.
+    const maxMb = Number(form.dataset.maxMb);
+    if (file.size > maxMb * 1_000_000) return `The file is over ${maxMb} MB.`;
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
+    const sha256 = [...hash].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    const query = new URLSearchParams({ source, name: file.name, sha256 });
+    const response = await fetch(`/admin/api/upload?${query}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: file,
+    });
+    return response.ok ? null : ((await response.json()) as { error: string }).error;
+  }
+
+  let busy = false;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    busy = true;
+    error.textContent = '';
+    status.textContent = 'Uploading. Keep this page open.';
+    const data = new FormData(form);
+    const problem = await upload(String(data.get('source')), data.get('file') as File).catch(
+      () => 'Something went wrong. Reload the page and try again.',
+    );
+    if (problem === null) return location.assign('/admin/uploads?saved=1');
+    busy = false;
+    status.textContent = '';
+    error.textContent = `Not uploaded. ${problem}`;
+  });
+</script>
