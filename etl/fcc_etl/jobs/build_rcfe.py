@@ -76,17 +76,19 @@ def build_rcfe(db: sqlite3.Connection, today: date) -> JobResult:
         if page["status"] != "closed":
             candidates.append(Candidate(page["card"], page["score"]["source_ids"], page["identity"]["as_of"]))
 
-    changed = 0
+    # The nearby search takes about a minute. Done before the transaction, so other jobs can write meanwhile.
+    changed = {}
+    for slug, text in packed.items():
+        page = json.loads(gzip.decompress(text))
+        if page["status"] != "closed" or not page["owner_change"]:  # else the new license is the one to see
+            page["nearby"] = nearest(page["card"], candidates)
+        if _is_news(db, page, today):
+            changed[slug] = gzip.compress(_dump(page).encode(), 1)
     with db:
-        for text in packed.values():
-            page = json.loads(gzip.decompress(text))
-            if (
-                page["status"] != "closed" or not page["owner_change"]
-            ):  # else the new license is the one to see
-                page["nearby"] = nearest(page["card"], candidates)
-            changed += _save(db, page, today)
+        for slug, text in changed.items():
+            _save(db, slug, gzip.decompress(text))
 
-    message = f"Built {len(packed)} assisted living pages, {changed} of them new or changed."
+    message = f"Built {len(packed)} assisted living pages, {len(changed)} of them new or changed."
     if waiting := len(rows) - len(built):
         message += f" {waiting} wait until their state records are read."
     if gone := [row["slug"] for row in rows.values() if row["removed"] and row["status"] != "closed"]:
@@ -223,7 +225,7 @@ def _source(id: str, published: str | None, fetched_at: str) -> dict:
     }
 
 
-def _save(db: sqlite3.Connection, page: dict, today: date) -> bool:
+def _is_news(db: sqlite3.Connection, page: dict, today: date) -> bool:
     text = _dump(page)
     stored = db.execute(
         "SELECT json FROM page_outputs WHERE kind = 'facility' AND key = ?", (page["slug"],)
@@ -235,12 +237,15 @@ def _save(db: sqlite3.Connection, page: dict, today: date) -> bool:
         wait = REFRESH_DAYS + int(hashlib.sha256(page["slug"].encode()).hexdigest(), 16) % 14
         if stored["json"] == text or (age < wait and _undated(old) == _undated(page)):
             return False
+    return True
+
+
+def _save(db: sqlite3.Connection, slug: str, text: bytes) -> None:
     db.execute(
         "INSERT INTO page_outputs (kind, key, json, hash) VALUES ('facility', ?, ?, ?)"
         " ON CONFLICT (kind, key) DO UPDATE SET json = excluded.json, hash = excluded.hash",
-        (page["slug"], text, hashlib.sha256(text.encode()).hexdigest()),
+        (slug, text.decode(), hashlib.sha256(text).hexdigest()),
     )
-    return True
 
 
 def _undated(value: object) -> object:
