@@ -1,0 +1,59 @@
+---
+// One report card tile: number, verdict, badge. The chart waits behind "Show the numbers".
+import { formatDate } from '../../lib/facility/freshness';
+import type { Source, Tile } from '../../lib/models/pages';
+import '../../styles/pages/facility-reportcard.css';
+import Badge from '../ui/Badge.astro';
+import BarChart from '../ui/BarChart.astro';
+import More from '../ui/More.astro';
+import MissCallout from './MissCallout.astro';
+
+interface Props {
+  tile: Tile;
+  sources: Source[];
+}
+
+const { tile, sources } = Astro.props;
+const { id, title, number, number_label, verdict, badge, details, miss, chart } = tile;
+
+const ICONS = [
+  [/inspection/, 'clipboard'],
+  [/nurse/, 'nurse'],
+  [/rehab/, 'walk'],
+  [/turnover/, 'calendar'],
+  [/fine/, 'fine'],
+  [/food/, 'doc'],
+  [/complaint/, 'chat'],
+  [/citation/, 'serious'],
+] as const;
+const icon = ICONS.find(([words]) => words.test(id))?.[1] ?? 'info';
+
+// A chart either compares this home (first row) with averages, or lists this home's own dates or outcomes.
+const NATIONAL = /^(us|u\.s\.|united states|national)( average| median| rate)?$/i;
+const STATE = /^california$| (average|median)$/i;
+const compares = chart?.rows.slice(1).some((r) => NATIONAL.test(r.label) || STATE.test(r.label));
+const rows = chart?.rows.map((r, i) => ({
+  ...r,
+  kind: i === 0 || !compares ? ('this' as const) : NATIONAL.test(r.label) ? ('us' as const) : ('ca' as const),
+}));
+
+const origin = tile.source_ids.map((s) => sources.find((source) => source.id === s)?.name ?? s).join('; ');
+---
+
+<article class="tile">
+  <div class="tile__head"><svg class="icon" aria-hidden="true" focusable="false"><use href={`#i-${icon}`}></use></svg><h3>{title}</h3></div>
+  <p class="tile__stat"><span class="tile__num">{number}</span> <span class="tile__unit">{number_label}</span></p>
+  <p class="tile__desc">{verdict}</p>
+  {badge.tone === 'plain' ? <span class="badge badge--plain">{badge.text}</span> : <Badge kind={badge.tone}>{badge.text}</Badge>}
+  {miss && <MissCallout miss={miss} sources={sources} />}
+  <p class="tile__src">{origin}. Data as of {formatDate(tile.as_of)}. <a href="#sources">Sources</a></p>
+  {
+    chart && rows ? (
+      <More summary="Show the numbers" hide="Hide the numbers">
+        <BarChart caption={chart.caption} rows={rows} {...(chart.unit === '%' && { max: 100 })} {...(details && { note: details })} />
+      </More>
+    ) : (
+      details && <More><p>{details}</p></More>
+    )
+  }
+</article>

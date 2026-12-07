@@ -1,0 +1,24 @@
+---
+// "What other sites miss": one fact, its source and its date. It must never name a competitor,
+// so text that does is not shown. Medicare and state agencies are sources, not competitors.
+import { formatDate } from '../../lib/facility/freshness';
+import type { Source, Tile } from '../../lib/models/pages';
+import '../../styles/pages/facility-reportcard.css';
+
+interface Props {
+  miss: NonNullable<Tile['miss']>;
+  sources: Source[];
+}
+
+const COMPETITORS =
+  /\b(a ?place ?for ?mom|caring\.com|care\.com|seniorly|senior ?advisor|seniorliving\.org|seniorhomes|seniors\.fyi|agingcare|ourparents|assistedliving\.org|assisted ?living ?magazine|ready ?rule|everyplace|mirador ?living|olera|propublica|nursing ?home ?inspect|nursing ?home ?database|nursinghomedata|nursing ?home ?stars|the ?care ?ratings|tea ?and ?slippers|care ?listings|carescout|u\.?s\.? ?news|yelp|google)\b/i;
+
+const { miss, sources } = Astro.props;
+const source = sources.find((s) => s.id === miss.source_id)?.name ?? miss.source_id;
+---
+
+{
+  !COMPETITORS.test(miss.text) && (
+    <p class="miss"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info" /></svg><span>{miss.text} <span class="miss__src">{source}. Data as of {formatDate(miss.as_of)}.</span></span></p>
+  )
+}
