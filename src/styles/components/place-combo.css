@@ -1,0 +1,18 @@
+/* Home finder, from mocks/components.css */
+.finder { display: grid; gap: var(--space-2); grid-template-columns: minmax(0, 1fr); }
+.finder label { font-weight: 700; color: var(--color-text-inverse); display: block; margin-bottom: var(--space-1); }
+.finder__row { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.finder__row .input { flex: 1 1 12rem; min-width: 0; }
+@media (max-width: 40rem) { .finder__row .btn { width: 100%; } }
+.finder__row .btn--sun { flex: 0 0 auto; }
+
+/* Suggestions (not in the mocks) */
+.place-combo { display: flex; flex: 1 1 12rem; min-width: 0; }
+.place-combo__field { display: flex; flex: 1; min-width: 0; }
+.place-combo__pop { box-sizing: border-box; width: var(--trigger-width); overflow: auto; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-overlay); }
+.place-combo__list { outline: none; }
+.place-combo__item, .place-combo__item:is(:link, :visited, :hover, :active) { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--space-3); min-height: var(--target-min); padding: var(--space-2) var(--space-4); color: var(--color-text); text-decoration: none; overflow-wrap: anywhere; cursor: pointer; }
+.place-combo__item + .place-combo__item { border-top: 1px solid var(--color-border); }
+.place-combo__item[data-focused] { background: var(--color-focus); outline: 3px solid var(--color-focus-outer); outline-offset: -3px; }
+.place-combo__kind { color: var(--color-text-muted); font-size: var(--font-size-small); }
+.place-combo__item[data-focused] .place-combo__kind { color: inherit; }
