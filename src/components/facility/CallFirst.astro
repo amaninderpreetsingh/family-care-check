@@ -1,0 +1,22 @@
+---
+// What no public record answers, so a call has to. Sits inside ThingsToKnow's panel.
+import { TRUST_LINE } from '../../data/site';
+import type { FacilityPage } from '../../lib/models/pages';
+import '../../styles/pages/facility-know.css';
+import PhoneLink from '../ui/PhoneLink.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'slug' | 'phone' | 'call_first'>;
+}
+
+const { slug, phone, call_first } = Astro.props.facility;
+---
+
+<aside class="call-first" aria-labelledby="call-first-h">
+  <h3 id="call-first-h">Call first</h3>
+  <p>No public record can answer these:</p>
+  <ul>{call_first.map((item) => <li>{item}</li>)}</ul>
+  {phone && <p class="call-first__tel"><PhoneLink number={phone} label={`Call ${phone}`} /></p>}
+  <p class="small">Been here already? <a href={`/share?f=${slug}`}>Share your experience</a> to help the next family.</p>
+  <p class="trustline"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg><span>{TRUST_LINE}</span></p>
+</aside>

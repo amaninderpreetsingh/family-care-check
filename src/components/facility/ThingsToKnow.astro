@@ -1,0 +1,63 @@
+---
+// 3 facts from the home's own record, each with a tour question. The page also needs ShareDialog.
+// Unlike the mock, icons show the topic, not how serious it is: the data has no severity for these.
+import type { Anchor, FacilityPage } from '../../lib/models/pages';
+import '../../styles/pages/facility-know.css';
+import More from '../ui/More.astro';
+import CallFirst from './CallFirst.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'slug' | 'phone' | 'know' | 'questions_more' | 'call_first'>;
+}
+
+const { facility } = Astro.props;
+const { know, questions_more, call_first } = facility;
+
+const SECTIONS: Record<Anchor, { link: string; icon: string }> = {
+  'r-inspect': { link: 'See the inspections', icon: 'clipboard' },
+  'r-fines': { link: 'See the fines', icon: 'fine' },
+  'r-complaints': { link: 'See the complaints', icon: 'chat' },
+  'r-staff': { link: 'See staffing', icon: 'nurse' },
+  'r-rehab': { link: 'See rehab', icon: 'walk' },
+  'r-money': { link: 'See the money', icon: 'money' },
+  'r-owner': { link: 'See the owners', icon: 'key' },
+  'r-reports': { link: 'See the state reports', icon: 'doc' },
+  'r-license': { link: 'See the license', icon: 'key' },
+  'report-card': { link: 'See the report card', icon: 'list' },
+  price: { link: 'See what it costs', icon: 'money' },
+};
+// The report card and the price are plain sections, not accordions.
+const opens = (anchor: Anchor) => (anchor.startsWith('r-') ? `#${anchor}` : undefined);
+const more = questions_more.length;
+---
+
+<section class="section section--sun" id="questions" aria-labelledby="q-h">
+  <div class="wrap">
+    <div class="section__head">
+      <div><h2 id="q-h">3 things to know before you visit</h2><p>From this home’s own record, each with a question to ask on your tour.</p></div>
+      <button class="btn btn--primary" type="button" data-dialog="dlg-share"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print"></use></svg>Print tour questions</button>
+    </div>
+    <div class:list={['qpanel', call_first.length === 0 && 'qpanel--one']}>
+      <div>
+        <ol class="know">
+          {
+            know.map(({ lead, text, anchor, question }) => (
+              <li>
+                <p class="know__fact"><svg class="icon" aria-hidden="true" focusable="false"><use href={`#i-${SECTIONS[anchor].icon}`} /></svg><span><strong>{lead}</strong> {text} <a href={`#${anchor}`} data-acc-open={opens(anchor)}>{SECTIONS[anchor].link}</a></span></p>
+                <p class="know__ask"><span class="know__lbl">Ask</span>“{question}”</p>
+              </li>
+            ))
+          }
+        </ol>
+        {
+          more > 0 && (
+            <More summary={`Show ${more} more tour ${more === 1 ? 'question' : 'questions'}`} hide="Hide questions">
+              <ol class="qlist">{questions_more.map((question) => <li>“{question}”</li>)}</ol>
+            </More>
+          )
+        }
+      </div>
+      {call_first.length > 0 && <CallFirst facility={facility} />}
+    </div>
+  </div>
+</section>
