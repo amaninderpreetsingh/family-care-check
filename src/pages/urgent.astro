@@ -1,0 +1,35 @@
+---
+import BackLink from '../components/ui/BackLink.astro';
+import PhoneLink from '../components/ui/PhoneLink.astro';
+import { PHONES } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/pages/urgent.css';
+
+export const prerender = true;
+
+const options = [
+  { href: '/discharge', title: 'The hospital is discharging them soon', text: 'You got a list of nursing homes and need to choose fast.' },
+  { href: '/guides/preventing-falls', title: 'They fell, or can’t stay home safely', text: 'What to do today and this week.' },
+  { href: '/guides/respite-care', title: 'The caregiver can’t keep going', text: 'Getting a break and short-term help.' },
+  { href: '/something-wrong', title: 'There’s a problem at their current facility', text: 'Being asked to leave, poor care, abuse or billing.' },
+];
+---
+
+<BaseLayout title="Urgent help" description="Leaving the hospital, not safe at home, or a problem at a facility: the fastest next steps for California families." canonical="/urgent">
+  <div class="wrap page-top">
+    <BackLink href="/">Home</BackLink>
+    <div class="intro">
+      <h1>Urgent help</h1>
+      <p class="lead">Tell us what’s happening, and we’ll show the fastest next steps.</p>
+    </div>
+    <section class="care-card care-card--urgent" aria-labelledby="e-h">
+      <div class="care-card__heading"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-serious" /></svg><h2 id="e-h">Is someone hurt or in danger right now?</h2></div>
+      <div class="care-card__body"><p class="phone-line"><PhoneLink number="911" label="Call 911" /></p><p>Then come back here when they’re safe.</p></div>
+    </section>
+    <h2 id="options-h">What’s happening?</h2>
+    <ul class="option-list" role="list" aria-labelledby="options-h">
+      {options.map(({ href, title, text }) => <li><a class="option" href={href}><span class="option__title">{title}</span><span class="option__text">{text}</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chev-right" /></svg></a></li>)}
+    </ul>
+    <p>Want to talk it through? Call HICAP free at <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a> about Medicare, or the Ombudsman CRISISline at <a href={PHONES.ombudsman.tel}>{PHONES.ombudsman.number}</a>, 24 hours a day, about a facility.</p>
+  </div>
+</BaseLayout>

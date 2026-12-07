@@ -1,0 +1,48 @@
+/* Urgent help and Leaving the hospital. Ported from mocks/components.css. */
+.panel { background: var(--color-surface-brand); border-radius: var(--radius-lg); padding: var(--space-5) var(--space-6); margin: 0 0 var(--space-6); max-width: 52rem; }
+.panel > h2, .panel > h3 { font-size: var(--font-size-h3); margin: 0 0 var(--space-3); }
+.panel > :last-child { margin-bottom: 0; }
+.panel ul, .panel ol { margin-bottom: var(--space-3); }
+.panel .more { border-top-color: var(--color-border-strong); }
+@media (max-width: 40rem) { .panel { padding: var(--space-4); margin-inline: calc(-1 * var(--space-2)); } }
+
+/* Care card: a heading band over a white body (help, concern, 911) */
+.care-card { border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); margin: 0 0 var(--space-6); max-width: 48rem; }
+.care-card__heading { background: var(--color-surface-inverse); color: var(--color-text-inverse); padding: var(--space-3) var(--space-5); }
+.page-top .care-card__heading h2, .page-top .care-card__heading h3, .care-card__heading h2 { color: var(--color-text-inverse); margin: 0; font-size: var(--font-size-h3); }
+.care-card__body { padding: var(--space-4) var(--space-5); }
+.care-card__body > :last-child { margin-bottom: 0; }
+.care-card--urgent { border-color: var(--color-serious-border); }
+.care-card--urgent .care-card__heading { background: var(--color-serious-bg); color: var(--color-serious-text); border-bottom: 1px solid var(--color-serious-border); display: flex; gap: var(--space-3); align-items: center; }
+.page-top .care-card--urgent .care-card__heading h2 { color: var(--color-serious-text); }
+.care-card--urgent .care-card__heading .icon { color: var(--color-serious-icon); width: 1.75rem; height: 1.75rem; }
+
+/* Small details: an underlined link that opens a short note */
+.details { margin: 0 0 var(--space-5); max-width: 48rem; }
+.details > summary { cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); color: var(--color-link); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; font-weight: var(--font-weight-strong); list-style: none; }
+.details > summary::-webkit-details-marker { display: none; }
+.details[open] .more__chev { transform: rotate(180deg); }
+.details__text { border-left: var(--status-rule-width) solid var(--color-border); padding: var(--space-3) 0 var(--space-3) var(--space-5); }
+.details__text > :last-child { margin-bottom: 0; }
+
+/* Option list: big tappable rows (urgent help, something's wrong) */
+.option-list { list-style: none; padding: 0; margin: 0 0 var(--space-6); display: grid; gap: var(--space-3); max-width: 44rem; }
+.page-top .option-list li { margin: 0; max-width: none; }
+.option, a.option:visited { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); padding: var(--space-4) var(--space-5); min-height: 4rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); text-decoration: none; color: var(--color-text); }
+.option > .icon { grid-column: 2; grid-row: 1 / span 2; color: var(--color-primary); }
+.option__title, .option__text { grid-column: 1; }
+.option__title { display: block; font-family: var(--font-serif); font-size: var(--font-size-h4); font-weight: var(--font-weight-heading); color: var(--color-link); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+.option__text { display: block; margin-top: var(--space-1); color: var(--color-text-muted); }
+.option:hover { border-color: var(--color-border-hover); color: var(--color-text); }
+.option:hover .option__title { color: var(--color-link-hover); text-decoration-thickness: 3px; }
+.option:focus-visible { background: var(--color-focus); box-shadow: var(--focus-ring); }
+.option:focus-visible .option__title, .option:focus-visible .option__text { color: var(--color-text); }
+
+/* Not in the mocks: the notes under the photo button */
+.photo-note { margin-top: var(--space-3); }
+.photo-status { font-weight: var(--font-weight-strong); }
+.photo-status:empty { margin: 0; }
+/* The box must be there at once, or "Type the names instead" in the alert could not focus it */
+.details::details-content { transition: none; }
+/* Keep a phone number on one line */
+.page-top a[href^="tel:"] { white-space: nowrap; }

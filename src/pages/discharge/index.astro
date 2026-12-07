@@ -1,0 +1,69 @@
+---
+import Alert from '../../components/ui/Alert.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import More from '../../components/ui/More.astro';
+import { PHONES } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/urgent.css';
+
+export const prerender = true;
+---
+
+<BaseLayout title="Leaving the hospital" description="Got a list of nursing homes from the hospital? Check each one’s public record, see them ranked, and know your rights." canonical="/discharge" nav="/urgent">
+  <div class="wrap page-top">
+    <BackLink href="/urgent">Urgent help</BackLink>
+    <div class="intro">
+      <h1>Leaving the hospital</h1>
+      <p class="lead">Got a list of nursing homes from the hospital? We’ll check each one’s public record and rank them for you.</p>
+    </div>
+    <h2>Add the list</h2>
+    <div class="cta-row">
+      <button class="btn btn--primary" type="button" id="take-photo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-camera" /></svg>Take a photo of the list</button>
+      <button class="link-btn tap" type="button" id="choose-photo">Choose a saved photo</button>
+    </div>
+    <input type="file" id="photo-camera" accept="image/*" capture="environment" hidden />
+    <input type="file" id="photo-saved" accept="image/*" hidden />
+    <p class="small photo-note">Your own device reads the names. The photo is never sent to us or anyone else.</p>
+    <p class="photo-status" id="photo-status" role="status"></p>
+    <div id="photo-unreadable" hidden>
+      <Alert kind="caution" title="We couldn’t read this photo" userTriggered>
+        <p>Tips: lay the page flat, use bright light, and get the whole list in the photo.</p>
+        <div class="btn-row">
+          <button class="btn btn--secondary" type="button" id="try-again">Try another photo</button>
+          <button class="link-btn tap" type="button" id="type-instead">Type the names instead</button>
+        </div>
+      </Alert>
+    </div>
+    <details class="details" id="typed">
+      <summary><svg class="icon more__chev" aria-hidden="true" focusable="false"><use href="#i-chev-down" /></svg>Type the names instead</summary>
+      <form class="details__text" id="typed-form">
+        <div class="field">
+          <label class="label" for="names">Names of the places, one per line</label>
+          <span class="hint" id="names-hint">Spelling doesn’t need to be perfect.</span>
+          <textarea class="textarea" id="names" aria-describedby="names-hint" autocapitalize="words" spellcheck="false" required></textarea>
+        </div>
+        <button class="btn btn--secondary" type="submit">Check these names</button>
+      </form>
+    </details>
+
+    <section class="panel" aria-labelledby="rights-h">
+      <h2 id="rights-h">Know your rights: a 60-second read</h2>
+      <ul>
+        <li><strong>The hospital’s list isn’t your only choice.</strong> You can name other places and ask the case manager to check them.</li>
+        <li><strong>Medicare can pay for <button type="button" class="gloss" popovertarget="gl-snf">rehab in a nursing home<span class="sr-only">: what this means</span></button><span class="gloss__pop" id="gl-snf" popover="auto"><strong class="gloss__t">Skilled nursing</strong> <span>24-hour care from licensed nurses in a nursing home. Medicare pays for a short skilled-nursing stay for rehab after at least 3 days in hospital, if you qualify.</span></span></strong> after a hospital stay of at least 3 days as an admitted patient. Days 1 to 20 are covered in full. Days 21 to 100 have a daily copay. It only pays while they still need skilled care.</li>
+      </ul>
+      <More summary="Show 3 more: observation days, appeals, free help">
+        <ul>
+          <li><strong>“Observation” days don’t count</strong> toward the 3 days. Ask the hospital: “Were they admitted, or under observation?”</li>
+          <li><strong>If you think they’re being sent home too soon,</strong> ask for the notice called “An Important Message from Medicare.” It tells you how to ask for a fast appeal. Call before they leave.</li>
+          <li><strong>Free help:</strong> HICAP at <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a>.</li>
+        </ul>
+        <p class="small">These are the <a href="https://www.medicare.gov/coverage/skilled-nursing-facility-care">Original Medicare rules</a>, checked 5 December 2026. Medicare Advantage plans can differ, so ask the plan. Not legal advice.</p>
+      </More>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/discharge-start.ts';
+</script>
