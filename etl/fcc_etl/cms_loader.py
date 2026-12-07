@@ -1,8 +1,8 @@
 """Loads one CMS nursing-home release ZIP into the work database.
 
 Releases can be loaded in any order, and again: the result is the same. If CMS corrected a ZIP but kept
-its date, the new content replaces the old. File and column names changed over the years, and these
-work back to January 2019.
+its date, the new content replaces the old, unless a file in it has under half the rows. File and column
+names changed over the years, and these work back to January 2019.
 """
 
 import csv
@@ -237,6 +237,7 @@ def load_release(
         with zipfile.ZipFile(file) as archive:
             datasets = HISTORY if history_only else FILES
             members = _members(archive, datasets)
+            _check_reload(db, released_on, archive, members)
             for dataset in datasets:
                 if dataset not in members:
                     loaded.missing.append(dataset)
@@ -280,6 +281,23 @@ def _members(archive: zipfile.ZipFile, datasets: Iterable[str]) -> dict[str, zip
         if dataset:
             members[dataset] = info
     return members
+
+
+def _check_reload(
+    db: sqlite3.Connection, released_on: str, archive: zipfile.ZipFile, members: dict[str, zipfile.ZipInfo]
+) -> None:
+    """Loading a date again deletes what the new ZIP lacks, so refuse a cut-short one before any change."""
+    before = dict(
+        db.execute("SELECT dataset, rows FROM cms_loads WHERE released_on = ?", (released_on,)).fetchall()
+    )
+    for dataset in members.keys() & before.keys():
+        with archive.open(members[dataset]) as raw:
+            count = sum(1 for row in csv.reader(_lines(raw), strict=True) if row) - 1  # the header
+        if count < before[dataset] / 2:
+            raise ValueError(
+                f"{dataset} has {count} rows, under half of the {before[dataset]} already loaded for"
+                f" {released_on}. Nothing was changed."
+            )
 
 
 def _lines(raw: Iterable[bytes]) -> Iterator[str]:

@@ -98,6 +98,14 @@ class Site:
         )
 
 
+@pytest.fixture(autouse=True)
+def sent(monkeypatch):
+    """The owner's alerts, as (title, text). Never sent."""
+    sent = []
+    monkeypatch.setattr(maintenance.alerts, "send", lambda title, text: sent.append((title, text)) or [])
+    return sent
+
+
 @pytest.fixture
 def site(tmp_path):
     path = tmp_path / "work.sqlite"
@@ -136,7 +144,7 @@ def test_deletes_bill_photos_after_30_days_and_keeps_the_price_report(site):
         site.r2.objects["fcc-private-local", f"bills/{name}.jpg"] = (b"x", at)
         site.app.db.execute(
             "INSERT INTO price_reports (submission_id, facility_id, facility_slug, rate_cents, rate_period,"
-            " bill_r2_key, created_at) VALUES (?, 'f', 'f', 500000, 'month', ?, ?)",
+            " bill_r2_key, created_at, status) VALUES (?, 'f', 'f', 500000, 'month', ?, ?, 'published')",
             [name, f"bills/{name}.jpg", at.strftime("%Y-%m-%dT%H:%M:%S.000Z")],
         )
     long_ago = (b"x", NOW - timedelta(days=90))
@@ -155,9 +163,111 @@ def test_deletes_bill_photos_after_30_days_and_keeps_the_price_report(site):
     assert [tuple(row) for row in reports] == [("old", 500000, None), ("new", 500000, "bills/new.jpg")]
 
 
-def test_counts_both_buckets_and_alerts_the_owner_only_over_the_cap(site, monkeypatch):
-    sent = []
-    monkeypatch.setattr(maintenance.alerts, "send", lambda title, text: sent.append(title) or [])
+def test_a_failed_run_alerts_the_owner_and_a_clean_one_does_not(site, sent):
+    assert site.run().ok
+    assert sent == []
+
+    def broken(**_):
+        raise OSError("R2 is down")
+
+    site.r2.get_paginator = lambda _: SimpleNamespace(paginate=broken)
+    assert not site.run(days=1).ok
+    [(title, text)] = sent
+    assert "maintenance failed" in title
+    assert "Bill photos FAILED: OSError: R2 is down" in text and "Work database backup FAILED" in text
+
+
+def test_deletes_unconfirmed_submissions_after_7_days_with_their_price_and_photo(site):
+    db = site.app.db
+    db.execute("INSERT INTO users_emails (id, email_hmac) VALUES (1, ?)", ["a" * 64])
+    week_ago, later = "2026-11-30T11:00:00.000Z", "2026-11-30T11:00:00.001Z"
+    for name, created, status in (
+        ("old", week_ago, "pending"),
+        ("new", later, "pending"),
+        ("confirmed", week_ago, "awaiting_checks"),
+        ("new-link", week_ago, "pending"),  # asked for another email just now
+    ):
+        shared = [name, created, status]
+        db.execute(
+            "INSERT INTO reviews (submission_id, created_at, status, facility_id, facility_slug,"
+            " relationship, body) VALUES (?, ?, ?, 'f', 'f', 'resident', 'x')",
+            shared,
+        )
+        db.execute(
+            "INSERT INTO price_reports (submission_id, created_at, status, facility_id, facility_slug,"
+            " bill_r2_key) VALUES (?, ?, ?, 'f', 'f', ?)",
+            [*shared, f"bills/{name}.jpg"],
+        )
+        site.r2.objects["fcc-private-local", f"bills/{name}.jpg"] = (b"x", NOW - timedelta(days=7))
+    db.execute(
+        "INSERT INTO magic_tokens (token_sha256, email_id, purpose, subject_id, expires_at)"
+        " VALUES (?, 1, 'share', 'new-link', ?)",
+        ["c" * 64, FUTURE],
+    )
+
+    assert site.run().ok
+    kept = ["confirmed", "new", "new-link"]
+    assert site.app.column("SELECT submission_id FROM reviews ORDER BY 1") == kept
+    assert site.app.column("SELECT submission_id FROM price_reports ORDER BY 1") == kept
+    assert site.r2.keys("bills/") == sorted(f"bills/{name}.jpg" for name in kept)
+
+
+def test_raw_drops_loaded_archives_and_reports_and_old_snapshots(site):
+    def stored(key, source, days, status="loaded"):
+        at = NOW - timedelta(days=days)
+        site.r2.objects["fcc-raw-local", key] = (b"x" * 100, at)
+        with site.work:
+            site.work.execute(
+                "INSERT INTO source_releases (source, url, sha256, bytes, fetched_at, r2_key, status)"
+                " VALUES (?1, 'https://x', ?2, 100, ?3, ?2, ?4)",
+                (source, key, at.isoformat(timespec="seconds"), status),
+            )
+
+    # Files that can be downloaded again go as soon as they are loaded.
+    stored("raw/cms_archive/loaded.zip", "cms_archive", 0)
+    stored("raw/cms_archive/broken.zip", "cms_archive", 0, "failed")
+    stored("raw/cdss_reports/loaded.html", "cdss_reports", 0)
+    stored("raw/cdss_reports/broken.html", "cdss_reports", 0, "failed")
+    # The same file is also cms's newest snapshot.
+    stored("raw/cms_archive/shared.zip", "cms_archive", 0)
+    stored("raw/cms_archive/shared.zip", "cms", 0)
+    # The rest: the newest 3, and anything under 30 days old.
+    for days in (1, 2, 3, 29, 30):
+        stored(f"raw/cdss/{days:02}.csv", "cdss", days)
+    for days in (40, 50, 60, 70):
+        stored(f"raw/pbj/{days}.gz", "pbj", days)
+    # Not snapshots we can fetch again.
+    for days in (40, 50, 60, 70):
+        stored(f"uploads/hcai/{days}.csv", "hcai", days)
+    site.r2.objects["fcc-private-local", "backups/fcc-2025-01-01.sqlite.gz"] = (b"x", NOW)
+
+    result = site.run()
+    assert result.ok, result.message
+    assert "Deleted 4 files from RAW: 400 bytes freed." in result.message
+    assert [key for key in site.r2.keys("raw/") if "disposable_domains" not in key] == [
+        "raw/cdss/01.csv",
+        "raw/cdss/02.csv",
+        "raw/cdss/03.csv",
+        "raw/cdss/29.csv",
+        "raw/cdss_reports/broken.html",
+        "raw/cms_archive/broken.zip",
+        "raw/cms_archive/shared.zip",
+        "raw/pbj/40.gz",
+        "raw/pbj/50.gz",
+        "raw/pbj/60.gz",
+    ]
+    assert len(site.r2.keys("uploads/")) == 4
+    assert "backups/fcc-2025-01-01.sqlite.gz" in site.r2.keys("backups/")
+
+
+class Huge(bytes):
+    """A file of 6.99 GB."""
+
+    def __len__(self):
+        return 6_990_000_000
+
+
+def test_counts_both_buckets_and_alerts_the_owner_only_over_7_gb(site, sent):
     old = NOW - timedelta(days=30)
     site.r2.objects["fcc-private-local", "bills/old.jpg"] = (b"x" * 1_000_000, old)
     site.r2.objects["fcc-private-local", "bills/new.jpg"] = (b"x" * 3000, NOW)
@@ -172,12 +282,15 @@ def test_counts_both_buckets_and_alerts_the_owner_only_over_the_cap(site, monkey
     ]
     assert sent == []
 
-    site.app.db.execute("UPDATE config SET value_json = '7999' WHERE key = 'cap.stored_bytes'")
+    site.r2.objects["fcc-raw-local", "cms/b.zip"] = (Huge(), NOW)
+    assert site.run().ok
+    assert sent == []
+    site.r2.objects["fcc-private-local", "bills/new.jpg"] = (b"x" * 10_000_000, NOW)
     assert site.run().ok
     assert len(sent) == 1
 
 
-def test_backs_up_the_work_database_nightly_and_keeps_the_last_14(site, tmp_path):
+def test_backs_up_the_work_database_nightly_and_keeps_the_last_7(site, tmp_path):
     for night in range(16):
         with site.work:
             site.work.execute(
@@ -185,8 +298,8 @@ def test_backs_up_the_work_database_nightly_and_keeps_the_last_14(site, tmp_path
             )
         assert site.run(days=night).ok
     keys = site.r2.keys("backups/")
-    assert len(keys) == 14
-    assert (keys[0], keys[-1]) == ("backups/fcc-2026-12-09.sqlite.gz", "backups/fcc-2026-12-22.sqlite.gz")
+    assert len(keys) == 7
+    assert (keys[0], keys[-1]) == ("backups/fcc-2026-12-16.sqlite.gz", "backups/fcc-2026-12-22.sqlite.gz")
 
     restored = tmp_path / "restored.sqlite"
     restored.write_bytes(gzip.decompress(site.r2.objects["fcc-private-local", keys[-1]][0]))

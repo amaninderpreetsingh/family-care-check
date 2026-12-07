@@ -293,25 +293,28 @@ def _now() -> str:
 
 
 def update(db: sqlite3.Connection, r2, fetcher: Fetcher, *, max_minutes: float = MAX_MINUTES) -> JobResult:
+    """Fails only if it had to stop. One broken report must not make the whole source look late."""
     stop_at = time.monotonic() + max_minutes * 60
     waiting = due(db)
-    done, bad_in_a_row, problems = 0, 0, []
+    done, bad_in_a_row, problems, ok = 0, 0, [], True
     for license, facility_id, data in waiting:
         if time.monotonic() >= stop_at:
             break
         try:
             wrong = read_license(db, r2, fetcher, license, facility_id, data)
         except CircuitOpen as error:
+            ok = False
             problems.append(f"Stopped at {license}: {error}")
             break
         problems += wrong
         done += not wrong
         bad_in_a_row = bad_in_a_row + 1 if wrong else 0
         if bad_in_a_row == MAX_BAD_LICENSES:
+            ok = False
             problems.append(f"Stopped: {MAX_BAD_LICENSES} licenses in a row failed")
             break
     message = f"Read the reports of {done} licenses. {len(waiting) - done} are still waiting."
-    return JobResult(ok=not problems, message="\n".join([message, *problems]))
+    return JobResult(ok=ok, message="\n".join([message, *problems]))
 
 
 def run(ctx: JobContext) -> JobResult:

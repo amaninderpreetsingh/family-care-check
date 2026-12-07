@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from fcc_etl import verify, workdb
+from fcc_etl.jobs import summarize
 
 # The report from the 2026-12-05 model test, one sentence per line. People's names are changed.
 REPORT = (Path(__file__).parent / "fixtures/verify/complaint_2023-02-17.txt").read_text().splitlines()
@@ -112,6 +113,24 @@ def test_an_inspection_may_only_be_called_clean_if_the_report_says_so():
     assert failed("The state found no problems.", ["s1"], None, ["The kitchen was dirty."]) == ["outcome"]
     assert failed("The state found no problems.", ["s1"], None, [clean, "Type A"]) == ["outcome"]
     assert failed("The kitchen was dirty.", ["s1"], "s1", ["The kitchen was dirty."]) == ["placement"]
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "Staff allegedly left the kitchen dirty.",
+        "Complaint: the kitchen was dirty.",
+        "The Reporting Party said the kitchen was dirty.",
+    ],
+)
+def test_ai_text_never_rests_on_a_sentence_about_a_complaint(quote):
+    assert failed("The kitchen was dirty.", ["s1"], None, [quote]) == ["placement"]
+
+
+def test_the_prompt_asks_for_no_allegation_items():
+    prompt = summarize.PROMPT.read_text()
+    assert "each allegation" not in prompt and "Someone complained" not in prompt
+    assert "`allegation_id`: always null." in prompt
 
 
 @pytest.mark.parametrize(

@@ -168,6 +168,24 @@ def test_a_corrected_zip_with_the_same_date_replaces_what_the_first_one_said(db)
     assert seen(db, *both) == (NEW, NEW, None)
 
 
+def test_a_cut_short_zip_with_the_same_date_changes_nothing(db):
+    def rows():
+        tables = ("cms_providers", "cms_citations", "cms_penalties", "cms_rows", "cms_loads")
+        return [[tuple(row) for row in db.execute(f"SELECT * FROM {table}")] for table in tables]
+
+    def cut(name, text):
+        # Health citations load first and lose only one row, which must not be deleted either.
+        keep = -1 if "HealthCitations" in name else 2 if "FireSafetyCitations" in name else None
+        return "".join(text.splitlines(keepends=True)[:keep])
+
+    load(db, NEW)
+    before = rows()
+    for options in ({}, {"history_only": True}):
+        with pytest.raises(ValueError, match="under half"):
+            load(db, NEW, release(NEW, cut), **options)
+        assert rows() == before
+
+
 @pytest.mark.parametrize(
     ("change", "error"),
     [

@@ -48,6 +48,8 @@ NOT_UPHELD = re.compile(
     re.IGNORECASE,
 )
 CITATION = re.compile("Type [AB]")
+ABOUT_COMPLAINT = re.compile("alleg|complain|reporting party", re.IGNORECASE)
+"""Reports without a complaint form can discuss a complaint too. AI text could repeat the claim as a fact."""
 
 
 def _result(text: str) -> str | None:
@@ -104,7 +106,9 @@ class Document:
 
     def placed(self, allegation: str | None, cited: Sequence[str]) -> bool:
         """Whether this is not about an allegation: in a complaint report, all of it is from one citation."""
-        if allegation is not None:
+        if allegation is not None or any(
+            ABOUT_COMPLAINT.search(self.sentences.get(key, "")) for key in cited
+        ):
             return False
         citations = {self.citations.get(key) for key in cited}
         return not self.forms or (len(citations) == 1 and None not in citations)

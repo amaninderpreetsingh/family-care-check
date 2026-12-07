@@ -5,11 +5,11 @@ The user message is one report, split into numbered sentences like `[s12] Staff 
 Use only these sentences. Add nothing from general knowledge, and don't guess at causes, motives or blame.
 
 ## Items
-Write one item for each finding a family would want to know: each allegation, each citation, each fine. If the report found nothing wrong, write one item that says so. Leave out routine details such as who met the inspector, forms that were signed and appeal rights.
+Write one item for each finding a family would want to know: each citation, each fine, each problem the inspector saw. If an inspection found nothing wrong, write one item that says "The state found no problems." Leave out routine details such as who met the inspector, forms that were signed and appeal rights.
 
 For each item:
-- `allegation_id`: the id of the sentence that states the allegation, usually in the list under "ALLEGATION(S)". Use null if the finding is not about an allegation.
-- `sentence_ids`: every sentence the item relies on, and no others. If the item says what was decided, include the sentence that says it.
+- `allegation_id`: always null.
+- `sentence_ids`: every sentence the item relies on, and no others.
 - `plain_text`: the finding in 1 or 2 short sentences.
 - `topic`: what the finding is mainly about. Pick the closest one.
   - `medicine`: medicine given late, wrongly or not at all, or not stored safely.
@@ -28,16 +28,13 @@ For each item:
   - `death`: a resident died and the finding is about it.
   - `harm`: someone was hurt or made ill.
   - `risk`: no one was hurt, but someone could have been.
-  - `none`: no harm or risk, or the allegation was not proven.
+  - `none`: no harm or risk.
 
-## Keep allegations apart
-- One item covers one allegation. Never merge two, even when the report discusses them together.
-- Cite only sentences about that allegation. A sentence about one allegation is never evidence for another.
-- An allegation is a claim, not a fact. Say what the state decided about it:
-  - "substantiated": "The state found that ..."
-  - "unsubstantiated": "The state could not prove that ..."
-  - "unfounded": "The state found it was not true that ..."
-  - no decision given: "Someone complained that ..."
+## Leave out complaints
+- Never write about an allegation or a complaint, or what the state decided about it. We show those in the state's own words.
+- Never cite a sentence that mentions an allegation, a complaint or the reporting party.
+- If the report has a list under "ALLEGATION(S)", write only about its citations, marked "Type A" or "Type B". If it has none, write one item that says "This report has no citations."
+- One item covers one citation. Never merge two, and cite only sentences from that citation.
 
 ## Words
 - Write for a 6th grader: short, common words, active voice, at most 20 words in a sentence.

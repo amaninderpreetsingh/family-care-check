@@ -7,7 +7,7 @@ import pytest
 import requests
 
 from fcc_etl import workdb
-from fcc_etl.http import FetchError
+from fcc_etl.http import CircuitOpen, FetchError
 from fcc_etl.jobs import cdss_reports
 
 # Two pages of a real report, with people's names changed.
@@ -176,7 +176,7 @@ def test_a_run_out_of_time_goes_on_from_the_last_finished_license(db, state, mon
 def test_an_unreadable_list_is_never_counted_and_is_tried_again(db, state, listed, stored):
     license_row(db, ATRIA)
     state.reports[ATRIA] = listed
-    assert not update(db, state).ok
+    assert f"\n{ATRIA}" in update(db, state).message
     assert lists(db) == [(ATRIA, None, None, None)]
     assert db.execute("SELECT count(*) FROM cdss_reports").fetchone()[0] == stored
 
@@ -185,12 +185,33 @@ def test_an_unreadable_list_is_never_counted_and_is_tried_again(db, state, liste
     assert lists(db) == [(ATRIA, 3, 0, 0)]
 
 
+def test_a_run_fails_only_if_it_had_to_stop(db, state, monkeypatch):
+    bad = [f"10000000{n}" for n in range(1, 6)]
+    for license in bad[:4]:
+        license_row(db, license)
+    result = update(db, state)
+    assert result.ok and all(license in result.message for license in bad[:4])
+    failed = db.execute("SELECT count(*) FROM cdss_report_lists WHERE failed_at IS NOT NULL")
+    assert failed.fetchone()[0] == 4
+
+    license_row(db, bad[4])
+    result = update(db, state)
+    assert not result.ok and "5 licenses in a row failed" in result.message
+
+    def closed(url):
+        raise CircuitOpen("the site is down")
+
+    monkeypatch.setattr(state, "get", closed)
+    result = update(db, state)
+    assert not result.ok and "Stopped at" in result.message
+
+
 def test_a_list_that_moves_or_ends_early_loses_no_report(db, state):
     license_row(db, ATRIA)
     state.reports[ATRIA] = [report(ATRIA, "a"), report(ATRIA, "b")]
     state.glitches = {1: report(ATRIA, "a")}
     result = update(db, state)
-    assert not result.ok and "the list moved" in result.message
+    assert "the list moved" in result.message
     assert lists(db) == [(ATRIA, None, None, None)]
     assert update(db, state).ok
 
