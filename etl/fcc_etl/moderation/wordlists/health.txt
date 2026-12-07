@@ -1,0 +1,91 @@
+# Diagnoses and medicines, in lower case.
+# Not harm that can happen in a facility (a fall, a bedsore, an infection, a broken hip).
+a1c
+adhd
+afib
+albuterol
+als
+alzheimer
+alzheimers
+amputee
+anemia
+anxiety disorder
+aphasia
+arthritis
+asthma
+ativan
+atrial fibrillation
+autism
+autistic
+bipolar
+brain tumor
+cancer
+cerebral palsy
+chemo
+chemotherapy
+chf
+chronic kidney disease
+cirrhosis
+congestive heart failure
+copd
+coumadin
+crohn
+dementia
+depakote
+diabetes
+diabetic
+dialysis
+donepezil
+eliquis
+emphysema
+epilepsy
+epileptic
+fentanyl
+gabapentin
+haldol
+heart disease
+hepatitis
+hiv
+huntington
+hypertension
+insulin
+kidney disease
+kidney failure
+leukemia
+lewy body
+lithium
+lorazepam
+lupus
+lymphoma
+melanoma
+metformin
+metoprolol
+morphine
+multiple sclerosis
+namenda
+neuropathy
+norco
+osteoporosis
+oxycodone
+oxycontin
+paranoid schizophrenia
+paraplegic
+parkinson
+parkinsons
+percocet
+prozac
+psychosis
+ptsd
+quadriplegic
+quetiapine
+risperdal
+risperidone
+schizophrenia
+schizophrenic
+seroquel
+trazodone
+tumor
+vicodin
+warfarin
+xanax
+zoloft
