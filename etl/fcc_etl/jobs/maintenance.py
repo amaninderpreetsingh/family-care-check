@@ -3,10 +3,11 @@
     FCC_ENV=production python -m fcc_etl run maintenance
 
 Every night: deletes expired web-review summaries and saved plans, used or expired email links, reviews
-nobody confirmed within 7 days, bill photos from 30 or more days ago and source files we no longer need,
-and backs up the work database. Every 7 days: refreshes the disposable email domains and exports
-moderation_log. If one step fails, the others still run, the owner gets an alert, and it is tried again
-the next night. Last, it counts the bytes in R2, for the site's photo cap.
+nobody confirmed within 7 days (with the email address, if nothing else needs it), bill photos from 30 or
+more days ago and source files we no longer need, and backs up the work database. Every 7 days: refreshes
+the disposable email domains and exports moderation_log. If one step fails, the others still run, the
+owner gets an alert, and it is tried again the next night. Last, it counts the bytes in R2, for the site's
+photo cap.
 
 To restore the work database, unzip a `backups/fcc-{date}.sqlite.gz` from PRIVATE to data/work/fcc.sqlite,
 with no job running and no fcc.sqlite-wal or -shm file left beside it.
@@ -35,6 +36,7 @@ PENDING_DAYS = 7
 """What the share form promises."""
 PHOTO_DAYS = 30
 BACKUPS = "backups/fcc-"
+BACKUP_STEP = "Work database backup"
 KEEP_BACKUPS = 7
 MIN_BACKUP_SHARE = 0.5
 """Of the largest backup's size. connect() makes a new database if the file is lost, and backing that up
@@ -77,14 +79,21 @@ def maintain(
         with closing(connect()) as work:
             return step(work)
 
+    done = set()
+
+    def trim() -> str:
+        # The backup has the text of the reports deleted here. Without it, only the live database would.
+        if BACKUP_STEP not in done:
+            return "Kept all files in RAW, because the backup failed."
+        return with_work(lambda work: trim_raw(work, r2, now))
+
     steps = {
         "Expired rows": lambda: delete_expired(db, now),
         "Unconfirmed reviews": lambda: delete_unconfirmed(db, r2, private_bucket, now),
         "Bill photos": lambda: delete_photos(db, r2, private_bucket, now),
         "Disposable domains": lambda: with_work(lambda work: refresh_domains(work, db, r2, fetcher, now)),
-        "Work database backup": lambda: with_work(lambda work: back_up(work, r2, private_bucket, now.date())),
-        # After the backup, which then has the text of the reports deleted here.
-        "Source files": lambda: with_work(lambda work: trim_raw(work, r2, now)),
+        BACKUP_STEP: lambda: with_work(lambda work: back_up(work, r2, private_bucket, now.date())),
+        "Source files": trim,  # after the backup
         "Moderation log": lambda: modlog_export.export(db, r2, now.date()),
         # Last, so it counts what the other steps added and deleted.
         "Stored total": lambda: count_stored(db, r2, private_bucket),
@@ -93,6 +102,7 @@ def maintain(
     for name, step in steps.items():
         try:
             messages.append(step())
+            done.add(name)
         except Exception as error:  # whatever broke, the other steps must still run
             failures.append(f"{name} FAILED: {type(error).__name__}: {error}")
             messages.append(failures[-1])
@@ -112,19 +122,48 @@ def delete_expired(db: d1.D1, now: datetime) -> str:
 def delete_unconfirmed(db: d1.D1, r2, bucket: str, now: datetime) -> str:
     """Not while an emailed link still works: it may be about to be used."""
 
-    def delete(table: str, column: str) -> list[dict]:
-        return db.execute(
-            f"DELETE FROM {table} WHERE status = 'pending' AND created_at <= ? AND NOT EXISTS"
+    # Named once, because the conditions below repeat and d1 has no numbered params.
+    times = "WITH times (cutoff, now) AS (VALUES (?, ?))"
+    params = [_js_iso(now - timedelta(days=PENDING_DAYS)), _js_iso(now)]
+
+    def expired(table: str) -> str:
+        return (
+            f"({table}.status = 'pending' AND {table}.created_at <= (SELECT cutoff FROM times) AND NOT EXISTS"
             " (SELECT 1 FROM magic_tokens t WHERE t.purpose = 'share' AND t.used_at IS NULL"
-            f" AND t.subject_id = {table}.submission_id AND t.expires_at > ?) RETURNING {column}",
-            [_js_iso(now - timedelta(days=PENDING_DAYS)), _js_iso(now)],
+            f" AND t.subject_id = {table}.submission_id AND t.expires_at > (SELECT now FROM times)))"
         )
+
+    # Every table with an email_id, and the rows that still need the address.
+    needed = {
+        "reviews": f"NOT {expired('reviews')}",
+        "price_reports": f"NOT {expired('price_reports')}",
+        "magic_tokens": "used_at IS NULL AND expires_at > (SELECT now FROM times)",
+        "saved_plans": "TRUE",
+        "facility_contacts": "TRUE",  # who wrote a facility reply
+        "correction_requests": "TRUE",
+    }
+    unneeded = " AND ".join(
+        f"NOT EXISTS (SELECT 1 FROM {table} WHERE {table}.email_id = users_emails.id AND {where})"
+        for table, where in needed.items()
+    )
+    # First, while the reviews still say whose they are. If a later delete fails, the next night does it.
+    emails = db.execute(
+        f"{times} DELETE FROM users_emails WHERE id IN"
+        f" (SELECT email_id FROM reviews WHERE {expired('reviews')}) AND {unneeded} RETURNING id",
+        params,
+    )
+
+    def delete(table: str, column: str) -> list[dict]:
+        return db.execute(f"{times} DELETE FROM {table} WHERE {expired(table)} RETURNING {column}", params)
 
     reviews, prices = delete("reviews", "id"), delete("price_reports", "bill_r2_key")
     for price in prices:
         if price["bill_r2_key"]:  # if this fails, delete_photos() gets it later
             r2.delete_object(Bucket=bucket, Key=price["bill_r2_key"])
-    return f"Deleted {len(reviews)} unconfirmed reviews and {len(prices)} of their price reports."
+    return (
+        f"Deleted {len(reviews)} unconfirmed reviews, {len(prices)} of their price reports"
+        f" and {len(emails)} email addresses."
+    )
 
 
 def delete_photos(db: d1.D1, r2, bucket: str, now: datetime) -> str:

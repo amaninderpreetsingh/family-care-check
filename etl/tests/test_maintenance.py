@@ -25,6 +25,7 @@ class Cloudflare:
         self.db.row_factory = sqlite3.Row
         for file in sorted((d1.ROOT / "migrations" / "app").glob("*.sql")):
             self.db.executescript(file.read_text())
+        self.db.execute("PRAGMA foreign_keys = ON")  # as in D1
 
     def post(self, url, *, json, **_):
         rows = [dict(row) for row in self.db.execute(json["sql"], json["params"])]
@@ -210,6 +211,95 @@ def test_deletes_unconfirmed_submissions_after_7_days_with_their_price_and_photo
     assert site.app.column("SELECT submission_id FROM reviews ORDER BY 1") == kept
     assert site.app.column("SELECT submission_id FROM price_reports ORDER BY 1") == kept
     assert site.r2.keys("bills/") == sorted(f"bills/{name}.jpg" for name in kept)
+
+
+def test_an_unconfirmed_submission_takes_its_email_with_it_unless_something_else_needs_it(site):
+    db = site.app.db
+    week_ago, later = "2026-11-30T11:00:00.000Z", "2026-11-30T11:00:00.001Z"
+
+    def add(table, **row):
+        db.execute(
+            f"INSERT INTO {table} ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", [*row.values()]
+        )
+
+    place = {"facility_id": "f", "facility_slug": "f"}
+    people = [
+        "alone",
+        "confirmed",
+        "pending",
+        "price",
+        "link",
+        "plan",
+        "contact",
+        "correction",
+        "no-submission",
+    ]
+    ids = {name: number for number, name in enumerate(people, 1)}
+    for name, number in ids.items():
+        add("users_emails", id=number, email_hmac=f"{number:064}")
+        if name != "no-submission":
+            old = {"submission_id": name, "email_id": number, "created_at": week_ago, **place}
+            add("reviews", **old, relationship="resident", body="x")
+            add("price_reports", **old)
+    other = {"relationship": "resident", "body": "x", **place}
+    add(
+        "reviews",
+        submission_id="c2",
+        email_id=ids["confirmed"],
+        created_at=week_ago,
+        status="removed",
+        removal_reason="names",
+        **other,
+    )
+    add("reviews", submission_id="p2", email_id=ids["pending"], created_at=later, **other)
+    add(
+        "price_reports",
+        submission_id="r2",
+        email_id=ids["price"],
+        created_at=week_ago,
+        status="published",
+        **place,
+    )
+    add(
+        "magic_tokens",
+        token_sha256="a" * 64,
+        email_id=ids["link"],
+        purpose="facility_reply",
+        subject_id="1",
+        expires_at=FUTURE,
+    )
+    add("saved_plans", id="s", email_id=ids["plan"], token_sha256="b" * 64, plan_json="{}", expires_at=FUTURE)
+    add("facility_contacts", email_id=ids["contact"], contact_name="x", **place)
+    add("correction_requests", email_id=ids["correction"], field="x", claim="x", **place)
+
+    assert site.run().ok
+    assert site.app.column("SELECT submission_id FROM reviews ORDER BY 1") == ["c2", "p2"]
+    assert site.app.column("SELECT submission_id FROM price_reports") == ["r2"]
+    kept = site.app.column("SELECT id FROM users_emails ORDER BY id")
+    assert [people[number - 1] for number in kept] == people[1:]
+
+
+def test_raw_is_kept_on_a_night_the_backup_failed(site, monkeypatch):
+    key = "raw/cdss_reports/loaded.html"
+    site.r2.objects["fcc-raw-local", key] = (b"x", NOW)
+    with site.work:
+        site.work.execute(
+            "INSERT INTO source_releases (source, url, sha256, bytes, fetched_at, r2_key, status)"
+            " VALUES ('cdss_reports', 'https://x', 'x', 1, ?, ?, 'loaded')",
+            (NOW.isoformat(timespec="seconds"), key),
+        )
+
+    def broken(*_):
+        raise OSError("R2 is down")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(site.r2, "upload_file", broken)
+        result = site.run()
+    assert not result.ok and "Work database backup FAILED" in result.message
+    assert site.r2.keys("raw/cdss_reports/") == [key]
+
+    assert site.run(days=1).ok
+    assert site.r2.keys("raw/cdss_reports/") == []
 
 
 def test_raw_drops_loaded_archives_and_reports_and_old_snapshots(site):
