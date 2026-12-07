@@ -1,0 +1,74 @@
+---
+// One page for the hospital's case manager. discharge-result.ts fills it in.
+import Alert from '../../components/ui/Alert.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import { PHONES, SITE_NAME } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/discharge-result.css';
+
+export const prerender = true;
+---
+
+<BaseLayout title="Print your list for the hospital" robots="noindex" nav="/urgent">
+  <div class="wrap page-top" data-discharge="print">
+    <div class="no-print">
+      <BackLink href="/discharge/result">Back to the ranking</BackLink>
+      <noscript>
+        <Alert kind="info" title="This page needs JavaScript">
+          <p>Turn it on in your browser, or call HICAP for free help: <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a>.</p>
+        </Alert>
+      </noscript>
+      <p role="status" data-status></p>
+      <div data-empty hidden>
+        <Alert kind="info" title="There’s no list to print yet">
+          <div class="btn-row"><a class="btn btn--secondary" href="/discharge">Add the hospital’s list</a></div>
+        </Alert>
+      </div>
+      <div data-unchecked hidden>
+        <Alert kind="info" title="Check the names first">
+          <div class="btn-row"><a class="btn btn--secondary" href="/discharge/check">Check the names</a></div>
+        </Alert>
+      </div>
+      <div data-none hidden>
+        <Alert kind="info" title="There are no ranked places to print">
+          <div class="btn-row"><a class="btn btn--secondary" href="/discharge/result">See why</a></div>
+        </Alert>
+      </div>
+      <div data-failed hidden>
+        <Alert kind="serious" title="We couldn’t load the records" userTriggered>
+          <p>Check your internet connection, then try again.</p>
+          <div class="btn-row"><button class="btn btn--secondary" type="button" data-again>Try again</button></div>
+        </Alert>
+      </div>
+      <div data-ready hidden>
+        <div class="btn-row">
+          <button class="btn btn--primary" type="button" data-print><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print" /></svg>Print this page</button>
+        </div>
+        <p>Hand this to the hospital case manager. Write the names and room number on the paper.</p>
+      </div>
+    </div>
+    <article class="paper" data-ready hidden>
+      <h1 id="result-h" tabindex="-1">Our choices, in order</h1>
+      <p>To the case manager: please check these places for a bed, in this order. We’d also like you to check other <span data-stay="rehab">Medicare-certified </span>places nearby.</p>
+      <p class="write-in"><span>Patient:</span><span>Room:</span><span>Family contact:</span></p>
+      <div data-homes hidden><ol data-homes-list aria-label="Our choices"></ol></div>
+      <div data-assisted hidden>
+        <h2>Assisted living</h2>
+        <ol data-assisted-list aria-label="Assisted living"></ol>
+      </div>
+      <h2>Before we agree to a place</h2>
+      <ul>
+        <li>Is there a bed today?</li>
+        <li>Does it take their coverage? For a Medicare Advantage plan, is it in the network?</li>
+        <li>Can it meet their needs?</li>
+        <li data-stay="rehab">Were they admitted as an inpatient for 3 days in a row, or under observation?</li>
+        <li>With Medicare: please give us “An Important Message from Medicare” if we haven’t had it.</li>
+      </ul>
+      <p class="small">Made with {SITE_NAME} on <span data-date></span>. <span data-sources></span><span data-late hidden> May be out of date: <span data-late-list></span>.</span> The order is our own draft, not an official rating. Not paid by facilities. Not medical or legal advice.</p>
+    </article>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/discharge-result.ts';
+</script>

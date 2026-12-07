@@ -1,0 +1,187 @@
+---
+// The confirmed list, ranked. The list is only in this browser tab, so discharge-result.ts fills in the page.
+import Alert from '../../components/ui/Alert.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import CompareTray from '../../components/ui/CompareTray.astro';
+import FacilityCard from '../../components/ui/FacilityCard.astro';
+import HowWeScoreDialog from '../../components/ui/HowWeScoreDialog.astro';
+import More from '../../components/ui/More.astro';
+import { PHONES } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/discharge-result.css';
+
+export const prerender = true;
+
+const blank = {
+  name: '__NAME__',
+  href: '/facility/__SLUG__',
+  slug: '__SLUG__',
+  type_line: '__TYPE__',
+  headline: '__HEADLINE__',
+  headline_kind: '__KIND__' as 'info',
+  number: '__NUMBER__' as unknown as number,
+};
+---
+
+<BaseLayout title="Your list, ranked" robots="noindex" nav="/urgent">
+  <div data-discharge="result">
+    <div class="wrap page-top">
+      <BackLink href="/discharge/check">Change the list</BackLink>
+      <div class="intro">
+        <h1 id="result-h" tabindex="-1">Your list, ranked</h1>
+        <div data-ready hidden>
+          <p class="lead" data-lead></p>
+          <div class="cta-row" data-print-link>
+            <a class="btn btn--primary" href="/discharge/print"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print" /></svg>Print for the hospital</a>
+          </div>
+        </div>
+      </div>
+      <noscript>
+        <Alert kind="info" title="This page needs JavaScript">
+          <p>Turn it on in your browser, or call HICAP for free help: <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a>.</p>
+        </Alert>
+      </noscript>
+      <p role="status" data-status></p>
+      <div data-empty hidden>
+        <Alert kind="info" title="There’s no list to rank yet">
+          <div class="btn-row"><a class="btn btn--secondary" href="/discharge">Add the hospital’s list</a></div>
+        </Alert>
+      </div>
+      <div data-unchecked hidden>
+        <Alert kind="info" title="Check the names first">
+          <p>We only rank places once you’ve confirmed every name on the list.</p>
+          <div class="btn-row"><a class="btn btn--secondary" href="/discharge/check">Check the names</a></div>
+        </Alert>
+      </div>
+      <div data-failed hidden>
+        <Alert kind="serious" title="We couldn’t load the records" userTriggered>
+          <p>Check your internet connection, then try again.</p>
+          <div class="btn-row"><button class="btn btn--secondary" type="button" data-again>Try again</button></div>
+        </Alert>
+      </div>
+
+      <div data-ready hidden>
+        <div data-late hidden>
+          <Alert kind="caution" title="Some of this may be out of date">
+            <p>More than 90 days later than expected: <span data-late-list></span>. Call the home to check anything important.</p>
+          </Alert>
+        </div>
+        <section class="panel" aria-labelledby="bottom-h">
+          <h2 id="bottom-h">The bottom line</h2>
+          <p data-bottom></p>
+          <More summary="How we put them in order" hide="Hide">
+            <p data-stay="rehab">For nursing homes, we add up four things: Medicare’s verdict on rehab results, Medicare stars, registered-nurse time, and whether the main fact from the record is a serious problem. Going home after rehab counts the most. Homes not listed as taking Medicare go last.</p>
+            <p data-stay="long_term">For nursing homes, we add up three things: Medicare stars, registered-nurse time, and whether the main fact from the record is a serious problem. Assisted living has our draft score instead, so it’s in its own list.</p>
+            <p>Anything we don’t know counts as average. This order is our own draft, not an official rating. Stars are Medicare’s.</p>
+          </More>
+        </section>
+
+        <div class="ranked" data-homes hidden>
+          <h2 id="homes-h">Nursing homes, in order</h2>
+          <ol class="results" data-homes-list aria-label="Ranked places"></ol>
+        </div>
+        <div class="ranked" data-assisted hidden>
+          <h2>Assisted living, by our draft score</h2>
+          <p>Assisted living usually can’t give nursing care every day. Ask the doctor which kind of place they need.</p>
+          <ol class="results" data-assisted-list aria-label="Assisted living"></ol>
+        </div>
+        <section class="ranked" aria-labelledby="left-h" data-left hidden>
+          <h2 id="left-h">Not ranked</h2>
+          <ul data-left-list></ul>
+        </section>
+        <p class="small"><span data-sources></span> <a href="/data-we-use">Where our data comes from</a></p>
+      </div>
+    </div>
+
+    <div data-ready hidden>
+      <section class="section section--sun" aria-labelledby="call-h">
+        <div class="wrap">
+          <div class="section__head"><div><h2 id="call-h">Call each place first</h2><p>No public record can answer these. Ask:</p></div></div>
+          <div class="qpanel">
+            <div>
+              <ol class="qlist">
+                <li><span>“Do you have a bed open today for <span data-who></span>?”</span></li>
+                <li><span>“Do you take their coverage?” Say the exact name of the plan. For a Medicare Advantage plan, ask: “Are you in its network?” Then check with the plan too.</span></li>
+                <li><span>“Can you meet their needs?” Read out what the hospital says they need, such as wound care, oxygen or help to move. <span data-stay="rehab">Then ask: “How many hours of therapy a day, and on weekends?”</span></span></li>
+                <li><span>“Can we visit today or tomorrow morning?”</span></li>
+              </ol>
+              <h3>Numbers to call, and a question from each record</h3>
+              <ul class="call-list" data-calls></ul>
+            </div>
+            <aside aria-labelledby="help-h">
+              <h3 id="help-h">Free help</h3>
+              <p>HICAP counselors explain Medicare for free in California.</p>
+              <p><a class="tap" href={PHONES.hicap.tel}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone" /></svg>&nbsp;Call {PHONES.hicap.number}</a></p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap page-top">
+        <div data-rehab hidden>
+          <h2>Rehab results</h2>
+          <div class="table-wrap">
+            <table class="table" role="table">
+              <caption>Medicare rehab patients, with Medicare’s verdict</caption>
+              <thead role="rowgroup"><tr role="row" data-rehab-head></tr></thead>
+              <tbody role="rowgroup" data-rehab-rows></tbody>
+            </table>
+            <p class="table-note">More going home is better. Fewer back in hospital and fewer infections are better. “Better” and “worse” are Medicare’s verdicts against the national rate, after it adjusts for how sick each home’s patients are.</p>
+          </div>
+        </div>
+        <div data-nearby hidden>
+          <h2>Nearby, with more Medicare stars</h2>
+          <p>These aren’t on the hospital’s list. You can ask the case manager to check them.</p>
+          <ul data-nearby-list></ul>
+        </div>
+
+        <h2>Your rights, and what this can’t tell you</h2>
+        <details class="expander" open>
+          <summary>Your rights when leaving the hospital</summary>
+          <div class="expander__body">
+            <ul>
+              <li><strong>The hospital’s list isn’t your only choice.</strong> You can name other places. The place must have room and agree to take them.</li>
+              <li><strong>Too soon to leave?</strong> With Medicare, an inpatient can ask for a fast appeal. Do it by the day they’re due to leave, and before they go. <a href="/guides/hospital-discharge-rights">How to appeal</a></li>
+              <li><strong>Ask: “inpatient, or under observation?”</strong> Original Medicare usually pays for rehab only after 3 days in a row admitted as an inpatient. Observation time doesn’t count. <a href="/guides/medicare-rehab-3-day-rule">The 3-day rule</a></li>
+              <li><strong>A problem with care in a California nursing home or assisted living?</strong> Call the Ombudsman CRISISline, free, 24 hours: <a href={PHONES.ombudsman.tel}>{PHONES.ombudsman.number}</a>.</li>
+            </ul>
+            <p class="small">Not legal advice.</p>
+          </div>
+        </details>
+        <details class="expander" open>
+          <summary>What this ranking can’t tell you</summary>
+          <div class="expander__body">
+            <ul>
+              <li><strong>Whether a bed is open today.</strong> Call.</li>
+              <li><strong>Whether a place is in a Medicare Advantage plan’s network.</strong> Ask the plan and the place.</li>
+              <li><strong>Anything newer than the records.</strong> Their dates are under the list.</li>
+              <li><strong>What the people are like.</strong> Visit, and notice if staff know residents’ names.</li>
+            </ul>
+            <p><a href="/data-we-use">What we can and can’t tell you</a></p>
+          </div>
+        </details>
+        <p class="after">Going home instead, or after rehab? Use the <a href="/discharge/going-home">going-home checklist</a>.</p>
+        <p>After the stay, you can <a href="/share">share your experience</a> to help the next family.</p>
+      </div>
+    </div>
+
+    <template data-card="stars">
+      <FacilityCard {...blank} stars={'__STARS__' as unknown as number}>
+        <Fragment slot="why"><span class="check-first"><strong>Check first:</strong> __WARNING__</span><strong>Biggest plus:</strong> __PLUS__</Fragment>
+        <More slot="more" summary="Show what we looked at"><ul data-reasons></ul></More>
+      </FacilityCard>
+    </template>
+    <template data-card="score">
+      <FacilityCard {...blank} quality={'__QUALITY__' as unknown as number}>
+        <Fragment slot="why"><span class="check-first"><strong>Check first:</strong> __WARNING__</span><strong>Biggest plus:</strong> __PLUS__</Fragment>
+        <More slot="more" summary="Show what we looked at"><ul data-reasons></ul></More>
+      </FacilityCard>
+    </template>
+  </div>
+  <HowWeScoreDialog />
+  <CompareTray />
+</BaseLayout>
+
+<script>
+  import '../../scripts/discharge-result.ts';
+</script>

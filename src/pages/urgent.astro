@@ -30,6 +30,7 @@ const options = [
     <ul class="option-list" role="list" aria-labelledby="options-h">
       {options.map(({ href, title, text }) => <li><a class="option" href={href}><span class="option__title">{title}</span><span class="option__text">{text}</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chev-right" /></svg></a></li>)}
     </ul>
+    <p>Going home from the hospital? Use the <a href="/discharge/going-home">going-home checklist</a>.</p>
     <p>Want to talk it through? Call HICAP free at <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a> about Medicare, or the Ombudsman CRISISline at <a href={PHONES.ombudsman.tel}>{PHONES.ombudsman.number}</a>, 24 hours a day, about a facility.</p>
   </div>
 </BaseLayout>

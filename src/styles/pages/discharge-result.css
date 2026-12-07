@@ -1,0 +1,45 @@
+/* /discharge/result and /discharge/print. From mocks/components.css, with its later overrides folded in. */
+.section--sun { background: var(--color-surface-sun); }
+.panel { background: var(--color-surface-brand); border-radius: var(--radius-lg); padding: var(--space-5) var(--space-6); margin: 0 0 var(--space-6); max-width: 52rem; }
+.page-top .panel > h2 { font-size: var(--font-size-h3); margin: 0 0 var(--space-3); }
+.panel > :last-child { margin-bottom: 0; }
+.panel .more { border-top-color: var(--color-border-strong); }
+@media (max-width: 40rem) { .panel { padding: var(--space-4); margin-inline: calc(-1 * var(--space-2)); } }
+
+.ranked { max-width: 52rem; margin-bottom: var(--space-5); }
+.page-top .results > li { max-width: none; }
+.check-first { display: block; margin-bottom: var(--space-2); }
+.cta-row[hidden] { display: none; }
+
+.qpanel { background: var(--color-surface); border-radius: var(--radius-lg); border: 1px solid var(--color-border); padding: var(--space-6); display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--space-7); }
+.qpanel > * { min-width: 0; overflow-wrap: break-word; }
+.qpanel aside { background: var(--color-surface-brand); border-radius: var(--radius-lg); padding: var(--space-5); align-self: start; }
+.qpanel h3 { font-size: var(--font-size-h4); margin-bottom: var(--space-3); }
+.qlist { list-style: none; padding: 0; margin: 0 0 var(--space-5); counter-reset: q; }
+.qlist li { counter-increment: q; display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--space-3); padding: var(--space-4) 0; border-bottom: 1px solid var(--color-border); margin: 0; }
+.qlist li:first-child { padding-top: 0; }
+.qlist li::before { content: counter(q); font-family: var(--font-serif); font-weight: 700; font-size: 1.25rem; color: var(--color-primary); line-height: 1.2; }
+.call-list { list-style: none; padding: 0; margin: 0; }
+.call-list li { margin: 0 0 var(--space-3); }
+.call-list p { margin: 0; }
+@media (max-width: 52rem) { .qpanel { grid-template-columns: minmax(0, 1fr); padding: var(--space-5); gap: var(--space-5); } }
+
+.expander { border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); max-width: 52rem; }
+.expander + .expander { border-top: 0; }
+.expander > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-3); min-height: 4rem; padding: var(--space-3) var(--space-2) var(--space-3) 0; font-family: var(--font-serif); font-weight: var(--font-weight-heading); font-size: var(--font-size-h4); line-height: 1.25; color: var(--color-heading); border-radius: var(--radius-sm); }
+.expander > summary::-webkit-details-marker { display: none; }
+.expander > summary::after { content: ""; flex: none; margin-left: auto; width: 0.6rem; height: 0.6rem; border-right: 3px solid var(--color-primary); border-bottom: 3px solid var(--color-primary); transform: rotate(45deg) translate(-2px, -2px); transition: transform var(--motion-duration-expand) var(--motion-ease-out); }
+.expander[open] > summary::after { transform: rotate(-135deg); }
+.expander > summary:hover { background: var(--color-surface-brand); }
+.expander__body { padding: 0 0 var(--space-5); }
+.expander__body > :last-child { margin-bottom: 0; }
+.after { margin-top: var(--space-5); }
+
+/* ---------- On paper ---------- */
+.paper { background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); padding: var(--space-6) var(--space-5); max-width: 52rem; margin: 0 0 var(--space-6); }
+@media (min-width: 40rem) { .paper { padding: var(--space-7); } }
+.paper h1 { font-size: var(--font-size-h2); }
+.paper h2 { font-size: var(--font-size-h3); }
+/* Lines to write on by hand */
+.write-in { display: grid; gap: var(--space-4); margin: var(--space-5) 0; }
+.write-in span { border-bottom: 1px solid var(--color-text); padding-bottom: var(--space-1); }
