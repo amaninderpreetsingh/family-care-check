@@ -1,0 +1,46 @@
+---
+// Every source behind the page: its link, the agency's date, when we fetched it and how far back it goes.
+import { formatDate } from '../../lib/facility/freshness';
+import type { FacilityPage, RecordSourceId } from '../../lib/models/pages';
+import '../../styles/pages/facility-sources.css';
+import More from '../ui/More.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'slug' | 'sources' | 'coverage'>;
+}
+
+const { slug, sources, coverage } = Astro.props.facility;
+
+// Not cdph, which is fines, or chf, where we have read only some of the reports.
+const INSPECTIONS: RecordSourceId[] = ['cms', 'cms_archive', 'cdss', 'cdss_reports'];
+const since = coverage.filter((c) => INSPECTIONS.includes(c.source)).map((c) => c.since).sort()[0];
+
+const rows = sources.map((source) => {
+  const window = coverage.find((c) => c.source === source.id);
+  const from = window && formatDate(window.since);
+  return {
+    ...source,
+    // Some notes already give the start date.
+    window: window && from && (window.note?.includes(from) ? window.note : `Records since ${from}. ${window.note ?? ''}`),
+  };
+});
+---
+
+<section class="section" id="sources" aria-labelledby="src-h">
+  <div class="wrap">
+    <h2 id="src-h">Sources and dates</h2>
+    <p>{since && <><strong>Inspections since {formatDate(since)}.</strong>{' '}</>}The records on this page come from the public sources below. <a href={`/correction?f=${slug}`}>Request a correction</a>. <a href="/data-we-use">What we can and can’t tell you</a></p>
+    <More summary="Show every source" hide="Hide sources">
+      <dl class="srcs">
+        {
+          rows.map(({ name, url, agency_date, fetched_at, window }) => (
+            <div>
+              <dt><a href={url}>{name}</a></dt>
+              <dd>Agency date: {agency_date ? formatDate(agency_date) : 'none given'}. We fetched it {formatDate(fetched_at)}. {window}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </More>
+  </div>
+</section>

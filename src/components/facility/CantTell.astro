@@ -1,0 +1,17 @@
+---
+// Says out loud what no public record has. Goes last in the full record's AccordionGroup.
+import type { FacilityPage } from '../../lib/models/pages';
+import Accordion from '../ui/Accordion.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'cant_tell'>;
+}
+
+const { cant_tell } = Astro.props.facility;
+const count = cant_tell.length;
+---
+
+<Accordion id="r-cant" title="What this page can’t tell you" summary={`${count} ${count === 1 ? 'thing' : 'things'} to ask about`} icon="info">
+  <ul>{cant_tell.map(({ lead, text }) => <li><strong>{lead}</strong> {text}</li>)}</ul>
+  <p><a href="/data-we-use">What we can and can’t tell you, for every kind of place</a></p>
+</Accordion>

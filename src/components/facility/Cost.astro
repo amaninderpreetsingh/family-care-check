@@ -1,0 +1,80 @@
+---
+// What we know about cost, and what to ask for in writing. No public record has the real price.
+import type { PriceRange } from '../../lib/db/reviews-read';
+import { formatDate } from '../../lib/facility/freshness';
+import type { FacilityPage, Sourced } from '../../lib/models/pages';
+import '../../styles/pages/facility-sources.css';
+
+interface Props {
+  facility: Pick<FacilityPage, 'kind' | 'status' | 'name' | 'address' | 'cost' | 'sources'>;
+  /** From getFacilityReviews, which applies the small-home rule. */
+  prices: PriceRange[];
+}
+
+const { facility, prices } = Astro.props;
+const { kind, status, name, address, cost, sources } = facility;
+const { listed_charge, county_range, ask_items } = cost;
+
+const dollars = (amount: number) => `$${amount.toLocaleString('en-US')}`;
+const origin = ({ source_id, as_of }: Sourced) =>
+  `${sources.find((s) => s.id === source_id)?.name ?? source_id}, ${formatDate(as_of)}.`;
+
+const STAYS = {
+  long_term: 'long-term care',
+  short_term_rehab: 'short-term rehab',
+  assisted_living: 'assisted living',
+  memory_care: 'memory care',
+};
+const families = prices.map(({ stay_type, period, low, high, families: n, bill_verified }) => ({
+  range: `${dollars(low)} to ${dollars(high)}`,
+  rest: [
+    `a ${period}${stay_type ? ` for ${STAYS[stay_type]}` : ''}`,
+    `from ${n} ${n === 1 ? 'family' : 'families'}`,
+    ...(bill_verified > 0 ? [`${bill_verified} verified with a bill`] : []),
+  ].join(', '),
+}));
+---
+
+<section class="section" id="price" aria-labelledby="price-h">
+  <div class="wrap">
+    <div class="section__head">
+      <div>
+        <h2 id="price-h">{listed_charge ? 'What it costs' : 'Price: not public'}</h2>
+        <p>{kind === 'rcfe' ? 'California doesn’t publish assisted living prices.' : 'No public record shows the price you’d pay here.'}</p>
+      </div>
+    </div>
+    <div class="mod price-box">
+      {
+        (listed_charge || county_range) && (
+          <dl class="cost">
+            {listed_charge && (
+              <div>
+                <dt>Listed charge, {listed_charge.year}</dt>
+                <dd><span class="cost__num">{dollars(listed_charge.amount)}</span> a day <strong class="tag">Not the price anyone pays</strong></dd>
+                <dd class="small">It’s the home’s total self-pay charges divided by its self-pay days. {origin(listed_charge)} <a href="#sources">Sources</a></dd>
+              </div>
+            )}
+            {county_range && (
+              <div>
+                <dt>{address.county} County range</dt>
+                <dd><span class="cost__num">{dollars(county_range.low)} to {dollars(county_range.high)}</span> a {county_range.per}</dd>
+                <dd class="small">{origin(county_range)} <a href="#sources">Sources</a></dd>
+              </div>
+            )}
+          </dl>
+        )
+      }
+      {
+        families.length > 0 && (
+          <div class="price-families">
+            <h3>Prices families paid <span class="tag">Reported by families</span></h3>
+            <ul>{families.map(({ range, rest }) => <li><strong>{range}</strong> {rest}.</li>)}</ul>
+            <p class="small">Shown as ranges only. Not a quote: ask for the current rate in writing.</p>
+          </div>
+        )
+      }
+      <h3 class="mod__h"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"></use></svg><span>{status === 'closed' ? 'Ask' : `Ask ${name}`} for these {ask_items.length} things in writing</span></h3>
+      <ol class="line-items">{ask_items.map((item) => <li>{item}</li>)}</ol>
+    </div>
+  </div>
+</section>
