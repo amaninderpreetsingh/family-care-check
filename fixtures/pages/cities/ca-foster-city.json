@@ -30,6 +30,7 @@
       "flags": {
         "memory": false,
         "hospice": true,
+        "non_ambulatory": null,
         "medicare": false,
         "medicaid": false,
         "alw": null
@@ -54,6 +55,7 @@
       "flags": {
         "memory": true,
         "hospice": false,
+        "non_ambulatory": null,
         "medicare": false,
         "medicaid": false,
         "alw": null
@@ -78,6 +80,7 @@
       "flags": {
         "memory": false,
         "hospice": true,
+        "non_ambulatory": null,
         "medicare": false,
         "medicaid": false,
         "alw": null
@@ -102,6 +105,7 @@
       "flags": {
         "memory": true,
         "hospice": true,
+        "non_ambulatory": true,
         "medicare": false,
         "medicaid": false,
         "alw": null
@@ -126,6 +130,7 @@
       "flags": {
         "memory": false,
         "hospice": true,
+        "non_ambulatory": null,
         "medicare": false,
         "medicaid": false,
         "alw": null
@@ -150,6 +155,7 @@
       "flags": {
         "memory": false,
         "hospice": true,
+        "non_ambulatory": true,
         "medicare": false,
         "medicaid": false,
         "alw": null

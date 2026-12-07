@@ -81,6 +81,13 @@ test('missing counts and reports never read as a clean record', async () => {
   }
 });
 
+test('reports we never read are not counted as 0', async () => {
+  const citations = { ...smallHome.record.citations!, published_reports: null };
+  const words = text(await render(RcfeReports, { ...smallHome, record: { ...smallHome.record, citations, rcfe_reports: [] } }));
+  expect(words).toContain('We haven’t read this home’s reports.');
+  expect(words).not.toMatch(/(\b0|null) published report/);
+});
+
 test('the license section shows size, who it may serve and the other license', async () => {
   const html = await render(RcfeLicense, atria);
   expect(html).toContain('id="r-license"');

@@ -205,8 +205,7 @@ function toMatch(entry: SearchIndexEntry, place: Place, answers: Partial<PlanAns
     match,
     fit,
     quality: quality === null ? 'No score yet' : String(quality),
-    // fit.ts still tells some families to pay from savings first. We don't give that advice.
-    reasons: reasons.filter((r) => !r.text.includes('paying from savings at first')),
+    reasons,
     line: `${typeLine(place, entry)}${paper ? stars : ''}`,
   };
 }

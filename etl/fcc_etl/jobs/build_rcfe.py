@@ -153,6 +153,7 @@ def _license(db: sqlite3.Connection, row: sqlite3.Row, waiver: dict[str, dict]) 
         sources = {id: source | {"expected_days": None} for id, source in sources.items()}  # final, not late
     if row["license"] in waiver:
         sources["dhcs"] = waiver[row["license"]]
+    reports_read = bool(row["read_at"] or not data["All Visit Dates"])
     return rcfe.License(
         license=row["license"],
         facility_id=row["id"],
@@ -170,8 +171,8 @@ def _license(db: sqlite3.Connection, row: sqlite3.Row, waiver: dict[str, dict]) 
         data=data,
         detail=json.loads(row["detail"]) if row["detail"] else None,
         removed=bool(row["removed"]),
-        reports_read=bool(row["read_at"] or not data["All Visit Dates"]),
-        published_reports=row["published_reports"] or 0,
+        reports_read=reports_read,
+        published_reports=(row["published_reports"] or 0) if reports_read else None,
         reports=_reports(db, row),
         sources=sources,
     )

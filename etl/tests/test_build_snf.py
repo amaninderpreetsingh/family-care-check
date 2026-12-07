@@ -129,6 +129,7 @@ def test_california_page_has_the_federal_state_and_money_record(db):
         ("F0689", "G", False)
     ]
     assert page["card"]["headline"] == "Resident harmed (Aug 2023)"
+    assert page["card"]["flags"]["non_ambulatory"] is None
 
     [state] = page["record"]["fines"]
     assert (state["amount"], state["status"], state["class"]) == (25000, "paid", None)
@@ -184,6 +185,22 @@ def test_withdrawn_findings_are_never_shown_and_redated_ones_count_once(db):
         copy_fire(f"tag > {first}", survey_date="'2023-11-02'", **listed)
         # Gone, though Medicare still lists older ones.
         copy_fire(survey_date="'2024-12-10'", scope_severity="'L'")
+        # An infection-control check days before a full inspection with the same finding is not that one.
+        check = dict(standard="'N'", complaint="'N'", infection_control="'Y'", survey_date="'2023-10-20'")
+        gone = dict(last_seen_on=f"'{OLD}'", removed_from_source_at=f"'{NEW}'")
+        copied = ", ".join((check | gone).get(c, c) for c in columns)
+        db.execute(
+            f"INSERT INTO cms_citations SELECT {copied} FROM cms_citations"
+            " WHERE ccn = '555813' AND survey_date = '2023-10-27' AND tag = 'F0812'"
+        )
+        # Nor is a check the new date of a full inspection that got too old.
+        full = gone | dict(survey_date="'2022-06-01'", scope_severity="'G'")
+        for changes in (full, check | dict(survey_date="'2022-06-10'")):
+            copied = ", ".join(changes.get(c, c) for c in columns)
+            db.execute(
+                f"INSERT INTO cms_citations SELECT {copied} FROM cms_citations"
+                " WHERE ccn = '555813' AND survey_date = '2023-10-27' AND tag = 'F0812'"
+            )
         # It left the file while the rest of its inspection stayed.
         db.execute(
             "UPDATE cms_citations SET last_seen_on = ?, removed_from_source_at = ?"
@@ -195,7 +212,7 @@ def test_withdrawn_findings_are_never_shown_and_redated_ones_count_once(db):
         add(db, "cms_rows", dataset="svdt-c123", ccn="555813", release_id=2, data=json.dumps(survey))
     page = build(db)[DEVONSHIRE]
     tags = {(i["date"], f["tag"]) for i in page["record"]["inspections"] for f in i["findings"]}
-    assert ("2026-09-11", "F0812") in tags
+    assert {(day, "F0812") for day in ("2026-09-11", "2023-10-20", "2022-06-01", "2022-06-10")} <= tags
     assert not tags & {("2026-09-11", "F0805"), ("2023-08-01", "F0689")}
     fire = {i["date"] for i in page["record"]["inspections"] if i["type"] == "fire"}
     assert "2023-11-02" in fire and not fire & {"2023-10-30", "2024-12-10"}
@@ -225,6 +242,12 @@ def test_state_reports_show_only_text_that_passed_the_checks(db):
             )
             quote = dict(sentence_id=f"s{n}", quote_text=f"Sentence {n}.")
             add(db, "summary_quotes", summary_item_id=item, **quote)
+        page = dict(page="ASPEN_STATE_2567", report="0MBK11", penalty_row=1, checked_at="")
+        add(db, "chf_pages", **page, status="read", document_id=document)
+        # A newer text that the state took back.
+        columns = [c[1] for c in db.execute("PRAGMA table_info(source_documents)")]
+        copied = ", ".join({"id": "NULL", "text_sha256": "'y'"}.get(c, c) for c in columns)
+        db.execute(f"INSERT INTO source_documents SELECT {copied} FROM source_documents")
     [report] = [i for i in build(db)[DEVONSHIRE]["record"]["inspections"] if i["type"] == "state"]
     [finding] = report["findings"]
     assert (report["source_id"], finding["plain"], finding["source_sentences"]) == (
@@ -232,6 +255,10 @@ def test_state_reports_show_only_text_that_passed_the_checks(db):
         "Plain 1.",
         sentences[:1],
     )
+
+    with db:
+        db.execute("UPDATE chf_pages SET status = 'no PDF online'")
+    assert "Plain 1." not in json.dumps(build(db)[DEVONSHIRE])
 
 
 def test_state_fines_count_only_what_still_stands(db):

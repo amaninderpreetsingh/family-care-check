@@ -17,7 +17,7 @@ export interface FitEntry {
   lat: number | null;
   lng: number | null;
   quality: number | null;
-  flags: Record<'memory' | 'hospice' | 'medicare' | 'medicaid' | 'alw', boolean | null>;
+  flags: Record<'memory' | 'hospice' | 'non_ambulatory' | 'medicare' | 'medicaid' | 'alw', boolean | null>;
 }
 
 export interface FitReason {
@@ -67,8 +67,10 @@ function need(help: HelpNeed, { kind, flags }: FitEntry): Part | null {
     case 'hospice':
       return listed(flags.hospice, kind, 'Hospice care', 'Ask whether someone on hospice can live there.');
     case 'walking':
-      return snf
-        ? part('care', true, "Nursing homes care for people who can't walk without help.")
+      if (snf) return part('care', true, "Nursing homes care for people who can't walk without help.");
+      if (flags.non_ambulatory) return part('care', true, "Its license allows people who can't walk without help.");
+      return flags.non_ambulatory === false
+        ? part('care', false, "Its license doesn't allow people who can't walk without help.")
         : part('care', null, "Ask whether it can care for someone who can't walk without help.");
     case 'nursing':
       return snf
@@ -132,7 +134,7 @@ function payPart({ help, coverage = [], savings }: Partial<PlanAnswers>, { kind,
     return part('pay', null, `Ask whether it takes ${program}.`);
   }
   if (savings === '50k_250k' || savings === 'over_250k') {
-    return part('pay', true, 'Plan on paying from savings at first. Ask for the full price in writing.');
+    return part('pay', true, 'Ask for the full price in writing.');
   }
   if (insured) return part('pay', null, 'Ask the insurance company whether the policy covers this place.');
   return part('pay', null, "We don't know who would pay. Ask what it costs and what it takes.");

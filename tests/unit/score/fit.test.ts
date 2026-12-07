@@ -9,7 +9,7 @@ const answers: Partial<PlanAnswers> = {
   savings: '50k_250k',
   coverage: ['medicare'],
 };
-const none = { memory: null, hospice: null, medicare: null, medicaid: null, alw: null };
+const none = { memory: null, hospice: null, non_ambulatory: null, medicare: null, medicaid: null, alw: null };
 const home: FitEntry = {
   kind: 'rcfe',
   scope: 'ca_full',
@@ -24,6 +24,7 @@ test('a place that meets every need next door fits 100, and Match is half Qualit
   const r = scoreFit(answers, home);
   expect(r).toMatchObject({ fit: 100, quality: 59, match: 80 }); // 79.5 rounds up
   expect(text(r)).toContain('Memory care is listed on its license.');
+  expect(r.reasons.at(-1)?.text).toBe('Ask for the full price in writing.');
   expect(scoreFit(answers, { ...home, quality: 0 }).match).toBe(50);
 });
 
@@ -38,10 +39,10 @@ test('one unmet need is not averaged away, and unknown never counts as met', () 
   const unmet = scoreFit(answers, { ...home, flags: { ...none, memory: false } });
   expect([unknown.fit, unmet.fit]).toEqual([75, 50]);
   expect(text(unmet)).toContain("Memory care isn't listed on its license.");
-  // Search data doesn't say whether a license covers people who can't walk alone.
-  const walking = scoreFit({ ...answers, help: ['walking'] }, home);
-  expect(walking.fit).toBe(75);
-  expect(text(walking)).toContain("Ask whether it can care for someone who can't walk without help.");
+  const walking = (non_ambulatory: boolean | null) =>
+    scoreFit({ ...answers, help: ['walking'] }, { ...home, flags: { ...none, non_ambulatory } });
+  expect([walking(true).fit, walking(null).fit, walking(false).fit]).toEqual([100, 75, 50]);
+  expect(text(walking(null))).toContain("Ask whether it can care for someone who can't walk without help.");
   expect(scoreFit({ ...answers, help: ['hospice'] }, { ...home, flags: { ...none, hospice: false } }).fit).toBe(50);
 });
 

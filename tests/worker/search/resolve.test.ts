@@ -21,7 +21,7 @@ const card = (i: number): SearchIndexEntry => ({
   city: 'Los Angeles', zip: String(90001 + ((i * 31) % 899)), county: 'Los Angeles', capacity: 6 + (i % 150), quality: i % 101, stars: null,
   headline: `${i % 13} citations in ${i % 29} state reports since 2021`, headline_kind: 'caution',
   type_line: `Assisted living, licensed for ${6 + (i % 150)}`,
-  flags: { memory: i % 2 === 0, hospice: i % 3 === 0, medicare: null, medicaid: null, alw: i % 5 === 0 },
+  flags: { memory: i % 2 === 0, hospice: i % 3 === 0, non_ambulatory: null, medicare: null, medicaid: null, alw: i % 5 === 0 },
 });
 
 beforeAll(async () => {

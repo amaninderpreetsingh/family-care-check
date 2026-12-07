@@ -247,12 +247,12 @@ class _Loader:
         return max(long, key=lambda r: r["period_end"], default=None)
 
     def _narratives(self, facility_id: str) -> dict[str, list[dict]]:
-        """Passed summaries of the newest text of each report, by its address."""
+        """Passed summaries of the text each report has now, by its address."""
         found = {}
         for document in self._all(
-            "SELECT id, source_url, sentences, text_sha256 FROM source_documents d"
-            " WHERE facility_id = ? AND kind IN ('chf_1424', 'chf_2567') AND id ="
-            " (SELECT max(id) FROM source_documents WHERE kind = d.kind AND source_key = d.source_key)",
+            "SELECT id, source_url, sentences, text_sha256 FROM source_documents WHERE facility_id = ?"
+            # A page we couldn't read last time keeps its old text, which may be out of date.
+            " AND id IN (SELECT document_id FROM chf_pages WHERE status = 'read')",
             facility_id,
         ):
             items: dict[int, dict] = {}

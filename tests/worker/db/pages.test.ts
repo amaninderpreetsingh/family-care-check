@@ -22,7 +22,7 @@ const card: SearchIndexEntry = {
   slug: 'oak-home-redwood-city-ca', name: "Oak's Home", kind: 'snf', scope: 'ca_full', lat: 37.4, lng: -122.2,
   city: 'Redwood City', zip: '94062', county: 'San Mateo', capacity: 38, quality: null, stars: 5,
   headline: 'Resident harmed (Aug 2023)', headline_kind: 'serious', type_line: 'Nursing home, 38 beds',
-  flags: { memory: null, hospice: null, medicare: true, medicaid: true, alw: null },
+  flags: { memory: null, hospice: null, non_ambulatory: null, medicare: true, medicaid: true, alw: null },
 };
 
 const facility: FacilityPage = {

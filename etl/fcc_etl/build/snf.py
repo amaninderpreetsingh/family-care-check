@@ -212,7 +212,7 @@ def build_page(home: Home, averages: Averages, indexed: set[str], today: date) -
         "headline": narrative.headline,
         "headline_kind": narrative.headline_kind,
         "type_line": type_line,
-        "flags": {"memory": None, "hospice": None, **takes, "alw": None},
+        "flags": {"memory": None, "hospice": None, "non_ambulatory": None, **takes, "alw": None},
     }
     return page
 
@@ -365,10 +365,14 @@ def _without_old_dates(groups: dict) -> dict:
     def moved(day: str, kind: str, complaint: bool, rows: list[dict]) -> bool:
         if not rows or complaint or rows[0]["standing"] == "current":
             return False
+        if _is_check(rows):
+            return False
         tags = {row["tag"] for row in rows}
         for (other_day, *other_kind), others in groups.items():
             gap = abs(days_between(day, other_day))
             if other_kind != [kind, complaint] or not 0 < gap <= (120 if kind == "fire" else 15):
+                continue
+            if _is_check(others):
                 continue
             other_tags = {row["tag"] for row in others}
             if not others:
@@ -382,6 +386,12 @@ def _without_old_dates(groups: dict) -> dict:
         return False
 
     return {key: rows for key, rows in groups.items() if not moved(*key, rows)}
+
+
+def _is_check(rows: list[dict]) -> bool:
+    """An infection-control check, for findings that aren't from a complaint. A group without any is a full
+    inspection that found nothing."""
+    return bool(rows) and all(row["standard"] != "Y" for row in rows)
 
 
 def _last_seen(rows: list[dict]) -> str:

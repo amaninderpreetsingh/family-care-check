@@ -210,10 +210,13 @@ _NO_FINE = re.compile(
     r"|\b(?:is|was|were|been) paid\b",
     re.IGNORECASE,
 )
-# An earlier fine, or how fines work. Only matters if nothing says that this one is being given now.
+# An earlier or cancelled fine, or how fines work. Only matters if nothing says this one is being given now.
 _UNSURE = re.compile(
     r"\b(?:previous(?:ly)?|prior|last|earlier|follow[ -]?up|paid"
-    r"|if|when|whenever|unless|until|each time|explained|advised|informed|discussed)\b",
+    r"|if|when|whenever|unless|until|each time|explained|advised|informed|discussed)\b"
+    # "A waiver of the $500 civil penalty", not "hospice waiver of 5". "The penalty is now $0."
+    r"|\bwaivers? (?:of|for) (?:(?:the|an?|this|that|th[eo]se|all|your|its|immediate|civil) )*(?:\$|penalt)"
+    r"|\bnow \$\s?0(?:\.00)?(?!\d|[.,]\d)",
     re.IGNORECASE,
 )
 _DOLLARS = re.compile(r"\$\s?(\d[\d,]*)(?:\.\d\d)?(\s*(?:per|a|each|/)\s*(?:day|resident|person|violation))?")
@@ -271,7 +274,8 @@ class License:
     """The state's file no longer lists it: normal about 5 years after it closed."""
     reports_read: bool
     """False: it left the state's file before we could read them."""
-    published_reports: int
+    published_reports: int | None
+    """None: we never read them."""
     reports: list[Report]
     sources: dict[str, dict]
     """By id: cdss, cdss_reports and, if alw, dhcs."""
@@ -432,6 +436,8 @@ def build_page(home: License, other: License | None, changed_on: str | None, tod
             "flags": {
                 "memory": care and care["dementia"],
                 "hospice": care and (None if care["hospice"] is None else bool(care["hospice"])),
+                "non_ambulatory": care
+                and (None if care["nonambulatory"] is None else bool(care["nonambulatory"])),
                 "medicare": False,
                 "medicaid": False,
                 "alw": home.alw,
@@ -785,7 +791,9 @@ def _allowed(clauses: list[str], word: str, number: str, capacity: int | None) -
 # Text ----------------------------------------------------------------------------------
 
 _SMALL = set("a an and at by for in of on or the to".split())
-_KEEP = set("II III IV VI VII VIII IX XI XII XIII LLC LLP LP RCFE CCRC USA AAA OC NE NW SE SW".split())
+_KEEP = set(
+    "II III IV VI VII VIII IX XI XII XIII LLC LLP LP RCFE CCRC USA AAA UPMC VA OC NE NW SE SW".split()
+)
 _SHORT = set("ST DR LN CT RD BLVD PKWY HWY MT SR JR MR MRS MS PL LTD FT SQ TR CTR MGT MGMT GRP PTRS".split())
 
 

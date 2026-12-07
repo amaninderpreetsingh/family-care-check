@@ -69,6 +69,7 @@
     "flags": {
       "memory": null,
       "hospice": null,
+      "non_ambulatory": null,
       "medicare": true,
       "medicaid": true,
       "alw": null

@@ -89,7 +89,7 @@ const used = sources.filter((s) => s.id === 'cdss' || s.id === 'cdss_reports');
         <h4 class="rcfe-license">{l.name}</h4>
         {!l.known && <p><strong>Not available here yet.</strong> We don’t have the state’s reports or counts for this license. That doesn’t mean it had no problems.</p>}
         {l.counts && (
-          <p>The state’s count: <strong>{l.counts.type_a} serious (Type A) and {plural(l.counts.type_b, 'Type B citation')}</strong>, and {plural(l.counts.published_reports, 'published report')}.{l.list.length < l.counts.published_reports && ` We show ${l.list.length} of the reports.`}</p>
+          <p>The state’s count: <strong>{l.counts.type_a} serious (Type A) and {plural(l.counts.type_b, 'Type B citation')}</strong>{l.counts.published_reports === null ? '. We haven’t read this home’s reports.' : `, and ${plural(l.counts.published_reports, 'published report')}.${l.list.length < l.counts.published_reports ? ` We show ${l.list.length} of the reports.` : ''}`}</p>
         )}
         {l.unexplained && (
           <p class="rcfe-note"><strong>The state counts more citations than the reports here show.</strong> These reports list {l.a} Type A and {l.b} Type B. The rest may be in reports the state hasn’t published, or in parts we don’t show. Ask the home about them.</p>

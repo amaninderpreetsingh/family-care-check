@@ -21,7 +21,7 @@ WHERE = {"county": "San Mateo", "lat": 37.4, "lng": -122.2}
 
 def facility(slug="oak-home-ca", name="Oak’s Home", **changes):
     same = {"slug": slug, "name": name, "kind": "snf", "scope": "ca_full", "capacity": 38, "type_line": "x"}
-    flags = dict.fromkeys(["memory", "hospice", "medicare", "medicaid", "alw"])
+    flags = dict.fromkeys(["memory", "hospice", "non_ambulatory", "medicare", "medicaid", "alw"])
     card = same | WHERE | {"city": "Redwood City", "zip": "94062", "quality": None, "stars": 5}
     card |= {"headline": "No harm found", "headline_kind": "good", "flags": flags}
     page = same | {

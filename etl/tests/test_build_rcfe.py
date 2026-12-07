@@ -115,6 +115,7 @@ def test_an_owner_change_links_both_ways_and_the_new_license_never_looks_clean(d
     assert new["score"]["quality"] == old["score"]["quality"] == new["card"]["quality"] == 54
     assert new["card"]["headline"] == "8 allegations upheld (old license)"
     assert {report["license"] for report in new["record"]["rcfe_reports"]} == {OLD}
+    assert (new["care"]["nonambulatory"], new["card"]["flags"]["non_ambulatory"]) == (216, True)
 
 
 def test_pages_wait_for_the_old_licenses_reports_and_a_closed_ones_detail(db):
@@ -125,6 +126,12 @@ def test_pages_wait_for_the_old_licenses_reports_and_a_closed_ones_detail(db):
     pages, result = build(db)
     assert pages.keys() == {SHORT}
     assert "3 wait" in result.message
+
+    with db:  # The old license left the state's file, so we never will read its reports.
+        db.execute("UPDATE cdss_rcfe SET removed_from_source_at = ? WHERE license = ?", (NOW, OLD))
+    pages, _ = build(db)
+    assert pages[OLD]["record"]["citations"]["published_reports"] is None
+    assert pages[NEW]["owner_change"]["other_citations"]["published_reports"] is None
 
 
 def test_closed_licenses_are_indexed_for_24_months(db):
@@ -222,6 +229,10 @@ def test_reports_show_the_states_words_and_only_ai_text_that_passed(db):
         ("If not corrected, a civil penalty of $100 per day is assessed.", False, None),
         ("A civil penalty of $250 is assessed when a violation is repeated.", False, None),
         ("The Department has rescinded the civil penalty of $500 issued on 1/2/2024.", False, None),
+        ("A waiver of the $500 civil penalty issued on 1/2/2024 was granted.", False, None),
+        ("A waiver for your $500 civil penalty issued on 1/2/2024 was granted.", False, None),
+        ("The civil penalty of $500 issued on 1/2/2024 is now $0, following the appeal.", False, None),
+        ("A civil penalty of $500 was issued for going over the hospice waiver of 5 residents.", True, 500),
         ("A civil penalty of $500 is being assessed today as staff did not assess her.", True, 500),
         ("A civil penalty of $500 is being assessed today and may be reduced on appeal.", True, 500),
     ],

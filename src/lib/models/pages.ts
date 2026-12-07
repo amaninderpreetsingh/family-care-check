@@ -119,7 +119,8 @@ export interface LicenseCounts extends RecordSourced {
   license: string;
   type_a: number;
   type_b: number;
-  published_reports: number;
+  /** null: we never read them. */
+  published_reports: number | null;
   complaint_visits: number | null;
   allegations: number | null;
   upheld: number | null;
@@ -191,7 +192,7 @@ export interface SearchIndexEntry {
   headline: string;
   headline_kind: Tone;
   type_line: string;
-  flags: Record<'memory' | 'hospice' | 'medicare' | 'medicaid' | 'alw', boolean | null>;
+  flags: Record<'memory' | 'hospice' | 'non_ambulatory' | 'medicare' | 'medicaid' | 'alw', boolean | null>;
 }
 
 export interface FacilityRecord {

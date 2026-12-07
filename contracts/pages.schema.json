@@ -686,10 +686,11 @@
           "type": "object",
           "description": "Null means unknown.",
           "additionalProperties": false,
-          "required": ["memory", "hospice", "medicare", "medicaid", "alw"],
+          "required": ["memory", "hospice", "non_ambulatory", "medicare", "medicaid", "alw"],
           "properties": {
             "memory": {"type": ["boolean", "null"]},
             "hospice": {"type": ["boolean", "null"]},
+            "non_ambulatory": {"type": ["boolean", "null"]},
             "medicare": {"type": ["boolean", "null"]},
             "medicaid": {"type": ["boolean", "null"]},
             "alw": {"type": ["boolean", "null"]}
@@ -1231,7 +1232,7 @@
         "license": {"type": "string", "minLength": 1},
         "type_a": {"type": "integer", "minimum": 0},
         "type_b": {"type": "integer", "minimum": 0},
-        "published_reports": {"type": "integer", "minimum": 0},
+        "published_reports": {"type": ["integer", "null"], "minimum": 0, "description": "Null: we never read them."},
         "complaint_visits": {"type": ["integer", "null"], "minimum": 0},
         "allegations": {"type": ["integer", "null"], "minimum": 0},
         "upheld": {"type": ["integer", "null"], "minimum": 0},

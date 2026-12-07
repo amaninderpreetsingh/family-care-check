@@ -26,13 +26,13 @@ const home = (name: string, more: Partial<SearchIndexEntry>): SearchIndexEntry =
     stars: null,
     headline: 'No complaints on record',
     headline_kind: 'good' as const,
-    flags: { memory: false, hospice: false, medicare: null, medicaid: null, alw: null },
+    flags: { memory: false, hospice: false, non_ambulatory: null, medicare: null, medicaid: null, alw: null },
     ...more,
   };
   const type = entry.kind === 'snf' ? 'Nursing home' : 'Assisted living';
   return { ...entry, type_line: `${type} · ${entry.capacity} beds · ${entry.city}` };
 };
-const careFlags = (on: Partial<SearchIndexEntry['flags']>) => ({ memory: false, hospice: false, medicare: null, medicaid: null, alw: null, ...on });
+const careFlags = (on: Partial<SearchIndexEntry['flags']>) => ({ memory: false, hospice: false, non_ambulatory: null, medicare: null, medicaid: null, alw: null, ...on });
 
 const items = [
   home('Example Crane Home', { quality: 93, flags: careFlags({ hospice: true }) }),
