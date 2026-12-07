@@ -1,0 +1,161 @@
+---
+import Accordion from '../components/ui/Accordion.astro';
+import AccordionGroup from '../components/ui/AccordionGroup.astro';
+import PlaceField from '../components/ui/PlaceField.astro';
+import { DEFAULT_DESCRIPTION, PHONES, TRUST_LINE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/pages/home.css';
+
+export const prerender = true;
+
+// A fixed example. Its facts and dates match fixtures/pages/facilities/devonshire-oaks.json.
+const EXAMPLE = '/facility/devonshire-oaks-nursing-center-redwood-city-ca';
+
+const needs = [
+  { href: '/discharge', label: 'After a hospital stay' },
+  { href: '/search?f=memory', label: 'Memory care' },
+  { href: '/search?type=rcfe', label: 'Help with daily life' },
+  { href: '#faq-medical', label: 'Paying with Medi-Cal' },
+];
+
+const srcset = (photo: string, type: string, widths: number[]) =>
+  widths.map((w) => `/img/home/people-${photo}-${w}.${type} ${w}w`).join(', ');
+const HERO_WIDTHS = [480, 800, 1200, 1600];
+const CARD_WIDTHS = [480, 800, 1200];
+const CARD_SIZES = '(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 25vw';
+
+const cards = [
+  { photo: 'care-coloring', height: 849, kind: 'Assisted living', href: '/search?type=rcfe', title: 'Help with daily life', text: 'Meals, personal care and company, in a home or a larger community.' },
+  { photo: 'holding-hands', height: 795, kind: 'Memory care', href: '/search?f=memory', title: 'Memory care', text: 'Secure homes for people living with dementia or Alzheimer’s.' },
+  { photo: 'nurse-resident', height: 849, kind: 'Nursing homes', href: '/search?type=snf', title: 'Nursing and rehab', text: '24-hour nursing, and short stays after a hospital visit.' },
+  { photo: 'father-daughter', height: 801, kind: 'Not sure yet?', href: '/plan', title: 'Help at home first', text: 'Compare care at home with moving, and what each costs.' },
+];
+---
+
+<BaseLayout title="Find care you can afford, and places you can trust" description={DEFAULT_DESCRIPTION} canonical="/">
+  <section class="hero2" aria-labelledby="hero-h">
+    <picture>
+      <source type="image/avif" srcset={srcset('caregiver-hands', 'avif', HERO_WIDTHS)} sizes="100vw" />
+      <source type="image/webp" srcset={srcset('caregiver-hands', 'webp', HERO_WIDTHS)} sizes="100vw" />
+      <img class="hero2__img" src="/img/home/people-caregiver-hands-1200.jpg" srcset={srcset('caregiver-hands', 'jpg', HERO_WIDTHS)} sizes="100vw" alt="A care worker holds hands with a smiling older woman who uses a walker, in a care-home lounge." width="1600" height="1067" fetchpriority="high" decoding="async" />
+    </picture>
+    <div class="wrap hero2__wrap">
+      <div class="hero2__panel">
+        <h1 id="hero-h">Find care you can afford, and places you can trust</h1>
+        <p class="hero2__lead">Free help choosing a nursing home or assisted living in California, using the state’s own inspection records.</p>
+        <PlaceField />
+        <nav class="needs" aria-labelledby="needs-lbl">
+          <p class="needs__lbl" id="needs-lbl">Or start from what you need</p>
+          <ul>
+            {needs.map(({ href, label }) => <li><a href={href}>{label}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chev-right" /></svg></a></li>)}
+          </ul>
+        </nav>
+        <p class="hero2__trust"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield" /></svg><span>{TRUST_LINE} <a href="/how-we-score#never">How we stay independent</a></span></p>
+      </div>
+    </div>
+    <p class="hero2__credit"><span>Placeholder photo: Age Cymru on Unsplash.</span></p>
+  </section>
+
+  <section class="urgent" id="urgent" aria-labelledby="urgent-h">
+    <div class="wrap urgent__bar">
+      <svg class="icon urgent__icon" aria-hidden="true" focusable="false"><use href="#i-hospital" /></svg>
+      <p class="urgent__text"><strong id="urgent-h">Need care in the next few days?</strong><span>Leaving the hospital, or not safe at home tonight. Start here.</span></p>
+      <div class="btn-row">
+        <a class="btn btn--inverse" href="/urgent">Get urgent help</a>
+        <a class="urgent__alt" href="/something-wrong">Something’s wrong at a facility?</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="browse-h">
+    <div class="wrap">
+      <div class="section__head"><h2 id="browse-h">Browse by type of care</h2><p>Every listing shows the state’s inspection record.</p></div>
+      <ul class="tcards">
+        {
+          cards.map(({ photo, height, kind, href, title, text }) => (
+            <li class="tcard">
+              <picture>
+                <source type="image/avif" srcset={srcset(photo, 'avif', CARD_WIDTHS)} sizes={CARD_SIZES} />
+                <source type="image/webp" srcset={srcset(photo, 'webp', CARD_WIDTHS)} sizes={CARD_SIZES} />
+                <img src={`/img/home/people-${photo}-800.jpg`} srcset={srcset(photo, 'jpg', CARD_WIDTHS)} sizes={CARD_SIZES} alt="" width="1200" height={height} loading="lazy" decoding="async" />
+              </picture>
+              <div class="tcard__body">
+                <p class="tcard__kind">{kind}</p>
+                <h3 class="tcard__title"><a href={href}>{title}</a></h3>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="tcards__credit">Placeholder photos: Age Cymru, Nani Chavez and The Unmistakables on Unsplash.</p>
+    </div>
+  </section>
+
+  <section class="section section--sun" id="plan" aria-labelledby="plan-h">
+    <div class="wrap">
+      <div class="section__head"><h2 id="plan-h">How a care plan works</h2><p>Four steps. You can stop and come back any time.</p></div>
+      <ol class="steps">
+        <li class="step"><span class="step__num" aria-hidden="true">1</span><h3><span class="sr-only">Step 1: </span>Answer 6 short questions</h3><p>Who needs care, what <button type="button" class="gloss" popovertarget="gl-adl">help with daily life<span class="sr-only">: what this means</span></button><span class="gloss__pop" id="gl-adl" popover="auto"><strong class="gloss__t">Help with daily life (ADLs)</strong> <span>Everyday tasks like bathing, dressing, eating, using the toilet and moving around. Care homes call them activities of daily living, or ADLs.</span></span> they need, where, and roughly what you can spend.</p></li>
+        <li class="step"><span class="step__num" aria-hidden="true">2</span><h3><span class="sr-only">Step 2: </span>See the kind of care that fits</h3><p>Help at home, assisted living or a nursing home, explained in plain words.</p></li>
+        <li class="step"><span class="step__num" aria-hidden="true">3</span><h3><span class="sr-only">Step 3: </span>See who might pay</h3><p>Medicare, Medi-Cal, long-term care insurance or your own money, and what each covers.</p></li>
+        <li class="step"><span class="step__num" aria-hidden="true">4</span><h3><span class="sr-only">Step 4: </span>Get places nearby and the steps to take</h3><p>Homes near you with their state record, plus a checklist you can print.</p></li>
+      </ol>
+      <div class="cta-row"><a class="btn btn--primary" href="/plan">Start my care plan</a><p>Free. No sign-up. About 5 minutes.</p></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ex-h">
+    <div class="wrap exrep">
+      <div class="exrep__intro">
+        <h2 id="ex-h">Every place gets a report you can actually read</h2>
+        <p class="lead">Thousands of pages of inspections, fines and staffing data, turned into a few plain facts. Each one shows its date and source.</p>
+      </div>
+      <article class="exrep__card" aria-labelledby="exrep-name">
+        <header class="exrep__head">
+          <div><p class="exrep__name" id="exrep-name">Devonshire Oaks Nursing Center</p><p class="exrep__where">Nursing home in Redwood City</p></div>
+          <span class="example">Example</span>
+        </header>
+        <ul class="exrep__rows">
+          <li><span class="exrep__n">1.21<small>hrs</small></span><div><p class="exrep__st exrep__st--good"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-good" /></svg>Strength</p><p>Registered-nurse time per resident each day. Almost double California’s average of 0.68.</p></div></li>
+          <li><span class="exrep__n">1</span><div><p class="exrep__st exrep__st--serious"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-serious" /></svg>Serious problem</p><p>Resident harmed, found by a complaint inspection in August 2023. No harm in the 3 routine inspections since.</p></div></li>
+          <li><span class="exrep__n">$75k</span><div><p class="exrep__st exrep__st--caution"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-caution" /></svg>Minor problems</p><p>3 state fines for missing California’s minimum nursing hours on some days. All paid and closed.</p></div></li>
+        </ul>
+        {/* The mock leaves out the archive, the only source that still has the 2023 finding. */}
+        <p class="exrep__src">Medicare (CMS), 1 November 2026 and archived release of 26 June 2024. California (CDPH), 3 December 2026. <a href={`${EXAMPLE}#sources`}>Sources</a></p>
+      </article>
+      <div class="exrep__cta"><a class="btn btn--primary" href={EXAMPLE}>See the full example report</a></div>
+    </div>
+  </section>
+
+  <section class="section section--brand" aria-labelledby="diff-h">
+    <div class="wrap diff">
+      <h2 id="diff-h">How we’re different</h2>
+      <dl>
+        <div class="diff__row"><dt>Not paid by facilities</dt><dd>Many referral sites are paid by the homes they send you to. We take no money from facilities, ever.</dd></div>
+        <div class="diff__row"><dt>The state’s own records</dt><dd>Inspections, fines and complaints from California and Medicare, with the date and source on every fact.</dd></div>
+        <div class="diff__row"><dt>Honest about gaps</dt><dd>Some things aren’t public, like prices or open beds. We say so, and tell you what to ask. <a href="/data-we-use">What we can and can’t tell you</a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap diff">
+      <h2 id="faq-h">Common questions</h2>
+      <AccordionGroup>
+        <Accordion id="faq-medicare" title="Does Medicare pay for assisted living?" faq>
+          <p><strong>No.</strong> Medicare doesn’t pay for room, board or personal care in assisted living. <button type="button" class="gloss" popovertarget="gl-medical">Medi-Cal<span class="sr-only">: what this means</span></button><span class="gloss__pop" id="gl-medical" popover="auto"><strong class="gloss__t">Medi-Cal</strong> <span>California’s Medicaid program for people with low income and savings. It can pay for nursing-home care, and for some assisted-living care through a waiver.</span></span>’s Assisted Living Waiver can help if you qualify, but places are limited and there is often a waiting list.</p>
+          <p><a href="/guides/does-medicare-pay-for-assisted-living">Read the guide: who pays for assisted living</a></p>
+        </Accordion>
+        <Accordion id="faq-medical" title="How does Medi-Cal pay for a nursing home?" faq>
+          <p>If the person qualifies, Medi-Cal pays the nursing home directly for long-term care. The person usually pays most of their monthly income toward the cost, keeping a small personal-needs allowance. A free HICAP counselor can help you check: call <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a>.</p>
+          <p><a href="/guides/medi-cal-long-term-care">Read the guide: Medi-Cal and nursing homes</a></p>
+        </Accordion>
+        <Accordion id="faq-cost" title="What does assisted living cost in my county?" faq>
+          <p>Prices aren’t public in California. We show the ranges families report to us, and we tell you what to ask each home for in writing.</p>
+          <p><a href="/guides/paying-for-assisted-living">Read the guide: paying for assisted living</a></p>
+        </Accordion>
+      </AccordionGroup>
+    </div>
+  </section>
+</BaseLayout>
