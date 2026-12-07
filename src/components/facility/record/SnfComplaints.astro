@@ -1,0 +1,25 @@
+---
+// Full record: nursing-home complaints. No list is available to us yet, so this says so and where to look.
+import type { FacilityPage } from '../../../lib/models/pages';
+import Accordion from '../../ui/Accordion.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'scope' | 'name' | 'record'>;
+}
+
+const { scope, name, record } = Astro.props.facility;
+const url = record.complaints.url ?? 'https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/Home.aspx';
+---
+
+<Accordion id="r-complaints" title="Complaints" icon="chat" summary="Not available here yet">
+  {
+    scope === 'ca_full' ? (
+      <>
+        <p><strong>Not available here yet.</strong> California doesn’t yet share its list of nursing-home complaints in a form we can use. You can look them up yourself on the state’s Cal Health Find website.</p>
+        <p><a href={url}>Look up complaints for {name} on Cal Health Find (state website)</a></p>
+      </>
+    ) : (
+      <p><strong>Not available here yet.</strong> Outside California we only show Medicare’s records. Ask the state’s nursing-home inspection agency about complaints.</p>
+    )
+  }
+</Accordion>

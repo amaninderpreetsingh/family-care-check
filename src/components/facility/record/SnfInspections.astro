@@ -1,0 +1,125 @@
+---
+// Full record: "What inspectors found" at a nursing home.
+import { formatDate } from '../../../lib/facility/freshness';
+import type { FacilityPage, Finding, Inspection } from '../../../lib/models/pages';
+import Accordion from '../../ui/Accordion.astro';
+import Badge from '../../ui/Badge.astro';
+import More from '../../ui/More.astro';
+import SourcedItem from '../../ui/SourcedItem.astro';
+import '../../../styles/components/ui-a.css';
+import '../../../styles/pages/facility-record.css';
+
+interface Props {
+  facility: Pick<FacilityPage, 'slug' | 'record' | 'coverage' | 'sources'>;
+  /** Finding ids with an active ai_item suppression. Their AI text is never shown. */
+  suppressed: string[];
+}
+
+const { facility, suppressed } = Astro.props;
+const { slug, coverage, sources } = facility;
+const inspections = facility.record.inspections.toSorted((a, b) => b.date.localeCompare(a.date));
+
+const KIND = { federal: 'federal', state: 'state licensing', fire: 'fire safety' };
+const visit = (i: Inspection) => `${i.complaint ? 'complaint' : 'routine'} ${KIND[i.type]} inspection`;
+const count = (n: number) => `${n} ${n === 1 ? 'finding' : 'findings'}`;
+
+// J to L mean immediate jeopardy: harm was caused or likely, so they don't always mean a resident was hurt.
+const isSerious = (f: Finding) => f.severity !== null && f.severity >= 'G';
+function harm({ severity }: Finding): string | null {
+  if (severity === null) return null;
+  if (severity >= 'J') return 'immediate danger to residents';
+  if (severity === 'G') return 'a resident was harmed';
+  return severity > 'G' ? 'residents were harmed' : 'no actual harm';
+}
+function level(f: Finding, i: Inspection): string {
+  if (f.severity) return `Level ${f.severity}, ${harm(f)}`;
+  return i.type === 'state' ? 'State finding, no harm level given' : 'Harm level not given';
+}
+const about = (f: Finding) => [f.tag && `Tag ${f.tag}`, f.tag_text].filter(Boolean).join(': ');
+const dropped = (i: Inspection) =>
+  `Dropped from ${i.type === 'state' ? 'the state’s' : 'Medicare’s'} current data. We keep the history.`;
+
+function heading(i: Inspection): string {
+  const top = i.findings.flatMap((f) => f.severity ?? []).sort().at(-1);
+  const found = i.findings.length ? count(i.findings.length) : 'no findings listed';
+  return `${formatDate(i.date)}, ${visit(i)}: ${found}${top ? `, highest level ${top}` : ''}`;
+}
+
+const showsAi = (f: Finding) => f.check === 'passed' && !suppressed.includes(f.id);
+const anyAi = inspections.some((i) => i.findings.some(showsAi));
+const serious = inspections.flatMap((i) => i.findings.filter(isSerious).map((f) => ({ f, i })));
+
+const since = (ids: string[]) => coverage.filter((c) => ids.includes(c.source)).map((c) => c.since).sort()[0];
+const federalSince = since(['cms', 'cms_archive']);
+const stateSince = since(inspections.filter((i) => i.type === 'state').map((i) => i.source_id));
+const used = sources.filter((s) => inspections.some((i) => i.source_id === s.id));
+
+function summarize(): string {
+  if (!inspections.length) return 'No inspections listed';
+  const window = federalSince ? `. Since ${formatDate(federalSince)}` : '';
+  if (serious.length) {
+    const what = serious.some(({ f }) => f.severity! >= 'J') ? 'harm or danger' : 'harm';
+    const years = [...new Set(serious.map(({ i }) => i.date.slice(0, 4)))].sort().join(', ');
+    return `${serious.length} ${what} ${serious.length === 1 ? 'finding' : 'findings'} (${years})${window}`;
+  }
+  // State findings carry no harm level, so "no harm" is only ever said about the federal ones.
+  const federal = inspections.filter((i) => i.type !== 'state');
+  const graded = federal.length > 0 && federal.every((i) => i.findings.every((f) => f.severity !== null));
+  return (graded ? 'No federal harm findings' : count(inspections.flatMap((i) => i.findings).length)) + window;
+}
+---
+
+<Accordion id="r-inspect" title="What inspectors found" icon="clipboard" summary={summarize()}>
+  <p>Each finding is a rule inspectors said the home broke. Medicare gives federal findings a letter. A to F: no actual harm, but a risk of it. G to I: residents were harmed. J to L: residents were in immediate danger.</p>
+  {federalSince && <p class="window"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar" /></svg><span>Federal inspections shown: <strong>since {formatDate(federalSince)}</strong> (routine and complaint visits).</span></p>}
+  {stateSince && <p class="window"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar" /></svg><span>State inspections shown: <strong>since {formatDate(stateSince)}</strong>.</span></p>}
+  {
+    serious.length > 0 && (
+      <div class="callout--serious">
+        <Badge kind="serious">{serious.length === 1 ? 'Serious problem' : 'Serious problems'}</Badge>
+        {serious.map(({ f, i }) => (
+          <p><strong>{formatDate(i.date)}, {visit(i)}: {harm(f)} (level {f.severity}).</strong> {about(f)}{!f.in_current_source && <span class="finding__dropped">{dropped(i)}</span>}</p>
+        ))}
+      </div>
+    )
+  }
+  {inspections.length === 0 && <p>We have no inspection records for this home. That doesn’t mean it had no problems.</p>}
+  {
+    inspections.map((i, n) => {
+      // The newest inspection is open. Older ones open on tap.
+      const Wrap = n === 0 ? 'div' : More;
+      const label = n === 0 ? {} : { summary: `Show ${count(i.findings.length)}`, hide: 'Hide findings' };
+      return (
+        <>
+          <h4 class="visit">{heading(i)}</h4>
+          {i.note && <p>{i.note}</p>}
+          {i.findings.length > 0 && (
+            <Wrap {...label}>
+              <ul class="findings">
+                {i.findings.map((f) => (
+                  <li>
+                    <p class="finding__head"><strong>{level(f, i)}.</strong> {about(f)}{!f.in_current_source && <span class="finding__dropped">{dropped(i)}</span>}</p>
+                    {f.check === 'passed' && showsAi(f) ? (
+                      <SourcedItem plain={f.plain} quotes={f.quotes} sourceUrl={f.source_url} facility={slug} item={f.id} />
+                    ) : (
+                      <div class="sourced">
+                        <p class="sourced__plain">{f.source_sentences.length > 0 ? 'What the inspectors wrote:' : 'We haven’t summarized this finding.'}</p>
+                        {f.source_sentences.map((s) => <blockquote class="sourced__quote">“{s.text}”</blockquote>)}
+                        <p class="sourced__links">
+                          <a href={f.source_url}>Read the original</a>
+                          <a href={`/correction?${new URLSearchParams({ f: slug, item: f.id })}`}>Report an error</a>
+                        </p>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Wrap>
+          )}
+        </>
+      );
+    })
+  }
+  {anyAi && <p>AI wrote the plain-English summaries from the inspection reports. The inspectors’ own words are in quotes under each one.</p>}
+  {used.length > 0 && <p class="source">Source: {used.map((s) => `${s.name}, data as of ${formatDate(s.as_of)}`).join('; ')}.</p>}
+</Accordion>

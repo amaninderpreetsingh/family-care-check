@@ -1,0 +1,12 @@
+/* Nursing-home record: inspections and fines. The first four rules are from mocks/components.css. */
+.window { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--font-size-small); color: var(--color-text-muted); }
+.callout--serious { background: var(--color-serious-bg); border-left: var(--status-rule-width) solid var(--color-serious-border); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); margin-bottom: var(--space-4); }
+.callout--serious p { margin: var(--space-2) 0 0; color: var(--color-serious-text); }
+.source { font-size: var(--font-size-small); color: var(--color-text-muted); border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin-top: var(--space-5); }
+
+.visit { margin: var(--space-5) 0 var(--space-2); }
+.findings { list-style: none; margin: 0; padding: 0; }
+.findings > li { margin: 0; padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+.findings .sourced { margin: 0; }
+.finding__head { margin: 0 0 var(--space-2); }
+.finding__dropped { display: block; font-weight: var(--font-weight-strong); }

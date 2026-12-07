@@ -1,0 +1,81 @@
+---
+// Full record: fines at a nursing home. State ones in California; federal ones wherever Medicare lists them.
+import { formatDate } from '../../../lib/facility/freshness';
+import type { FacilityPage, Fine } from '../../../lib/models/pages';
+import Accordion from '../../ui/Accordion.astro';
+import ResponsiveTable from '../../ui/ResponsiveTable.astro';
+import '../../../styles/pages/facility-record.css';
+
+interface Props {
+  facility: Pick<FacilityPage, 'scope' | 'record' | 'coverage' | 'sources'>;
+}
+
+const { scope, record, coverage, sources } = Astro.props.facility;
+const california = scope === 'ca_full';
+const fines = record.fines.toSorted((a, b) => b.issued.localeCompare(a.issued));
+const state = fines.filter((f) => f.source === 'state');
+const federal = fines.filter((f) => f.source === 'federal');
+
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', trailingZeroDisplay: 'stripIfInteger' });
+const STATUS = { paid: 'Closed, paid', closed: 'Closed, no payment recorded', appealed: 'Appealed', open: 'Open' };
+const unsettled = (f: Fine) => f.status === 'appealed' || f.status === 'open';
+const classText = (c: string | null) => (c === null ? 'None' : /^(AA|A|B)$/.test(c) ? `Class ${c}` : c);
+
+function tally(list: Fine[]): string {
+  const money = list.filter((f) => f.kind === 'fine');
+  const denials = list.length - money.length;
+  const total = usd.format(money.reduce((sum, f) => sum + (f.amount ?? 0), 0));
+  return [
+    money.length > 0 && `${money.length} ${money.length === 1 ? 'fine' : 'fines'}, ${total}`,
+    denials > 0 && `${denials} ${denials === 1 ? 'payment denial' : 'payment denials'}`,
+  ].filter(Boolean).join(' and ');
+}
+
+const row = (f: Fine) => {
+  const what = f.reason ?? (f.kind === 'fine' ? 'Reason not given' : 'Payment denial');
+  return [
+    formatDate(f.issued),
+    f.narrative_url ? { text: what, href: f.narrative_url } : what,
+    ...(f.source === 'state' ? [classText(f.class)] : []),
+    f.amount === null ? 'No dollar amount' : usd.format(f.amount),
+    { text: f.status ? STATUS[f.status] : 'Not given', strong: unsettled(f) },
+  ];
+};
+const columns = (withClass: boolean) => [
+  { label: 'Issued', kind: 'date' as const },
+  { label: 'What for' },
+  ...(withClass ? [{ label: 'Class' }] : []),
+  { label: 'Amount', kind: 'num' as const },
+  { label: 'Status' },
+];
+
+// "No fines" is only said when we have the file that would list them.
+const stateSince = coverage.find((c) => c.source === 'cdph')?.since;
+const hasFile = california ? stateSince !== undefined : sources.some((s) => s.id === 'cms');
+const none = hasFile ? 'None listed' : 'Not available here yet';
+
+const title = !california ? 'Federal fines' : federal.length ? 'State and federal fines' : 'State fines';
+const main = california ? state : federal;
+const mainTally = main.length ? tally(main) : none;
+const summary = california && federal.length ? `State: ${mainTally}. Federal: ${tally(federal)}` : mainTally;
+
+const ids = new Set<string>([...fines.map((f) => f.source_id), california ? 'cdph' : 'cms']);
+const used = sources.filter((s) => ids.has(s.id));
+---
+
+<Accordion id="r-fines" title={title} icon="fine" summary={summary}>
+  {
+    state.length > 0 && (
+      <>
+        {state.some((f) => f.class !== null) && <p>California’s care-related citations have a class. AA is the most serious, then A, then B.</p>}
+        <ResponsiveTable caption={`California fines${stateSince ? ` since ${formatDate(stateSince)}` : ''}`} columns={columns(true)} rows={state.map(row)}>Total: {tally(state)}.</ResponsiveTable>
+      </>
+    )
+  }
+  {main.length === 0 && !hasFile && <p><strong>Not available here yet.</strong> We don’t have the {california ? 'state’s' : 'federal'} fines for this home.</p>}
+  {main.length === 0 && hasFile && <p>{stateSince && california ? `The state’s file lists no fines for this home since ${formatDate(stateSince)}.` : 'Medicare’s current data lists no federal fines for this home.'}</p>}
+  {federal.length > 0 && <ResponsiveTable caption="Federal fines and payment denials" columns={columns(false)} rows={federal.map(row)}>Total: {tally(federal)}.</ResponsiveTable>}
+  {!california && <p>We don’t have state fines outside California.</p>}
+  {fines.some(unsettled) && <p>Appealed and open fines aren’t final. They can still change.</p>}
+  {used.length > 0 && <p class="source">Source: {used.map((s) => `${s.name}, data as of ${formatDate(s.as_of)}`).join('; ')}.</p>}
+</Accordion>
