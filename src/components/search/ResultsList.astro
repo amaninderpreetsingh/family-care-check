@@ -1,0 +1,110 @@
+---
+// The result cards, the map beside them, and what to say when there is nothing to show.
+// With a place, the page also needs Filters above this, HowWeScoreDialog, CompareTray and Toast.
+// Slots: `map` holds the map, `sources` the records used and their dates.
+// Each card's <li> has data-card (its number) and data-slug. After every change, `fcc:results`
+// {detail: {items}} on document lists the entries on screen in order: items[0] is number 1.
+import '../../styles/pages/search.css';
+import type { SearchIndexEntry } from '../../lib/models/pages';
+import { filterEntries, PAGE_SIZE, type Place, sortEntries, START, typeLine } from '../../lib/search/list';
+import Alert from '../ui/Alert.astro';
+import FacilityCard from '../ui/FacilityCard.astro';
+import PhoneLink from '../ui/PhoneLink.astro';
+
+interface Props {
+  /** null: we only know the state, so there is no list. */
+  place: Place | null;
+  /** What the server already has. Those within 5 miles are in the first HTML. */
+  items?: SearchIndexEntry[];
+  /** SearchChunk key. The browser loads it and its neighbors to complete the list. */
+  chunk?: string | undefined;
+  /** The state's name, when it isn't California. */
+  outsideState?: string | undefined;
+}
+
+const { place, items = [], chunk, outsideState } = Astro.props;
+const first = place ? sortEntries(filterEntries(items, place, START), 'quality', {}) : [];
+// "<" is escaped so text in the data can never close the script tag.
+const data = JSON.stringify({ place, items, chunk }).replaceAll('<', '\\u003c');
+
+// search.ts fills in these blanks to make cards the server didn't render.
+const blank = {
+  name: '__NAME__',
+  href: '/facility/__SLUG__',
+  slug: '__SLUG__',
+  type_line: '__TYPE__',
+  headline: '__HEADLINE__',
+  headline_kind: '__KIND__' as 'info',
+  number: '__NUMBER__' as unknown as number,
+};
+---
+
+{
+  outsideState && (
+    <Alert kind="info" title="We cover assisted living in California only, for now">
+      <p>
+        For nursing homes in {outsideState} we can show Medicare's ratings and inspections, but not state fines or reports.
+        {place && <a href="#results">See nursing homes near {place.name}</a>}
+      </p>
+      <p>For local help in any state, call the Eldercare Locator at <PhoneLink number="18006771116" label="1-800-677-1116" />.</p>
+    </Alert>
+  )
+}
+{/* Outside the panels, because the phone's map view hides the list. */}
+{place && <p class="sr-only" role="status" data-search-status />}
+{
+  place && (
+    <div class="split" data-search>
+      <div class="view split__list" id="view-list" role="tabpanel" aria-labelledby="t-list">
+        <h2 class="sr-only">Results</h2>
+        <div class="score-key">
+          <p><strong>Draft score (ours):</strong> not an average. Higher is better.</p>
+          <p class="trustline">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield" /></svg>
+            <span>No sign-up. We never sell your info. No facility will call you.</span>
+          </p>
+        </div>
+        <div class="empty-note" data-load-error hidden>
+          <p>We couldn't load every place near {place.name}, so some may be missing.</p>
+          <div class="btn-row"><button class="btn btn--secondary" type="button" data-load-again>Try again</button></div>
+        </div>
+        <ol class="results" id="results" tabindex="-1" aria-label="Places">
+          {first.slice(0, PAGE_SIZE).map((e, i) => (
+            <li data-card={i + 1} data-slug={e.slug}>
+              <FacilityCard
+                name={e.name}
+                href={`/facility/${e.slug}`}
+                slug={e.slug}
+                type_line={typeLine(place, e)}
+                headline={e.headline}
+                headline_kind={e.headline_kind === 'plain' ? 'info' : e.headline_kind}
+                quality={e.quality}
+                stars={e.stars}
+                number={i + 1}
+              />
+            </li>
+          ))}
+        </ol>
+        <button class="btn btn--secondary btn--block show-more" type="button" data-show-more hidden>Show more places</button>
+        <div class="empty-note" data-empty hidden={first.length > 0}>
+          <h3 data-empty-title>No places within {START.miles} miles of {place.name}</h3>
+          <p data-empty-text>Try a wider area, or talk it through with a free counselor.</p>
+          <div class="btn-row">
+            <button class="btn btn--primary" type="button" data-widen>Widen to 15 miles</button>
+            <button class="btn btn--secondary" type="button" data-remove-filter hidden>Clear all filters</button>
+            <a href="/help-lines">Talk to a free counselor</a>
+          </div>
+        </div>
+        <slot name="sources" />
+      </div>
+      <div class="view is-off split__map" id="view-map" role="tabpanel" aria-labelledby="t-map"><slot name="map" /></div>
+      <script is:inline type="application/json" data-search-data set:html={data} />
+      <template data-card-template="score"><FacilityCard {...blank} quality={'__QUALITY__' as unknown as number} /></template>
+      <template data-card-template="stars"><FacilityCard {...blank} stars={'__STARS__' as unknown as number} /></template>
+    </div>
+  )
+}
+
+<script>
+  import '../../scripts/search.ts';
+</script>

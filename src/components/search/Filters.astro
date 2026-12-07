@@ -1,0 +1,100 @@
+---
+// Above the results: how many places, sort, kind of care, List or Map (narrow screens), and
+// the filter dialog. Goes with ResultsList, whose script runs all of it. One per page.
+// A "Change" button by the page title opens the same dialog: data-dialog="dlg-filters".
+import '../../styles/pages/search.css';
+import type { SearchIndexEntry } from '../../lib/models/pages';
+import { filterEntries, MILES, type Place, START } from '../../lib/search/list';
+import Dialog from '../ui/Dialog.astro';
+import SegControl from '../ui/SegControl.astro';
+
+interface Props {
+  /** The same place and items as ResultsList. */
+  place: Place;
+  items: SearchIndexEntry[];
+  /** Text in the place field, for example "Foster City, CA". */
+  q: string;
+  /** Outside California we have nursing homes only, and Medi-Cal is called Medicaid. */
+  outsideCa?: boolean;
+}
+
+const { place, items, q, outsideCa = false } = Astro.props;
+const count = filterEntries(items, place, START).length;
+const medicaid = outsideCa ? 'Medicaid' : 'Medi-Cal';
+---
+
+<div class="shead__row">
+  <p class="shead__count">
+    <strong class="shead__big" data-result-count>{count} {count === 1 ? 'place' : 'places'}</strong>
+    within <span data-result-miles>{START.miles}</span> miles of {place.name}
+  </p>
+  <div class="shead__sort">
+    <span class="toolbar__lbl" id="sort-l">Sort by</span>
+    <SegControl
+      id="seg-sort"
+      labelledby="sort-l"
+      selected={2}
+      options={[
+        { label: 'Match', key: 'match' },
+        { label: 'Fit', key: 'fit' },
+        { label: 'Quality', key: 'quality' },
+      ]}
+    />
+    <p class="shead__why" id="sort-why">Match and Fit need your answers. <a href="/plan">Make a care plan</a> to use them.</p>
+  </div>
+</div>
+<div class="filterbar">
+  <div class="chips chips--filter" role="group" aria-label="Filter places">
+    {
+      !outsideCa && (
+        <Fragment>
+          <button class="chip-btn" type="button" aria-pressed="true" data-chip-type="all">All care</button>
+          <button class="chip-btn" type="button" aria-pressed="false" data-chip-type="rcfe">Assisted living</button>
+          <button class="chip-btn" type="button" aria-pressed="false" data-chip-type="snf">Nursing homes</button>
+        </Fragment>
+      )
+    }
+    <button class="chip-btn" type="button" id="more-filters" data-dialog="dlg-filters">More filters<span data-filter-count></span></button>
+  </div>
+  <div class="seg-view-wrap">
+    <SegControl
+      id="seg-view"
+      label="Show as"
+      panels="class"
+      options={[
+        { label: 'List', id: 't-list', controls: 'view-list', icon: 'list' },
+        { label: 'Map', id: 't-map', controls: 'view-map', icon: 'map' },
+      ]}
+    />
+  </div>
+</div>
+
+<Dialog id="dlg-filters" title="Change place and filters">
+  <form class="filterform" action="/search" data-filter-form>
+    <div class="field">
+      <label class="label" for="fq">City, ZIP code or facility name</label>
+      <input class="input" id="fq" name="q" value={q} required />
+    </div>
+    <fieldset>
+      <legend>Distance</legend>
+      {MILES.map((m) => <label class="check"><input type="radio" name="miles" value={m} checked={m === START.miles} /> Within {m} miles</label>)}
+    </fieldset>
+    <fieldset>
+      <legend>Care needed</legend>
+      <label class="check"><input type="checkbox" name="f" value="memory" data-label="Memory care" /> Memory care (dementia)</label>
+      <label class="check"><input type="checkbox" name="f" value="hospice" data-label="Hospice" /> Hospice</label>
+    </fieldset>
+    <fieldset>
+      <legend>Who pays</legend>
+      <label class="check"><input type="checkbox" name="f" value="medi_cal" data-label={`Takes ${medicaid}`} /> Takes {medicaid}</label>
+      {!outsideCa && <p class="filters__note">For assisted living, this means Medi-Cal's Assisted Living Waiver.</p>}
+      <label class="check"><input type="checkbox" name="f" value="medicare" data-label="Takes Medicare" /> Takes Medicare (nursing homes)</label>
+    </fieldset>
+    <fieldset>
+      <legend>Size</legend>
+      <label class="check"><input type="checkbox" name="f" value="small" data-label="Small homes" /> Small homes (6 beds or fewer)</label>
+    </fieldset>
+    <p class="small">If the records don't say, we leave the place out. It may still offer what you need, so ask.</p>
+    <button class="btn btn--primary btn--block" type="submit">Apply filters</button>
+  </form>
+</Dialog>

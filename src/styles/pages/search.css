@@ -1,0 +1,69 @@
+/* Search results: count and sort, filter chips and dialog, list beside map.
+   From mocks/components.css. The card rules are in components/ui-c.css. */
+
+/* ---------- Count and sort ---------- */
+.shead__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-3); }
+.shead__count { margin: 0; max-width: 46rem; }
+.shead__big { margin-right: var(--space-2); font-family: var(--font-serif); font-weight: 700; font-size: var(--font-size-h2); line-height: 1; color: var(--color-heading); font-variant-numeric: tabular-nums lining-nums; }
+.shead__sort { max-width: 30rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.shead__why { flex: 1 1 100%; margin: 0; font-size: var(--font-size-small); color: var(--color-text-muted); }
+.shead__sort .seg [role="tab"]:disabled { color: var(--color-text-muted); text-decoration: none; cursor: not-allowed; }
+.toolbar__lbl { font-weight: var(--font-weight-strong); font-size: var(--font-size-small); }
+@media (max-width: 40rem) {
+  .shead__row { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+  .shead__sort { max-width: none; }
+  .shead__sort .seg { flex: 1; }
+  .shead__sort .seg [role="tab"] { white-space: nowrap; }
+}
+
+/* ---------- Filter chips and the List/Map switch ---------- */
+.filterbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; margin: 0; align-items: center; }
+.chip-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); padding: 0 var(--space-4); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--font-size-small); font-weight: var(--font-weight-strong); cursor: pointer; transition: background-color var(--motion-duration-quick) var(--motion-ease-out), border-color var(--motion-duration-quick) var(--motion-ease-out), color var(--motion-duration-quick) var(--motion-ease-out), transform var(--motion-duration-press) var(--motion-ease-out); }
+.chip-btn:not([aria-pressed="true"]):hover { border-color: var(--color-primary); background: var(--color-surface-brand); }
+.chip-btn[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.chip-btn[aria-pressed="true"]::before { content: ""; width: 0.45rem; height: 0.8rem; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg) translateY(-2px); margin-right: var(--space-1); }
+.chip-btn:active { transform: translateY(1px); }
+.chip-btn:focus-visible { box-shadow: var(--focus-ring); }
+.chip-btn > :empty { display: none; }
+@media (max-width: 40rem) {
+  .chips--filter { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--space-5)); padding: var(--space-1) var(--space-5); scrollbar-width: thin; }
+  .chips--filter > * { flex: none; }
+}
+.seg-view-wrap { display: none; }
+@media (max-width: 63.99rem) {
+  .seg-view-wrap { display: block; width: 100%; }
+  .seg-view-wrap .seg { display: flex; }
+  .seg-view-wrap .seg [role="tab"] { flex: 1; }
+  .view.is-off { display: none; }
+}
+/* Without JavaScript the cards are the list, and these do nothing. */
+@media (scripting: none) { .shead__sort, .filterbar { display: none; } }
+
+/* ---------- Filter dialog ---------- */
+.check { display: flex; align-items: center; gap: var(--space-3); min-height: var(--target-min); cursor: pointer; }
+.check input { width: 1.75rem; height: 1.75rem; accent-color: var(--color-primary); margin: 0; flex: none; }
+.filterform fieldset { border: 0; padding: 0; margin: 0 0 var(--space-5); }
+.filterform legend { font-weight: var(--font-weight-strong); margin-bottom: var(--space-2); padding: 0; }
+.filters__note { font-size: var(--font-size-small); color: var(--color-text-muted); margin: var(--space-1) 0 var(--space-2) 2.5rem; }
+
+/* ---------- List and map ---------- */
+.split { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 8fr); gap: var(--space-5); align-items: start; padding: var(--space-3) 0 var(--section-gap); }
+.split__map { position: sticky; top: var(--space-4); height: calc(100vh - 2 * var(--space-4)); min-height: 30rem; }
+@media (max-width: 63.99rem) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .split__map { position: relative; top: 0; height: 75vh; min-height: 28rem; }
+}
+.score-key { display: grid; gap: var(--space-2); min-width: 0; margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); overflow-wrap: break-word; background: var(--color-surface-brand); border-radius: var(--radius-md); font-size: var(--font-size-small); }
+.score-key p { margin: 0; }
+.trustline { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; font-size: var(--font-size-small); color: var(--color-text-muted); }
+.trustline .icon { flex: none; width: 1.125rem; height: 1.125rem; margin-top: 0.15em; color: var(--color-primary); }
+.score-key > .trustline { margin-top: var(--space-1); }
+.results:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.show-more { margin-top: var(--space-4); }
+.show-more[hidden] { display: none; }
+
+/* ---------- No results ---------- */
+.empty-note { display: grid; gap: var(--space-3); margin: var(--space-4) 0; padding: var(--space-4) var(--space-5); background: var(--color-info-bg); border-left: var(--status-rule-width) solid var(--color-info-border); }
+.empty-note[hidden], .empty-note .btn[hidden] { display: none; }
+.empty-note h3, .empty-note p { margin: 0; }
