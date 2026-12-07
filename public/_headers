@@ -1,0 +1,47 @@
+# Headers for static files and prerendered pages. Pages the Worker renders get
+# theirs from src/lib/http/headers.ts: change both together.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://maps.googleapis.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.ggpht.com https://*.googleusercontent.com https://tiles.openfreemap.org; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org https://places.googleapis.com https://maps.googleapis.com https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=300
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()
+  X-Content-Type-Options: nosniff
+  Cross-Origin-Opener-Policy: same-origin
+  Speculation-Rules: "/speculation-rules.json"
+
+# Browsers ignore the rules file unless it has this type.
+/speculation-rules.json
+  Content-Type: application/speculationrules+json
+
+# A path and its /* are separate rules: /share/* does not match /share.
+/api/*
+  X-Robots-Tag: noindex
+/admin
+  X-Robots-Tag: noindex
+/admin/*
+  X-Robots-Tag: noindex
+/search
+  X-Robots-Tag: noindex
+/compare
+  X-Robots-Tag: noindex
+/share
+  X-Robots-Tag: noindex
+/share/*
+  X-Robots-Tag: noindex
+/correction
+  X-Robots-Tag: noindex
+/facility-reply/*
+  X-Robots-Tag: noindex
+/plan/result
+  X-Robots-Tag: noindex
+/plan/print
+  X-Robots-Tag: noindex
+/plan/saved/*
+  X-Robots-Tag: noindex
+/discharge/check
+  X-Robots-Tag: noindex
+/discharge/result
+  X-Robots-Tag: noindex
+/discharge/print
+  X-Robots-Tag: noindex
