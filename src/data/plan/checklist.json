@@ -1,0 +1,57 @@
+{
+  "counselor": {
+    "title": "Talk to a free counselor (HICAP)",
+    "title_first": "Talk to a free counselor first (HICAP)",
+    "body": [
+      "HICAP gives free, unbiased advice about Medicare and doesn't sell anything. Ask what Medicare will and won't pay for, and where to ask about Medi-Cal."
+    ],
+    "items_label": "Have ready",
+    "items": ["Medicare card", "Any other insurance cards", "A list of medicines"]
+  },
+  "doctor": {
+    "title": "Get a doctor's check of the care needed",
+    "body": [
+      "Ask the doctor what help is needed each day. Assisted living homes in California ask for a doctor's report before move-in, so this saves time later."
+    ],
+    "items_label": "Ask the doctor",
+    "items": ["Is assisted living enough, or is a nursing home needed?"]
+  },
+  "papers": {
+    "title": "Gather the papers",
+    "body": [],
+    "items_label": "Find these",
+    "items": [
+      "Photo ID, Medicare card and other insurance cards",
+      "List of medicines and doctors",
+      "Power of attorney and health care directive, if there are any",
+      "Recent bank statements (Medi-Cal asks for these)"
+    ]
+  },
+  "pay": {
+    "title": "Ask who could help pay",
+    "body": ["We can't tell you who qualifies for any program. These are the people to ask."],
+    "items_label": "Ask",
+    "items": []
+  },
+  "shortlist": {
+    "title": "Shortlist a few places",
+    "body": ["Start with the places in this plan. Read each record, then compare them side by side."],
+    "items_label": null,
+    "items": []
+  },
+  "visit": {
+    "title": "Visit, and ask questions",
+    "body": [
+      "Visit twice if you can, once in the evening or on a weekend. Notice the smell, whether residents are up and dressed, and whether staff know names.",
+      "Each place's record page has questions based on its own history."
+    ],
+    "items_label": null,
+    "items": []
+  },
+  "costs": {
+    "title": "Get the costs in writing",
+    "body": ["Ask each place for these in writing."],
+    "items_label": "Ask for",
+    "items": []
+  }
+}

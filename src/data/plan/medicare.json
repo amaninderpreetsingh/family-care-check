@@ -1,0 +1,36 @@
+{
+  "covered_days": {
+    "value": 100,
+    "source_url": "https://www.medicare.gov/coverage/skilled-nursing-facility-care",
+    "as_of": "2026-12-07",
+    "verify_by": "owner"
+  },
+  "full_days": {
+    "value": 20,
+    "source_url": "https://www.medicare.gov/coverage/skilled-nursing-facility-care",
+    "as_of": "2026-12-07",
+    "verify_by": "owner"
+  },
+  "hospital_days": {
+    "value": 3,
+    "source_url": "https://www.medicare.gov/coverage/skilled-nursing-facility-care",
+    "as_of": "2026-12-07",
+    "verify_by": "owner"
+  },
+  "daily_share": [
+    {
+      "year": 2026,
+      "value": 217,
+      "source_url": "https://www.medicare.gov/coverage/skilled-nursing-facility-care",
+      "as_of": "2026-12-07",
+      "verify_by": "owner"
+    },
+    {
+      "year": 2027,
+      "value": 222,
+      "source_url": "https://www.medicare.gov/coverage/skilled-nursing-facility-care",
+      "as_of": "2026-12-07",
+      "verify_by": "owner"
+    }
+  ]
+}

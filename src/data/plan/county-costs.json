@@ -1,0 +1,34 @@
+{
+  "state": {
+    "nursing_home": {
+      "value": 405,
+      "year": 2025,
+      "source_url": "https://hcai.ca.gov/data/cost-transparency/",
+      "as_of": "2026-02-17",
+      "verify_by": "owner"
+    },
+    "assisted_living": null
+  },
+  "counties": {
+    "San Mateo": {
+      "nursing_home": {
+        "value": 597,
+        "year": 2025,
+        "source_url": "https://hcai.ca.gov/data/cost-transparency/",
+        "as_of": "2026-02-17",
+        "verify_by": "owner"
+      },
+      "assisted_living": null
+    },
+    "Santa Clara": {
+      "nursing_home": {
+        "value": 540,
+        "year": 2025,
+        "source_url": "https://hcai.ca.gov/data/cost-transparency/",
+        "as_of": "2026-02-17",
+        "verify_by": "owner"
+      },
+      "assisted_living": null
+    }
+  }
+}

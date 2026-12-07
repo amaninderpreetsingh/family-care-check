@@ -1,0 +1,18 @@
+{
+  "veteran_alone_year": {
+    "value": 29093,
+    "period": "December 2025 to November 2026",
+    "source_url": "https://www.va.gov/pension/veterans-pension-rates/",
+    "as_of": "2025-12-18",
+    "verify_by": "owner",
+    "verify_note": "verify with VA before launch"
+  },
+  "surviving_spouse_year": {
+    "value": 18697,
+    "period": "December 2025 to November 2026",
+    "source_url": "https://www.va.gov/family-and-caregiver-benefits/survivor-compensation/survivors-pension/rates/",
+    "as_of": "2026-08-17",
+    "verify_by": "owner",
+    "verify_note": "verify with VA before launch"
+  }
+}

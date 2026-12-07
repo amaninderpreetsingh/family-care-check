@@ -1,0 +1,47 @@
+{
+  "asset_limit_one": {
+    "value": 130000,
+    "source_url": "https://www.dhcs.ca.gov/wp-content/uploads/2025/12/25-18.pdf",
+    "as_of": "2025-10-09",
+    "verify_by": "owner",
+    "verify_note": "verify with DHCS before launch"
+  },
+  "asset_limit_each_more": {
+    "value": 65000,
+    "source_url": "https://www.dhcs.ca.gov/wp-content/uploads/2025/12/25-18.pdf",
+    "as_of": "2025-10-09",
+    "verify_by": "owner",
+    "verify_note": "verify with DHCS before launch"
+  },
+  "look_back_months": {
+    "value": 30,
+    "not_counted": "2024 and 2025",
+    "source_url": "https://www.dhcs.ca.gov/wp-content/uploads/2025/12/25-18.pdf",
+    "as_of": "2025-10-09",
+    "verify_by": "owner",
+    "verify_note": "verify with DHCS before launch"
+  },
+  "waiver": {
+    "counties": [
+      "Alameda",
+      "Contra Costa",
+      "Fresno",
+      "Kern",
+      "Los Angeles",
+      "Orange",
+      "Riverside",
+      "Sacramento",
+      "San Bernardino",
+      "San Diego",
+      "San Francisco",
+      "San Joaquin",
+      "San Mateo",
+      "Santa Clara",
+      "Sonoma"
+    ],
+    "source_url": "https://www.dhcs.ca.gov/services/long-term-care-alternatives-home-and-community-based-service-options/assisted-living-waiver/",
+    "as_of": "2026-12-07",
+    "verify_by": "owner",
+    "verify_note": "verify with DHCS before launch"
+  }
+}
