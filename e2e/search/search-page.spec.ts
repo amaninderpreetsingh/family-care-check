@@ -19,6 +19,11 @@ test('finds care near a place, and helps when there is no place to show', async 
   await expectNoHorizontalScroll(page);
   await page.screenshot({ path: testInfo.outputPath('search-page.png'), fullPage: true });
 
+  // No page for this city, so the browser loads the county's index.
+  await page.goto('/search?q=Redwood%20City');
+  await expect(page.locator('#results')).toContainText('Devonshire Oaks');
+  await expect(page.getByText(/Sources: .*Medicare \(CMS\), 1 November 2026/)).toBeVisible();
+
   // From the home page: the kind of care is kept while asking where.
   await page.goto('/search?type=snf&f=memory,%22%3E');
   await expect(page.getByRole('heading', { level: 1, name: 'Where are you looking?' })).toBeVisible();

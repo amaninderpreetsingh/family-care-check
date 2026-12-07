@@ -1,6 +1,7 @@
 // The search list: filters, sort, "Show more" and the no-results message, all in the browser.
 // Filters and sort are kept in the URL: ?sort=fit&type=snf&f=memory,medi_cal&miles=15
 import './ui-c.ts'; // first, so its tabs are set up and its Clear handler runs before ours
+import { formatDate } from '../lib/facility/freshness';
 import type { SearchChunk, SearchIndexEntry } from '../lib/models/pages';
 import { scoreFit } from '../lib/score/fit';
 import {
@@ -289,7 +290,10 @@ function start() {
     let complete = false;
     try {
       // A place across the county line can be nearer than one in the county.
-      const { neighbors } = await getChunk(key);
+      const { neighbors, sources } = await getChunk(key);
+      // Empty when the server had no places to list.
+      const named = document.querySelector('[data-search-sources]');
+      if (named?.textContent === '') named.textContent = `Sources: ${sources.map((s) => `${s.name}, ${formatDate(s.as_of)}`).join('; ')}. `;
       complete = (await Promise.allSettled(neighbors.map(getChunk))).every((r) => r.status === 'fulfilled');
     } catch (error) {
       console.error(error);

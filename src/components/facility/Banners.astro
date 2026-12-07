@@ -19,7 +19,7 @@ const closedWhat = change?.role === 'previous' ? 'This license' : 'This home';
 
 {
   change && (
-    <Alert kind="info" title={`This home’s license changed on ${formatDate(change.date)}`}>
+    <Alert heading="p" kind="info" title={`This home’s license changed on ${formatDate(change.date)}`}>
       {change.role === 'new' ? (
         <p>Records before that date belong to the <strong>previous license (#{change.other_license})</strong>: same building. <a href={`/facility/${change.other_slug}`}>See the previous license’s record</a></p>
       ) : (
@@ -31,14 +31,14 @@ const closedWhat = change?.role === 'previous' ? 'This license' : 'This home';
 }
 {
   closed && (
-    <Alert kind="serious" title={closed_on ? `${closedWhat} closed on ${formatDate(closed_on)}` : `${closedWhat} has closed`}>
+    <Alert heading="p" kind="serious" title={closed_on ? `${closedWhat} closed on ${formatDate(closed_on)}` : `${closedWhat} has closed`}>
       <p>{closedWhat === 'This home' && 'Its license is no longer active. '}The record below is kept for history. <a href={nearby}>Find open places nearby</a></p>
     </Alert>
   )
 }
 {
   late.length > 0 && (
-    <Alert kind="caution" title="This record may be out of date">
+    <Alert heading="p" kind="caution" title="This record may be out of date">
       <p>Some data on this page is more than 90 days later than expected: {late.map((s) => `${s.name}, from ${formatDate(s.as_of)}`).join('; ')}. We’re trying to update it.{!closed && ' Call the home to check anything important.'}</p>
     </Alert>
   )

@@ -158,7 +158,7 @@ export async function main({ visits, facilities = false, tailCommand = WRANGLER 
   }
   const pages = [...sitemaps.values()].flat().length;
   const ofEach = facilities ? 10 : 20;
-  const homes = ['rcfe-1.xml', 'snf-ca.xml'].flatMap((name) => sample(sitemaps.get(name) ?? [], ofEach));
+  const homes = ['rcfe-1.xml', 'snf-ca-1.xml'].flatMap((name) => sample(sitemaps.get(name) ?? [], ofEach));
   if (homes.length < 2 * ofEach) throw new Error('Not enough facility pages are published yet.');
   const chunk = facilities ? null : JSON.parse(await read('/data/index/ca-los-angeles.json', run));
 

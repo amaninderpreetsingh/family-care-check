@@ -7,7 +7,7 @@
 /* Not in the mocks: errors, the place list and the bill photo. */
 [data-share-problems], [data-share-unsaved] { margin-top: var(--space-4); }
 .field-error { margin: 0 0 var(--space-2); color: var(--color-serious-icon); font-weight: var(--font-weight-strong); }
-.input[aria-invalid="true"], .select[aria-invalid="true"] { border-color: var(--color-serious-border); }
+.input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--color-serious-border); }
 .field .choices { margin-top: var(--space-2); }
 .choice[hidden] { display: none; }
 .share-status:empty { margin: 0; }

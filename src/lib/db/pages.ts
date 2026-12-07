@@ -182,7 +182,7 @@ export async function getMeta(): Promise<Record<string, string>> {
 
 export type SitemapKind = 'rcfe' | 'snf-ca' | 'snf-us' | 'places';
 /** URLs per sitemap file. Far below the 50,000 limit, to stay inside 10 ms of CPU. */
-export const SITEMAP_SIZE = 5000;
+export const SITEMAP_SIZE = 1000;
 
 const SITEMAP_FROM: Record<SitemapKind, string> = {
   rcfe: "facility_pages WHERE robots = 'index' AND kind = 'rcfe'",

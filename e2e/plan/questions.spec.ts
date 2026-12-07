@@ -5,6 +5,31 @@ const heading = (page: Page, name: string) => expect(page.getByRole('heading', {
 const next = (page: Page) => page.getByRole('button', { name: 'Continue' }).click();
 const saved = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('fcc:v1:plan') ?? '{}') as unknown);
 
+test('keeps answers tapped before the script loads, here and when sharing', async ({ page }) => {
+  let load = () => {};
+  let held = new Promise<void>((resolve) => (load = resolve));
+  await page.route(/\.js$/, async (route) => {
+    if (!route.request().url().endsWith('/head.js')) await held;
+    await route.continue();
+  });
+  await page.goto('/plan/help', { waitUntil: 'commit' });
+  await page.getByRole('checkbox', { name: 'Memory problems' }).check();
+  load();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeEnabled();
+  await expect(page.getByRole('checkbox', { name: 'Memory problems' })).toBeChecked();
+  expect(await saved(page)).toEqual({ help: ['memory'] });
+
+  const facility = { slug: 'x', name: 'Example Home', city: 'Foster City', kind: 'rcfe', capacity: 80 };
+  await page.evaluate((draft) => sessionStorage.setItem('fcc:v1:share', draft), JSON.stringify({ facility }));
+  held = new Promise<void>((resolve) => (load = resolve));
+  await page.goto('/share/privacy', { waitUntil: 'commit' });
+  await page.getByRole('radio', { name: /first name/ }).check();
+  load();
+  // The name field depends on that choice.
+  await expect(page.locator('#first-name')).toBeVisible();
+  await expect(page.getByRole('radio', { name: /first name/ })).toBeChecked();
+});
+
 test('asks one question per page, keeps the answers, and ends at the plan', async ({ page }, testInfo) => {
   await page.goto('/plan');
   await heading(page, 'Who is this plan for?');
@@ -25,6 +50,7 @@ test('asks one question per page, keeps the answers, and ends at the plan', asyn
   await problem.getByRole('link', { name: 'Enter a 5-digit ZIP code, like 94404' }).click();
   await expect(zip).toBeFocused();
   await expect(zip).toHaveAttribute('aria-invalid', 'true');
+  await expect(zip).toHaveAccessibleDescription(/Enter a 5-digit ZIP code/);
   await expectNoHorizontalScroll(page);
   await page.screenshot({ path: testInfo.outputPath('zip-error.png'), fullPage: true });
   await zip.fill('94404');

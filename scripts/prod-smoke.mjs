@@ -45,7 +45,7 @@ const CHECKS = {
   '/sitemap-index.xml': ({ body }) => {
     const names = locs(body).map((loc) => loc.replace(`${SITE}/sitemaps/`, ''));
     return [
-      ...['rcfe-1.xml', 'snf-ca.xml'].map((name) => !names.includes(name) && `no ${name}`),
+      ...['rcfe-1.xml', 'snf-ca-1.xml'].map((name) => !names.includes(name) && `no ${name}`),
       names.includes('static.xml') && 'lists static.xml, so INDEXING is not "facilities"',
     ];
   },

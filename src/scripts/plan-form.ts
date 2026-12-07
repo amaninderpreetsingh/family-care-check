@@ -15,6 +15,12 @@ const zipInput = form.querySelector<HTMLInputElement>('[name="zip"]');
 const invalid = document.querySelector<HTMLElement>('[data-plan-error]');
 const invalidText = document.querySelector<HTMLElement>('#q-error');
 const unsaved = document.querySelector<HTMLElement>('[data-plan-unsaved]')!;
+const described = form.querySelector('[data-describe]')!;
+const hint = described.getAttribute('aria-describedby');
+/** Tapped or typed before this script loaded. After Back or a reload, it would be the browser's own copy of older answers. */
+const fresh = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate';
+const early = inputs.filter((input) => fresh &&  (input === zipInput ? input.value !== '' : input.checked && !input.defaultChecked));
+const earlyZip = zipInput?.value;
 let busy = false;
 
 function showProblem(problem: HTMLElement | null) {
@@ -23,6 +29,9 @@ function showProblem(problem: HTMLElement | null) {
   if (invalidText) invalidText.hidden = !bad;
   if (bad) zipInput?.setAttribute('aria-invalid', 'true');
   else zipInput?.removeAttribute('aria-invalid');
+  const ids = [hint, bad && 'q-error'].filter(Boolean).join(' ');
+  if (ids) described.setAttribute('aria-describedby', ids);
+  else described.removeAttribute('aria-describedby');
   unsaved.hidden = problem !== unsaved;
   problem?.focus();
 }
@@ -81,11 +90,23 @@ async function locate(where: Where): Promise<Where> {
   }
 }
 
-// Saved here too, so Back keeps an answer.
-form.addEventListener('change', () => {
+function save() {
   const answer = read();
   if (answer) plan.update(answer);
-});
+}
+
+/** A change made while the ZIP code is looked up would be lost. */
+function lock(on: boolean) {
+  busy = on;
+  if (!zipInput) return;
+  for (const input of inputs) {
+    if (input === zipInput) input.readOnly = on;
+    else input.disabled = on;
+  }
+}
+
+// Saved here too, so Back keeps an answer.
+form.addEventListener('change', save);
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -95,14 +116,19 @@ form.addEventListener('submit', async (e) => {
     showProblem(invalid);
     return;
   }
-  busy = true;
+  lock(true);
   if (answer.where) answer.where = await locate(answer.where);
-  busy = false;
+  lock(false);
   if (plan.update(answer)) location.assign(form.dataset.next!);
   else showProblem(unsaved);
 });
 
 fill();
+for (const input of early) {
+  if (input === zipInput) input.value = earlyZip!;
+  else input.checked = true;
+}
+if (early.length > 0) save();
 form.querySelector<HTMLButtonElement>('[type="submit"]')!.disabled = false;
 
 // A page the browser kept, or loaded ahead of time, may show an older answer.

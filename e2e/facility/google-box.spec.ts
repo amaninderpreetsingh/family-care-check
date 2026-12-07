@@ -22,9 +22,10 @@ const FAKE_MAPS = `
 
 /** Answers every Google request here, so none leaves the machine, and lists them. */
 async function fakeGoogle(page: Page) {
-  const google = { requests: [] as string[], down: false };
-  await page.route(GOOGLE, (route) => {
+  const google = { requests: [] as string[], down: false, held: undefined as Promise<void> | undefined };
+  await page.route(GOOGLE, async (route) => {
     google.requests.push(route.request().url());
+    await google.held;
     return google.down ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: FAKE_MAPS });
   });
   return google;
@@ -44,9 +45,20 @@ test('asks Google only after the click, then shows its summary whole', async ({ 
   await expect(box.getByRole('status')).toHaveText('Google’s reviews didn’t load. Try again, or see them on Google Maps.');
   await expect(show).toBeFocused();
 
+  // No answer: say so after 10 seconds. The next try uses the same download.
+  await page.clock.install();
   google.down = false;
   google.requests.length = 0;
+  let answer = () => {};
+  google.held = new Promise((resolve) => (answer = resolve));
   await show.click();
+  await expect(box.getByRole('status')).toHaveText('Loading from Google.');
+  await page.clock.runFor(10_000);
+  await expect(box.getByRole('status')).toContainText('Google’s reviews didn’t load.');
+  await page.clock.resume();
+
+  await show.click();
+  answer();
   const details = box.locator('gmp-place-details');
   await expect(details.locator('gmp-place-details-place-request')).toHaveAttribute('place', PLACE_ID);
   for (const text of ['Review summary', 'Summarized with Gemini', 'Google Maps'])

@@ -9,6 +9,9 @@ export type BillFields = Pick<Price, 'rate' | 'bill_month'>;
 /** How sure Tesseract must be of every word in a line, out of 100. */
 const MIN_WORD = 80;
 
+/** A higher "daily" rate, in cents, is probably for a month. */
+const MAX_DAILY = 200_000;
+
 const MONEY = /^\$?(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})$/;
 const RATE = /\b(room (and|&) board|rate|rent)\b/i;
 /** The only words a rate line may have. Any other word, like "wheelchair" or "prorated", can make it a different price. */
@@ -36,6 +39,7 @@ function rateIn(text: string): Price['rate'] {
   // Without "daily" or "monthly", the amount could be for part of a month.
   const day = /\b(daily|(per|a) day)\b|\/ ?day\b/i.test(text);
   const month = /\b(monthly|(per|a) month)\b|\/ ?mo(nth)?\b/i.test(text);
+  if (day && each > MAX_DAILY) return undefined;
   return day === month ? undefined : { amount: each / 100, per: day ? 'day' : 'month' };
 }
 

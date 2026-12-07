@@ -26,6 +26,7 @@ test('leaves out anything unclear, so the family types it', () => {
   expect(read('Room and board 12,710.00')).toEqual({}); // for a month, or part of one?
   expect(read('Private room surcharge daily rate 50.00', 'Monthly rent credit 200.00')).toEqual({});
   expect(read('Daily rate 410.00', 'Daily rate 435.00')).toEqual({});
+  expect(read('Daily rate 5,250.00')).toEqual({}); // probably for a month
   for (const other of ['Cable TV monthly fee 45.00', 'Wheelchair daily rate 8.00', 'Prorated monthly rent 2,625.00', 'Monthly rent 15 days 2,625.00']) {
     expect(read(other), other).toEqual({});
   }

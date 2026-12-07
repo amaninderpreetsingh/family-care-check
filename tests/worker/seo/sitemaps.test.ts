@@ -29,7 +29,7 @@ const add = (prefix: string, n: number, kind: string, scope: string, robots = 'i
 beforeAll(async () => {
   await add('home', SITEMAP_SIZE + 1, 'rcfe', 'ca_full');
   await add('hidden', 1, 'rcfe', 'ca_full', 'noindex');
-  await add('oaks', 1, 'snf', 'ca_full');
+  await add('oaks', SITEMAP_SIZE + 1, 'snf', 'ca_full');
   await add('reno', 1, 'snf', 'us_cms', 'noindex');
   await env.PAGES.prepare(
     `INSERT INTO city_pages VALUES ('ca/foster-city', 'ca', 'foster-city', 'x', 'x', 1, 'index', '2026-12-02T00:00:00Z', 'h', x'00'),
@@ -62,7 +62,7 @@ test('robots.txt blocks the whole site until indexing is on, then only the priva
 });
 
 test('the index lists every file that has pages, and only records in the soft launch', async () => {
-  const records = ['/sitemaps/rcfe-1.xml', '/sitemaps/rcfe-2.xml', '/sitemaps/snf-ca.xml', '/sitemaps/places-1.xml'];
+  const records = ['/sitemaps/rcfe-1.xml', '/sitemaps/rcfe-2.xml', '/sitemaps/snf-ca-1.xml', '/sitemaps/snf-ca-2.xml', '/sitemaps/places-1.xml'];
   env.INDEXING = 'all';
   expect(locs(await text(index))).toEqual(['/sitemaps/static.xml', '/sitemaps/guides.xml', ...records]);
   env.INDEXING = 'facilities';
@@ -75,7 +75,10 @@ test('record files split at the size limit, date each page by its data and leave
   expect(new Set(pages).size).toBe(SITEMAP_SIZE + 1);
   expect(pages).not.toContain('/facility/hidden-1');
 
-  expect(await text(child, 'snf-ca')).toContain(
+  // California has more nursing homes than fit in one file.
+  const oaks = [...locs(await text(child, 'snf-ca-1')), ...locs(await text(child, 'snf-ca-2'))];
+  expect(new Set(oaks).size).toBe(SITEMAP_SIZE + 1);
+  expect(await text(child, 'snf-ca-1')).toContain(
     `<url><loc>${env.SITE_URL}/facility/oaks-1</loc><lastmod>2026-12-03T00:00:00Z</lastmod></url>`,
   );
   expect(locs(await text(child, 'places-1'))).toEqual(['/places/ca/foster-city']);
@@ -94,7 +97,7 @@ test('guides and fixed pages are listed, and none of them is blocked or noindex'
 });
 
 test('a file that does not exist is a 404', async () => {
-  for (const name of ['rcfe-3', 'rcfe-0', 'rcfe', 'snf-us-1', 'rcfe-99999999999999999999', 'nope']) {
+  for (const name of ['rcfe-3', 'rcfe-0', 'rcfe', 'snf-ca', 'snf-us-1', 'rcfe-99999999999999999999', 'nope']) {
     expect((await get(child, name)).status, name).toBe(404);
   }
 });

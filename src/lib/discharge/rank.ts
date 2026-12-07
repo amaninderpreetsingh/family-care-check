@@ -140,12 +140,13 @@ function rankHome(facts: Facts, stay: Stay) {
   // In the order "Biggest plus" looks through them.
   const scored = [...(stay === 'rehab' ? rehabReasons(facts) : []), nurseReason(facts), record, starsReason(facts)];
   const noMedicare = stay === 'rehab' && facts.card.flags.medicare === false;
+  const warning = stay === 'rehab' && !facts.card.flags.medicare ? pay.text : null;
   const problem = isProblem(record) ? record : scored.find(isProblem);
   const ranked: Ranked = {
     facts,
     plus: scored.find(({ kind }) => kind === 'good')?.text ?? 'None stands out in its public record.',
-    concern: [noMedicare && pay.text, problem?.text].filter(Boolean).join(' ') || null,
-    medicare_warning: stay === 'rehab' && !facts.card.flags.medicare ? pay.text : null,
+    concern: [warning, problem?.text].filter(Boolean).join(' ') || null,
+    medicare_warning: warning,
     reasons: [record, ...scored.filter((reason) => reason !== record), pay].map(plain),
   };
   return { ranked, noMedicare, points: scored.reduce((sum, { points }) => sum + points, 0), stars: facts.card.stars ?? 0 };

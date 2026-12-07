@@ -28,11 +28,11 @@ test('the smoke check passes for INDEXING=facilities and fails for off and all',
     vi.stubGlobal('fetch', async (url: URL) => new Response(pages[url.pathname] ?? '<h1>Atria</h1> Data as of 3 December 2026'));
   const open = `User-agent: *\nDisallow: /api/\n\nSitemap: ${site}/sitemap-index.xml\n`;
 
-  serve({ '/robots.txt': open, '/sitemap-index.xml': index('rcfe-1', 'snf-ca', 'places-1') });
+  serve({ '/robots.txt': open, '/sitemap-index.xml': index('rcfe-1', 'snf-ca-1', 'places-1') });
   expect(await smoke()).toBe(true);
-  serve({ '/robots.txt': 'User-agent: *\nDisallow: /\n', '/sitemap-index.xml': index('rcfe-1', 'snf-ca') });
+  serve({ '/robots.txt': 'User-agent: *\nDisallow: /\n', '/sitemap-index.xml': index('rcfe-1', 'snf-ca-1') });
   expect(await smoke()).toBe(false);
-  serve({ '/robots.txt': open, '/sitemap-index.xml': index('static', 'rcfe-1', 'snf-ca') });
+  serve({ '/robots.txt': open, '/sitemap-index.xml': index('static', 'rcfe-1', 'snf-ca-1') });
   expect(await smoke()).toBe(false);
 });
 

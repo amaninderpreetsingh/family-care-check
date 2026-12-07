@@ -55,15 +55,17 @@ export async function post(body: FormData): Promise<string> {
   throw new Refused(error, message ?? 'Something went wrong on our side. Try again in a few minutes.');
 }
 
-/** On submit, runs `send` with the address in #email and shows what went wrong. */
-export function onSend(send: (email: string) => Promise<void>) {
+/** On submit, runs `send` with the address in #email and shows what went wrong. `leaves`: a good send goes to another page. */
+export function onSend(send: (email: string) => Promise<void>, { leaves = false } = {}) {
   const input = $('email');
   const status = $('sending');
   const failed = $('send-failed');
+  const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  let sent = false;
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (status.textContent) return;
+    if (status.textContent || sent) return;
     failed.hidden = true;
     const email = input.value.trim();
     const valid = email !== '' && input.validity.valid;
@@ -72,6 +74,7 @@ export function onSend(send: (email: string) => Promise<void>) {
     status.textContent = 'Sending…';
     try {
       await send(email);
+      sent = button.disabled = leaves;
     } catch (error) {
       if (!(error instanceof Refused)) resetTurnstile();
       const { code, message } = error instanceof Refused ? error : { code: '', message: 'Check your connection, then try again.' };
@@ -85,5 +88,5 @@ export function onSend(send: (email: string) => Promise<void>) {
       status.textContent = '';
     }
   });
-  form.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled = false;
+  button.disabled = false;
 }

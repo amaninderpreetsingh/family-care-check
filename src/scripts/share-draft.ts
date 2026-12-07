@@ -72,6 +72,32 @@ export function showUnsaved() {
   unsaved.focus();
 }
 
+type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
+/** What was tapped or typed before the script loaded. Filling in the draft replaces it, so it is put back after. */
+function earlyAnswers() {
+  // After Back or a reload, it would be the browser's own copy of older answers.
+  const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  if (visit?.type !== 'navigate') return [];
+  return [...form.querySelectorAll<Field>('input:not([type=file], [type=hidden]), textarea, select')].flatMap((field) => {
+    const { value } = field;
+    let changed: boolean;
+    if (field instanceof HTMLSelectElement) changed = field.selectedIndex > 0 && !field.selectedOptions[0]!.defaultSelected;
+    else if (field instanceof HTMLInputElement && /^(radio|checkbox)$/.test(field.type)) changed = field.checked && !field.defaultChecked;
+    else changed = value !== field.defaultValue;
+    return changed ? [{ field, value }] : [];
+  });
+}
+
+function putBack(early: ReturnType<typeof earlyAnswers>) {
+  for (const { field, value } of early) {
+    if (field instanceof HTMLInputElement && /^(radio|checkbox)$/.test(field.type)) field.checked = true;
+    else field.value = value;
+  }
+  // As if chosen now: the answers are saved, and fields that depend on them show.
+  for (const { field } of early) for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true }));
+}
+
 export function shareStep({ fill, read, saveChanges = true, next = () => form.dataset.next! }: Step) {
   let busy = false;
 
@@ -106,7 +132,9 @@ export function shareStep({ fill, read, saveChanges = true, next = () => form.da
   });
 
   const start = () => {
+    const early = earlyAnswers();
     show();
+    putBack(early);
     for (const button of form.querySelectorAll<HTMLButtonElement>('button[disabled]')) button.disabled = false;
   };
   // A page the browser loads ahead of time can have an older draft, so wait until it is opened.

@@ -54,7 +54,7 @@ export const prerender = true;
     });
     keepSent({ submission_id, slug, name });
     location.replace(form.dataset.next!);
-  });
+  }, { leaves: true });
 
   // The Back button can bring this page back after the review was sent.
   addEventListener('pageshow', (e) => {

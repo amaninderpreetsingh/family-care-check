@@ -37,7 +37,7 @@ test('shows the summary, 7 steps and matched places, and prints all of it', asyn
   const places = page.getByRole('region', { name: 'Places to start with' });
   const names = places.getByRole('heading', { level: 3 });
   await expect(names).toHaveText([/Emerald Retirement Residence/, /Atria at Foster Square/, /Seniors at Crane/]);
-  await expect(places.getByRole('button', { name: 'Match 93 out of 100, draft. How we score' })).toBeVisible();
+  await expect(places.getByRole('button', { name: '93 out of 100 Draft match. How we score' })).toBeVisible();
   await expect(places.getByText("Memory care isn't listed on its license.").first()).toBeVisible();
   await places.getByRole('tab', { name: 'Fit' }).click();
   await expect(names).toHaveText([/Atria at Foster Square/, /Emerald Retirement Residence/, /Seniors at Crane/]);

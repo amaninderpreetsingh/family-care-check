@@ -207,9 +207,10 @@ async function matchName(raw: string): Promise<NameMatches> {
     [rare.join(' '), 'any'],
   ];
   for (const [q, match] of searches) {
-    // An exact name in the right city ends it. Elsewhere, 'any' can't add a better one, but the others
-    // can find a second place with the same name spelled another way.
-    if (found.some(({ exact, where }) => exact && (where === 1 || match === 'any'))) break;
+    // An exact name in the address's city ends it. Elsewhere, 'any' can't add a better one, but the others
+    // can find a second place with the same name spelled another way. A city guessed from the end of the
+    // name isn't enough: 'Elm Hill Healthcare Center' can be Elm Hill Healthcare in Center, TX.
+    if (found.some(({ exact, listed }) => exact && (listed || match === 'any'))) break;
     if (q) await search(q, match);
   }
   // Nothing: the longest word may be misspelled, so try its start.

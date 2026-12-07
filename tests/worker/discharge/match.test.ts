@@ -34,6 +34,8 @@ beforeAll(async () => {
     facility('pine-grove-tx', 'Pine Grove Nursing Home', 'Center', 'tx'),
     facility('oak-hill', 'Oak Hill Healthcare Center', 'San Gabriel'),
     facility('oak-hill-tx', 'Oak Hill Healthcare', 'Center', 'tx'),
+    facility('elm-hill', 'Elm Hill Health Care Center', 'San Gabriel'),
+    facility('elm-hill-tx', 'Elm Hill Healthcare', 'Center', 'tx'),
     facility('valley', 'Valley Nursing Center', 'Fresno'),
     facility('janies', 'Janie’s Home', 'Foster City', 'ca', 'rcfe'),
     facility('reno', 'Advanced Health Care of Reno', 'Reno', 'nv'),
@@ -86,9 +88,12 @@ test('the city or ZIP code picks between places with the same name', async () =>
 });
 
 test('a home with the full name is never hidden by one whose name and town read the same', async () => {
-  const [oakHill] = await match('Oak Hill Healthcare Center');
+  const [oakHill, elmHill] = await match('Oak Hill Healthcare Center', 'Elm Hill Healthcare Center');
   expect(oakHill!.sure).toBe(false);
   expect(slugs(oakHill).sort()).toEqual(['oak-hill', 'oak-hill-tx']);
+  // The California one spells it differently.
+  expect(elmHill!.sure).toBe(false);
+  expect(slugs(elmHill).sort()).toEqual(['elm-hill', 'elm-hill-tx']);
 });
 
 test('finds a place among many that share its words', async () => {

@@ -52,7 +52,7 @@ test('a tile shows its number, verdict, badge and source, with every chart value
   expect(text(face)).toContain('Medicare (CMS). Data as of 1 November 2026.');
   expect(face).not.toContain('class="chart"');
   expect(text(`<details${behind}`)).toContain(
-    'Show the numbers Findings per routine federal inspection Oct 2023 14 Jan 2025 6 Sep 2026 7 Routine visits: highest level F, no harm.',
+    'Show the numbers Hide the numbers Findings per routine federal inspection Oct 2023 14 Jan 2025 6 Sep 2026 7 Routine visits: highest level F, no harm.',
   );
 });
 

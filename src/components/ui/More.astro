@@ -10,10 +10,10 @@ interface Props {
   open?: boolean | undefined;
 }
 
-const { summary = 'Show details', hide, class: className, open = false } = Astro.props;
+const { summary = 'Show details', hide = 'Hide details', class: className, open = false } = Astro.props;
 ---
 
-<details class:list={['more', className]} open={open}><summary data-hide={hide}><svg class="icon more__chev" aria-hidden="true" focusable="false"><use href="#i-chev-down" /></svg>{summary}</summary><div class="more__body"><slot /></div></details>
+<details class:list={['more', className]} open={open}><summary><svg class="icon more__chev" aria-hidden="true" focusable="false"><use href="#i-chev-down" /></svg><span>{summary}</span><span>{hide}</span></summary><div class="more__body"><slot /></div></details>
 
 <script>
   import '../../scripts/ui-b.ts';

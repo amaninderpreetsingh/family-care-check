@@ -86,7 +86,8 @@ const blank = {
           ))}
         </ol>
         <button class="btn btn--secondary btn--block show-more" type="button" data-show-more hidden>Show more places</button>
-        <div class="empty-note" data-empty hidden={first.length > 0}>
+        {items.length === 0 && chunk && <noscript><p>Turn on JavaScript to see the places near {place.name}, or <a href="/help-lines">talk to a free counselor</a>.</p></noscript>}
+        <div class="empty-note" data-empty hidden={first.length > 0 || (items.length === 0 && Boolean(chunk))}>
           <h3 data-empty-title>No places within {START.miles} miles of {place.name}</h3>
           <p data-empty-text>Try a wider area, or talk it through with a free counselor.</p>
           <div class="btn-row">

@@ -65,7 +65,7 @@ const show = [reviews.length > 0 && 'every review', hasGoogle && 'Google reviews
         <div>
           <dt>On Family Care Check</dt>
           <dd>
-            {reviews.length > 0 ? <p>{plural(reviews.length, 'review', 'reviews')}</p> : <FamiliesEmpty tooFew={data.too_few_reports} hidden={data.held || removedTotal > 0} />}
+            {reviews.length > 0 ? <p>{plural(reviews.length, 'review', 'reviews')}</p> : <FamiliesEmpty tooFew={data.too_few_reports} minReports={data.min_reports} hidden={data.held || removedTotal > 0} />}
             {
               summary && summaryText && (
                 <>

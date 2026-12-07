@@ -85,8 +85,11 @@ export const prerender = true;
     try {
       const photo = await resizePhoto(file);
       const [jpeg, found] = await Promise.all([dataUrl(photo), readBill(photo)]);
-      if (save(jpeg, found)) location.assign(CHECK);
-      else showUnsaved();
+      if (save(jpeg, found)) {
+        location.assign(CHECK);
+        return; // Continue stays off until the next page shows
+      }
+      showUnsaved();
     } catch {
       failed.hidden = false;
       typed.open = true;
@@ -95,6 +98,13 @@ export const prerender = true;
     setReading(false);
     input.value = ''; // so the same photo can be chosen again
   }
+
+  // Back to this page as the browser kept it.
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    setReading(false);
+    for (const id of ['photo-camera', 'photo-saved']) $(id).value = '';
+  });
 
   for (const [button, id] of [['take-photo', 'photo-camera'], ['choose-photo', 'photo-saved']] as const) {
     const input = $(id);

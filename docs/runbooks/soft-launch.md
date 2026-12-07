@@ -123,7 +123,7 @@ Leave out `--env production` if the variables are in the repository instead.
 A deploy of the same commit keeps the old cached files: robots.txt for an hour, sitemaps for a day. So purge them:
 
 ```sh
-FCC_ENV=production .venv/bin/python -c 'from fcc_etl.jobs.publish import live; live()[2](["/robots.txt", "/sitemap-index.xml", "/sitemaps/rcfe-1.xml", "/sitemaps/rcfe-2.xml", "/sitemaps/snf-ca.xml", "/sitemaps/places-1.xml"])'
+FCC_ENV=production .venv/bin/python -c 'from fcc_etl.jobs.publish import live; live()[2](["/robots.txt", "/sitemap-index.xml", "/sitemaps/places-1.xml", "/sitemaps/snf-ca-1.xml", "/sitemaps/snf-ca-2.xml", *(f"/sitemaps/rcfe-{n}.xml" for n in range(1, 10))])'
 ```
 
 Add any other file that the sitemap index lists.
@@ -156,8 +156,8 @@ Tell the owner which pages are over and by how much. **The owner has decided to 
 
 | Over | Free fix |
 |---|---|
-| `/sitemaps/*` | Lower `SITEMAP_SIZE` in `src/lib/db/pages.ts`, but keep it above the number of California nursing homes (about 1,200): `snf-ca.xml` is a single file, and the rest would drop out. 1,500 is safe. To go lower, first split `snf-ca` into numbered files, and update both scripts and step 7 |
-| `/places/tx`, `/places/ca` | Split the page by county, or into numbered pages |
+| `/sitemaps/*` | Lower `SITEMAP_SIZE` in `src/lib/db/pages.ts`. Every kind of record has numbered files, up to 99 of each. Then add the new files to step 7 |
+| `/places/ca`, `/places/tx` | They list only cities. Split them by county or first letter |
 | Search | Put fewer homes in the page. The browser loads the rest anyway |
 | Facility pages | First, cache more: a longer time in `ttl()` in `src/lib/http/cache.ts`, so fewer visits render the page (only if step 5 showed that purging works). Then trim the work in each render. Last, pre-build the California pages as static files |
 | Requests a day | Serve `/data/index/*.json` as static files. Those don't count |

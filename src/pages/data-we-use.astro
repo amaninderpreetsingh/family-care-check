@@ -4,8 +4,8 @@ import BackLink from '../components/ui/BackLink.astro';
 import More from '../components/ui/More.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getFreshness } from '../lib/db/pages';
-import { formatDate } from '../lib/facility/freshness';
-import type { SourceFreshness } from '../lib/models/pages';
+import { formatDate, lateSources } from '../lib/facility/freshness';
+import type { Source, SourceFreshness } from '../lib/models/pages';
 import { article } from '../lib/seo/jsonld';
 import '../styles/pages/info.css';
 
@@ -27,6 +27,9 @@ const sources = await getFreshness().catch((): SourceFreshness[] => {
   return [];
 });
 if (sources.length === 0) Astro.response.headers.set('Cache-Control', 'no-store');
+// Also by the clock, as on facility pages, so it still warns if the jobs that set `status` have stopped.
+const isLate = ({ as_of, status, expected_days }: SourceFreshness) =>
+  as_of !== null && (status === 'late' || lateSources([{ as_of, expected_days } as Source]).length > 0);
 const checked = sources.map((s) => s.last_checked_at).sort().at(-1);
 ---
 
@@ -143,13 +146,13 @@ const checked = sources.map((s) => s.last_checked_at).sort().at(-1);
           {
             sources.length > 0 ? (
               <dl class="summary-list">
-                {sources.map(({ name, url, as_of, last_success_at, status }) => (
+                {sources.map((source) => ({ ...source, late: isLate(source) })).map(({ name, url, as_of, last_success_at, status, late }) => (
                   <div>
                     <dt><a href={url}>{name}</a></dt>
                     <dd>
                       {as_of ? `Data from ${formatDate(as_of)}.` : 'No data yet.'}
                       {last_success_at && ` We last got it on ${formatDate(last_success_at)}.`}
-                      {as_of && status === 'late' && <strong>Newer data is late.</strong>}
+                      {late && <strong>Newer data is late.</strong>}
                       {status === 'failed' && <strong>Our last update had a problem.</strong>}
                     </dd>
                   </div>
@@ -174,7 +177,5 @@ const checked = sources.map((s) => s.last_checked_at).sort().at(-1);
 </BaseLayout>
 
 <script>
-  if (matchMedia('(min-width: 60rem)').matches) {
-    document.querySelectorAll<HTMLDetailsElement>('[data-open-desktop]').forEach((d) => (d.open = true));
-  }
+  import '../scripts/toc.ts';
 </script>

@@ -49,7 +49,7 @@ const open = places.find((p) => p.status !== 'closed');
           {asked.length > COMPARE_MAX && <p>You can compare up to {COMPARE_MAX} places, so we’re showing the first {COMPARE_MAX}.</p>}
           {missing > 0 && <p>We couldn’t find {missing} of the places in this link.</p>}
           <div class="btn-row">
-            <button class="btn btn--primary" type="button" data-print><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print" /></svg>Print this comparison</button>
+            <button class="btn btn--primary" type="button" data-print disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print" /></svg>Print this comparison</button>
             <a href={results}>Change places</a>
           </div>
           {late.length > 0 && (
@@ -86,5 +86,9 @@ const open = places.find((p) => p.status !== 'closed');
 </BaseLayout>
 
 <script>
-  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  const print = document.querySelector<HTMLButtonElement>('[data-print]');
+  if (print) {
+    print.addEventListener('click', () => window.print());
+    print.disabled = false;
+  }
 </script>

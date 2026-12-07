@@ -5,8 +5,8 @@ last_reviewed: 2026-12-07
 sources:
   - title: 'Medicare: fast appeals'
     url: https://www.medicare.gov/providers-services/claims-appeals-complaints/appeals/fast-appeals
-  - title: 'Commence Health: Medicare appeal phone numbers by state'
-    url: https://www.commencehealthqio.cms.gov/
+  - title: 'CMS: who reviews Medicare appeals in each state, with phone numbers (PDF)'
+    url: https://www.cms.gov/media/664631
   - title: 'Hospital appeal rules (42 CFR 405.1206)'
     url: https://www.law.cornell.edu/cfr/text/42/405.1206
   - title: 'Observation notice rule (42 CFR 489.20)'
@@ -40,7 +40,7 @@ If you have Medicare and you’re in the hospital as an inpatient:
 2. **Call for a fast appeal** [by the day you’re due to leave](https://www.medicare.gov/providers-services/claims-appeals-complaints/appeals/fast-appeals). Do it before you go.
 3. **Stay while you wait.** If you ask in time, you [won’t pay for the extra days](https://www.medicare.gov/providers-services/claims-appeals-complaints/appeals/fast-appeals), apart from your normal share of the cost.
 
-This works for Original Medicare and for Medicare Advantage plans. For California, the reviewer is [Commence Health](https://www.commencehealthqio.cms.gov/). It used to be called Livanta.
+This works for Original Medicare and for Medicare Advantage plans. For California, the reviewer is [Commence Health](https://www.cms.gov/media/664631). It used to be called Livanta.
 
 <p class="phone-line"><a href="tel:+18775881123"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>1-877-588-1123</a><span>Commence Health, Medicare fast appeals</span></p>
 

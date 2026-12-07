@@ -54,7 +54,7 @@
 .band { background: var(--color-surface-inverse-deep); color: var(--color-text-inverse); }
 .band h2, .band h3 { color: var(--color-text-inverse); }
 .band a { color: var(--color-link-inverse); }
-.band a:visited { color: var(--color-link-inverse); }
+.band a:visited, .band a:hover { color: var(--color-link-inverse); }
 .band a:focus-visible { color: var(--color-text); }
 .band__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-8); align-items: start; }
 .band h2 { margin-bottom: var(--space-4); }

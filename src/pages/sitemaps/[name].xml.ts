@@ -14,8 +14,7 @@ async function entries(name: string): Promise<Entry[]> {
   if (name === 'guides') {
     return (await getCollection('guides')).map(({ id, data }) => ({ path: `/guides/${id}`, lastmod: data.last_reviewed }));
   }
-  // California has about 1,200 nursing homes, so snf-ca is always one file.
-  const [, kind, page = '1'] = /^(?:(snf-ca)|(?:(rcfe|snf-us|places)-([1-9]\d?)))$/.exec(name)?.filter(Boolean) ?? [];
+  const [, kind, page] = /^(rcfe|snf-ca|snf-us|places)-([1-9]\d?)$/.exec(name) ?? [];
   if (!kind) return [];
   const rows = await listSitemap(kind as SitemapKind, (Number(page) - 1) * SITEMAP_SIZE);
   return rows.map(({ path, data_changed_at }) => ({ path, lastmod: data_changed_at }));

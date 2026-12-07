@@ -61,7 +61,7 @@ const area = outsideState
     <MapPanel slot="map" place={place} />
     <p slot="sources" class="small source">
       {!outsideState && 'Scores are our own draft, built from state records, not official ratings. '}Stars are Medicare’s ratings, not ours. <a href="/how-we-score">How we score</a><br />
-      {sources.length > 0 && `Sources: ${dated(sources)}. `}<a href="/data-we-use">What we can and can’t tell you</a>
+      <span data-search-sources>{sources.length > 0 && `Sources: ${dated(sources)}. `}</span><a href="/data-we-use">What we can and can’t tell you</a>
     </p>
   </ResultsList>
 </div>

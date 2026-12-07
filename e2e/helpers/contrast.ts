@@ -48,7 +48,13 @@ async function install(page: Page): Promise<void> {
     window.__contrast = (el, pseudo) => {
       const layers: Rgba[] = [];
       for (let e: Element | null = el; e; e = e.parentElement) {
-        const color = background(e);
+        let color = background(e);
+        // A segmented control's selected tab has its colour from the indicator that slides behind it.
+        const slider = color[3] === 0 && e.matches('.seg [role=tab][aria-selected=true]') && e.closest('.seg')!.querySelector('.seg__ind');
+        if (slider) {
+          const [tab, box] = [e.getBoundingClientRect(), slider.getBoundingClientRect()];
+          if (Math.abs(tab.left - box.left) < 2 && Math.abs(tab.right - box.right) < 2 && Math.abs(tab.top - box.top) < 2) color = background(slider);
+        }
         layers.push(color);
         if (color[3] === 1) break;
       }
@@ -97,7 +103,9 @@ async function measure(control: Locator): Promise<{ label: string; ratio: number
       e.checkVisibility() &&
       !e.closest('.sr-only, .visually-hidden');
     const parts = el.matches('input, select, textarea') ? [] : [...el.querySelectorAll('*')].filter(hasText);
-    const ratios = [el, ...parts].map((e) => window.__contrast!(e));
+    // Nothing here is drawn in the text colour: the map's zoom buttons, whose icon is an image.
+    const imageOnly = el.matches('button') && !el.textContent?.trim() && !el.querySelector('svg');
+    const ratios = (imageOnly ? [] : [el, ...parts]).map((e) => window.__contrast!(e));
     if (el.matches(':placeholder-shown')) ratios.push(window.__contrast!(el, '::placeholder'));
     const name = (el.textContent || el.id).trim().replace(/\s+/g, ' ').slice(0, 40);
     return { label: `${el.tagName.toLowerCase()}.${el.className} "${name}"`, ratio: Math.min(...ratios) };
@@ -107,31 +115,47 @@ async function measure(control: Locator): Promise<{ label: string; ratio: number
 /**
  * Fails if a visible link, button or field has text contrast below `min` at rest, on hover,
  * while pressed or with keyboard focus. Links are checked both new and visited.
+ * Controls that look the same and have the same classes all the way up are checked once.
  * Call it last: clicks on the page stop working afterwards.
  */
 export async function expectControlContrast(page: Page, include = 'body', min = 4.5): Promise<void> {
   await install(page);
-  const controls = await page
+  const all = page
     .locator(include)
     .locator('a[href], button, input:not([type=radio], [type=checkbox], [type=hidden]), select, textarea, summary, label:has(input)')
-    .filter({ visible: true })
-    .all();
+    .filter({ visible: true });
+  const found = await all.evaluateAll((elements) => {
+    const looks = new Set<string>();
+    return elements.flatMap((el, index) => {
+      const path: string[] = [];
+      for (let e: Element | null = el; e; e = e.parentElement) path.push(`${e.tagName}.${e.className}`);
+      const inside = [...el.querySelectorAll('*')].map((e) => `${e.tagName}.${e.getAttribute('class')}`);
+      const states = ['aria-pressed', 'aria-selected', 'aria-expanded', 'aria-current'].map((name) => el.getAttribute(name));
+      const { color, backgroundColor } = getComputedStyle(el);
+      const look = [...path, ...inside, ...states, color, backgroundColor, el.matches(':disabled'), window.__contrast!(el)].join('|');
+      if (looks.has(look)) return [];
+      looks.add(look);
+      const box = el.getBoundingClientRect();
+      // Worked out now: the focus pass scrolls the page, and boxes inside it.
+      return [{ index, offScreen: box.bottom + scrollY <= 0 || box.right + scrollX <= 0 }];
+    });
+  });
+  // Marked, because focus can show or hide other controls and so change their order.
+  await all.evaluateAll((elements, picked) => picked.forEach(({ index }) => elements[index]!.setAttribute('data-test-control', String(index))), found);
+  const controls = found.map(({ index, offScreen }) => ({ control: page.locator(`[data-test-control="${index}"]`), offScreen }));
   expect(controls.length, `controls found in ${include}`).toBeGreaterThan(0);
   const low: string[] = [];
   // After a key press, focus set by script shows the keyboard focus style.
   await page.keyboard.press('Tab');
 
   for (const pass of ['focus', 'mouse']) {
-    for (const control of controls) {
-      const { disabled, isLink, isLabel, offScreen } = await control.evaluate((el) => {
-        const box = el.getBoundingClientRect();
-        return {
-          disabled: el.matches(':disabled'),
-          isLink: el.matches('a[href]'),
-          isLabel: el.matches('label'),
-          offScreen: box.bottom + scrollY <= 0 || box.right + scrollX <= 0,
-        };
-      });
+    for (const { control, offScreen } of controls) {
+      const { disabled, isLink, isLabel, noMouse } = await control.evaluate((el) => ({
+        noMouse: getComputedStyle(el).pointerEvents === 'none',
+        disabled: el.matches(':disabled'),
+        isLink: el.matches('a[href]'),
+        isLabel: el.matches('label'),
+      }));
       // A skip link is off screen until it has focus, so the mouse can't reach it.
       if (disabled || (pass === 'focus' ? isLabel : offScreen)) continue;
       for (const link of isLink ? ['new', 'visited'] : ['']) {
@@ -149,6 +173,7 @@ export async function expectControlContrast(page: Page, include = 'body', min = 
         }
         await page.mouse.move(0, 0);
         await check('rest');
+        if (noMouse) continue; // the contents list on a wide screen
         await control.hover({ timeout: 5_000 });
         await check('hover');
         await page.mouse.down();
@@ -172,8 +197,7 @@ export async function expectReadableText(page: Page, include = 'body', min = 7):
       if (!text || !el || el.closest('script, style, .sr-only, .visually-hidden')) continue;
       if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       const size = parseFloat(getComputedStyle(el).fontSize);
-      // Size 0 hides a label that ::after replaces ("Hide details").
-      if (size > 0 && size < 15) found.add(`"${text.slice(0, 40)}" is ${size}px`);
+      if (size < 15) found.add(`"${text.slice(0, 40)}" is ${size}px`);
       if (el.closest('a, button, select, textarea, summary')) continue;
       const ratio = window.__contrast!(el);
       if (ratio < minRatio) found.add(`"${text.slice(0, 40)}" is ${ratio}:1`);

@@ -28,6 +28,8 @@ export interface PriceRange {
 export interface FacilityReviews {
   /** A small home without enough reports yet: reviews, prices and summary are left out. */
   too_few_reports: boolean;
+  /** How many families a small home needs, from config. */
+  min_reports: number;
   /** Newest first. */
   reviews: PublicReview[];
   prices: PriceRange[];
@@ -113,6 +115,7 @@ export async function getFacilityReviews(facilityId: string, beds: number | null
   const tooFew = (beds === null || beds <= max_beds) && row.families < min_reports;
   return {
     too_few_reports: tooFew,
+    min_reports,
     reviews: tooFew ? [] : (JSON.parse(row.reviews) as PublicReview[]),
     prices: tooFew ? [] : (JSON.parse(row.prices) as PriceGroup[]).map(toRange),
     summary: tooFew || row.summary === null ? null : (JSON.parse(row.summary) as FacilityReviews['summary']),

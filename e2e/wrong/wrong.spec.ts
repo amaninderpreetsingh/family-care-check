@@ -37,6 +37,7 @@ for (const { option, path, h1, letter } of problems) {
         return Promise.resolve();
       };
     });
+    await page.waitForLoadState(); // the button's script
     await main.getByRole('button', { name: 'Copy the letter' }).click();
     await expect(main.getByText('Letter copied. Paste it into an email or a document.')).toHaveRole('status');
     const copied = (await page.locator('html').getAttribute('data-copied')) ?? '';

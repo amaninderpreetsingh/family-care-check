@@ -1,10 +1,12 @@
 ---
-// /places/ca: every county and city. Other states: their nursing homes, from Medicare's records only.
+// /places/ca: every county and city. Other states: the cities with nursing homes, from Medicare's records only.
 import ResultsList from '../../../components/search/ResultsList.astro';
+import Alert from '../../../components/ui/Alert.astro';
 import Breadcrumbs from '../../../components/ui/Breadcrumbs.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { getSearchChunk, listCities } from '../../../lib/db/pages';
-import { formatDate } from '../../../lib/facility/freshness';
+import { getFreshness, listCities } from '../../../lib/db/pages';
+import { formatDate, lateSources } from '../../../lib/facility/freshness';
+import type { Source } from '../../../lib/models/pages';
 import { STATE_NAMES } from '../../../lib/search/geo';
 import { breadcrumbs } from '../../../lib/seo/jsonld';
 import '../../../styles/pages/places.css';
@@ -14,12 +16,20 @@ if (!Object.hasOwn(STATE_NAMES, state)) return new Response(null, { status: 404 
 
 const stateName = STATE_NAMES[state]!;
 const inCa = state === 'ca';
-const counties = Map.groupBy(inCa ? await listCities(state) : [], (c) => c.county);
-const chunk = inCa ? null : await getSearchChunk(state);
-const homes = (chunk?.items ?? [])
-  .filter((e) => e.kind === 'snf')
-  .sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
-const cities = Map.groupBy(homes, (e) => e.city);
+const [listed, freshness] = await Promise.all([listCities(state), getFreshness()]);
+// A city we no longer build stays in the database, with no homes.
+const cities = listed.filter((c) => c.facility_count > 0);
+// Counties in California. Elsewhere the first letter, because not every state has counties.
+const groups = inCa
+  ? Map.groupBy(cities, (c) => `${c.county} County`)
+  : Map.groupBy(cities.sort((a, b) => a.name.localeCompare(b.name)), (c) => c.name.charAt(0));
+// Don't keep an empty page for 6 hours.
+if (cities.length === 0) Astro.response.headers.set('Cache-Control', 'no-store');
+
+// Outside California everything is from Medicare.
+const sources = freshness.flatMap(({ source, as_of, ...rest }) => (as_of && (inCa || source === 'cms') ? [{ ...rest, as_of }] : []));
+const dated = (list: { name: string; as_of: string }[]) => list.map((s) => `${s.name}, ${formatDate(s.as_of)}`).join('; ');
+const late = lateSources(sources as unknown as Source[]);
 
 const path = `/places/${state}`;
 const heading = inCa ? 'Find care in California' : `Nursing homes in ${stateName}`;
@@ -34,14 +44,21 @@ const seo = inCa
     <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: stateName }]} />
     <div class="intro">
       <h1>{heading}</h1>
-      {inCa && <p class="lead">Choose a city to see its assisted living and nursing homes, or <a href="/search">search by ZIP code or name</a>.</p>}
+      <p class="lead">Choose a city to see its {inCa && 'assisted living and '}nursing homes, or <a href="/search">search by ZIP code or name</a>.</p>
     </div>
     {!inCa && <ResultsList place={null} outsideState={stateName} />}
+    {
+      late.length > 0 && (
+        <Alert kind="caution" title="Some of this may be out of date">
+          <p>More than 90 days later than expected: {dated(late)}. Call the home to check anything important.</p>
+        </Alert>
+      )
+    }
     <div class="areas">
       {
-        [...counties].map(([county, list]) => (
-          <section class="area" id={county.toLowerCase().replaceAll(' ', '-')}>
-            <h2>{county} County</h2>
+        [...groups].map(([name, list]) => (
+          <section class="area" id={inCa ? name.replace(/ County$/, '').toLowerCase().replaceAll(' ', '-') : undefined}>
+            <h2>{name}</h2>
             <ul>
               {list.map((c) => (
                 <li><a class="tap" href={`${path}/${c.slug}`}>{c.name}</a> <span class="small">{c.facility_count} {c.facility_count === 1 ? 'place' : 'places'}</span></li>
@@ -50,23 +67,8 @@ const seo = inCa
           </section>
         ))
       }
-      {
-        [...cities].map(([city, list]) => (
-          <section class="area">
-            <h2>{city}</h2>
-            <ul>
-              {list.map((e) => (
-                <li>
-                  <a class="tap" href={`/facility/${e.slug}`}>{e.name}</a>
-                  <span class="small area__facts">{e.stars === null ? 'No Medicare stars' : `${e.stars} of 5 Medicare stars`}. {e.headline}.</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
     </div>
-    {!inCa && homes.length === 0 && <p>We don’t have any nursing homes for {stateName} yet.</p>}
-    {chunk && <p class="small">Stars are Medicare’s ratings, not ours. Source: {chunk.sources.map((s) => `${s.name}, ${formatDate(s.as_of)}`).join('; ')}.</p>}
+    {cities.length === 0 && <p>{inCa ? 'We can’t show the cities right now. Please try again later.' : `We don’t have any nursing homes for ${stateName} yet.`}</p>}
+    {!inCa && sources.length > 0 && <p class="small">Source: {dated(sources)}.</p>}
   </div>
 </BaseLayout>

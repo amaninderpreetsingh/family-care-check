@@ -3,7 +3,7 @@ import { beforeAll, expect, test } from 'vitest';
 import Families from '../../../src/components/facility/Families.astro';
 import type { FacilityReviews, PublicReview } from '../../../src/lib/db/reviews-read';
 
-const none: FacilityReviews = { too_few_reports: false, reviews: [], prices: [], summary: null, removed: {}, held: false };
+const none: FacilityReviews = { too_few_reports: false, min_reports: 3, reviews: [], prices: [], summary: null, removed: {}, held: false };
 const review: PublicReview = {
   id: 7,
   relationship: 'family_friend',
@@ -51,8 +51,8 @@ test('an empty page asks for the first review and still has the Google box', asy
 });
 
 test('a small home with too few reports explains why, and never claims there are none', async () => {
-  const html = text(await render({ too_few_reports: true }));
-  expect(html).toContain('In a small home, a review or price could identify a family. We show them after 3 or more families have shared');
+  const html = text(await render({ too_few_reports: true, min_reports: 4 }));
+  expect(html).toContain('In a small home, a review or price could identify a family. We show them after 4 or more families have shared');
   expect(html).not.toContain(FIRST);
   expect(text(await render())).not.toContain('In a small home');
 });

@@ -15,7 +15,5 @@ const { items } = Astro.props;
 </nav>
 
 <script>
-  if (window.matchMedia('(min-width: 60rem)').matches) {
-    document.querySelectorAll<HTMLDetailsElement>('[data-open-desktop]').forEach((d) => (d.open = true));
-  }
+  import '../../scripts/toc.ts';
 </script>

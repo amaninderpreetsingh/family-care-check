@@ -89,7 +89,7 @@ const asOf = [...origins].map(([origin, labels]) => `${labels.join(', ')}: ${ori
       }
     </dl>
     <div class="actions fac-top__actions">
-      <button class="btn btn--primary" type="button" data-compare={slug} data-compare-name={name} aria-pressed="false"><svg class="icon i-plus" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><svg class="icon i-check" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg><span data-compare-label>Add to compare</span></button>
+      <button class="btn btn--primary" type="button" data-compare={slug} data-compare-name={name} aria-pressed="false" disabled><svg class="icon i-plus" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><svg class="icon i-check" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg><span data-compare-label>Add to compare</span></button>
       {phone && <span class="fac-call"><PhoneLink number={phone} label={`Call ${phone}`} /></span>}
       <button class="link-btn quiet-link" type="button" data-dialog="dlg-share"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-share"></use></svg>Share or print</button>
       <p class="trustline"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg><span>{TRUST_LINE}</span></p>

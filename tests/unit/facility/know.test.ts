@@ -53,7 +53,7 @@ test('each of the 3 things has its own tour question and opens its record sectio
 test('5 more questions start closed behind a disclosure', async () => {
   const more = part(await render(), 'details');
   expect(more).not.toMatch(/<details[^>]* open/);
-  expect(text(part(more, 'summary'))).toBe('Show 5 more tour questions');
+  expect(text(part(more, 'summary'))).toBe('Show 5 more tour questions Hide questions');
   expect(more.match(/<li[ >]/g)).toHaveLength(5);
   expect(text(more)).toContain('“Can I see your inspection binder?”');
 });

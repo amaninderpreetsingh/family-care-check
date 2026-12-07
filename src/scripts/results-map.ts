@@ -84,15 +84,17 @@ function start(root: HTMLElement) {
 
   /* ---------- Choosing a pin selects its card and previews it on the map ---------- */
 
-  /** Moves the map if the pin is off its edge or under the preview. */
+  /** Moves the map if the pin is off its edge, or under the preview or the zoom buttons. */
   function keepInView(slug: string) {
     const pin = pins.get(slug);
     if (!pin || !map) return;
     const area = canvas.getBoundingClientRect();
     const box = pin.button.getBoundingClientRect();
     const covered = preview.hidden ? 0 : area.bottom - preview.getBoundingClientRect().top;
+    const zoom = canvas.querySelector('.maplibregl-ctrl-group')?.getBoundingClientRect();
+    const underZoom = zoom !== undefined && box.left < zoom.right && box.top < zoom.bottom;
     const inside =
-      box.left >= area.left && box.right <= area.right && box.top >= area.top && box.bottom <= area.bottom - covered;
+      !underZoom && box.left >= area.left && box.right <= area.right && box.top >= area.top && box.bottom <= area.bottom - covered;
     if (!inside) map.easeTo({ center: pin.marker.getLngLat(), offset: [-pin.marker.getOffset().x, -covered / 2] });
   }
 
@@ -223,6 +225,8 @@ function start(root: HTMLElement) {
         attributionControl: false, // MapPanel shows it, always in full
         dragRotate: false,
         touchPitch: false,
+        // One finger scrolls the page and two move the map, so nobody gets stuck in it.
+        cooperativeGestures: matchMedia('(pointer: coarse)').matches,
       });
     } catch (reason) {
       fail(reason); // no connection, or no WebGL

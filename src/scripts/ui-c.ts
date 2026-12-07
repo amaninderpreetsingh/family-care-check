@@ -5,7 +5,8 @@ import { clearCompare, readCompare, toggleCompare } from './compare-store.ts';
    works, including ones added later: dispatch `fcc:compare` on document after adding them. */
 function syncCompare() {
   const slugs = readCompare();
-  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((b) => {
+  document.querySelectorAll<HTMLButtonElement>('[data-compare]').forEach((b) => {
+    b.disabled = false; // off in the HTML: before this script, a tap would do nothing
     const on = slugs.includes(b.dataset.compare ?? '');
     b.setAttribute('aria-pressed', String(on));
     const label = b.querySelector('[data-compare-label]');

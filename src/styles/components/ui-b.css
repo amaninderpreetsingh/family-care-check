@@ -60,12 +60,9 @@ body:has(.tray.is-shown) .toasts { bottom: 6.5rem; }
 .more > summary:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
 .more__chev { transition: transform var(--motion-duration-quick) var(--motion-ease-out); }
 .more[open] .more__chev { transform: rotate(180deg); }
-.more[open] > summary { font-size: 0; } .more[open] > summary::after { content: "Hide details"; font-size: var(--font-size-body); }
-.more[open] > summary .more__chev { width: 1.25rem; height: 1.25rem; }
+/* One label at a time, so screen readers never hear both. */
+.more[open] > summary > span:first-of-type, .more:not([open]) > summary > span:last-of-type { display: none; }
 .more__body { padding-bottom: var(--space-2); }
-.more > summary[data-hide] { font-size: var(--font-size-body); }
-.more[open] > summary[data-hide] { font-size: 0; }
-.more[open] > summary[data-hide]::after { content: attr(data-hide); }
 
 /* ---- Accordions -------------------------------------------------------- */
 .acc__btn {

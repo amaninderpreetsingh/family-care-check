@@ -12,7 +12,7 @@ export const GET: APIRoute = async () => {
   const names = [
     ...(env.INDEXING === 'facilities' ? [] : ['static', ...((await getCollection('guides')).length > 0 ? ['guides'] : [])]),
     ...numbered('rcfe'),
-    ...(counts['snf-ca'] > 0 ? ['snf-ca'] : []),
+    ...numbered('snf-ca'),
     ...numbered('snf-us'),
     ...numbered('places'),
   ];

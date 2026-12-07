@@ -45,10 +45,10 @@ test('ETL pages: Devonshire shows its 2023 harm finding, and the new Atria licen
   await expectNoHorizontalScroll(page);
 
   await page.goto(`${site}/facility/atria-at-foster-square-foster-city-ca`);
-  await expect(page.getByRole('heading', { name: 'This home’s license changed on 24 July 2026' })).toBeVisible();
+  await expect(page.getByRole('note').getByText('This home’s license changed on 24 July 2026', { exact: true })).toBeVisible();
   await expectNoHorizontalScroll(page);
   await page.screenshot({ path: testInfo.outputPath('atria.png'), fullPage: true });
   await page.getByRole('link', { name: 'See the previous license’s record' }).click();
   await expect(page).toHaveURL(/\/facility\/atria-at-foster-square-foster-city-ca-license-415600980$/);
-  await expect(page.getByRole('heading', { name: 'This license closed on 2 September 2026' })).toBeVisible();
+  await expect(page.getByRole('note').getByText('This license closed on 2 September 2026', { exact: true })).toBeVisible();
 });

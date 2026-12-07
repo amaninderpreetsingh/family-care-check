@@ -18,7 +18,8 @@ const { number, part, heading, hint, me } = question;
 const before = QUESTIONS[index - 1];
 const after = QUESTIONS[index + 1];
 const error = 'error' in question ? question.error : undefined;
-const describedBy = [hint && 'q-hint', error && 'q-error'].filter(Boolean).join(' ') || undefined;
+// plan-form.ts adds q-error while the error shows.
+const describedBy = hint && 'q-hint';
 ---
 
 <div class="wrap page-top">
@@ -57,7 +58,7 @@ const describedBy = [hint && 'q-hint', error && 'q-error'].filter(Boolean).join(
               <label class="label" for="q-first">ZIP code</label>
               <span class="hint" id="q-hint" data-me={me?.hint}>{hint}</span>
               <p class="field-error" id="q-error" hidden>{error}</p>
-              <input class="input input--short" id="q-first" name="zip" inputmode="numeric" autocomplete="postal-code" aria-describedby={describedBy} />
+              <input class="input input--short" id="q-first" name="zip" inputmode="numeric" autocomplete="postal-code" data-describe aria-describedby={describedBy} />
             </div>
           </fieldset>
           <fieldset class="question">
@@ -70,7 +71,7 @@ const describedBy = [hint && 'q-hint', error && 'q-error'].filter(Boolean).join(
           </fieldset>
         </>
       ) : (
-        <fieldset class="question" aria-describedby={describedBy}>
+        <fieldset class="question" data-describe aria-describedby={describedBy}>
           <legend><h1 data-me={me?.heading}>{heading}</h1></legend>
           {hint && <p class="hint" id="q-hint">{hint}</p>}
           {error && <p class="field-error" id="q-error" hidden>{error}</p>}

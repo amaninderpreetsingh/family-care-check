@@ -13,6 +13,9 @@ export const STATE_NAMES: Record<string, string> = {
   wa: 'Washington', wv: 'West Virginia', wi: 'Wisconsin', wy: 'Wyoming',
 };
 
+/** "Reno, Nevada". The District's name already has its city in it. */
+export const cityAndState = (city: string, state: string) => (state.startsWith(`${city}, `) ? state : `${city}, ${state}`);
+
 // Each state from its first 3 ZIP digits up to the next entry. '--' is military mail.
 const ZIP_STARTS = (
   '005ny 006pr 008vi 009pr 010ma 028ri 030nh 039me 050vt 055ma 056vt 060ct 070nj 090-- 100ny 150pa 197de 200dc 201va ' +

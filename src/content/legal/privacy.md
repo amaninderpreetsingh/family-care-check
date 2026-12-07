@@ -41,7 +41,7 @@ sources:
 ## What stays on your device
 
 - **Planner answers, a review you haven’t sent and your hospital list** stay in your browser tab until you close it. To find places, the ZIP code or place names you enter are sent to our site.
-- **Places you picked to compare, text size and colors** stay in your browser until you clear them.
+- **Places you picked to compare, text size and colors** stay in your browser until you clear them. When you open Compare, the list of places is sent to our site.
 - **Read aloud** uses your browser’s own voice. Some browsers send the text to the company that makes them.
 
 We don’t set advertising or tracking cookies.
@@ -79,7 +79,7 @@ We treat every visitor as if they had opted out. We don’t sell your informatio
 | Bill photos | About 30 days at most |
 | Saved care plans | 180 days |
 | Links we email to confirm it’s you | They work for 30 minutes, then we delete them, usually overnight |
-| Reviews, prices, reports and corrections | Until you ask us to delete them, or we no longer need them |
+| Reviews, prices, reports and corrections, and the names and roles of people who reply for a facility | Until you ask us to delete them, or we no longer need them |
 | Your email address | Until you ask us to delete it. We store it encrypted. |
 
 ## When the law makes us share

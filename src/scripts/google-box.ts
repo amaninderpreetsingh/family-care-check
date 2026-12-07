@@ -4,21 +4,26 @@ interface MapsWindow {
   fccMapsReady?: () => void;
 }
 
+const LOAD_MS = 10_000;
+
 const maps = window as unknown as MapsWindow;
 
+let loading: Promise<void> | undefined;
+
 async function loadPlaces(key: string) {
-  if (!maps.google?.maps) {
-    await new Promise<void>((resolve, reject) => {
-      const script = document.createElement('script');
-      maps.fccMapsReady = resolve;
-      script.onerror = () => {
-        script.remove();
-        reject(new Error('Maps JS did not load'));
-      };
-      script.src = `https://maps.googleapis.com/maps/api/js?${new URLSearchParams({ key, v: 'weekly', loading: 'async', callback: 'fccMapsReady' })}`;
-      document.head.append(script);
-    });
-  }
+  // One download at a time: on a slow connection, a second tap waits for the same one.
+  loading ??= new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script');
+    maps.fccMapsReady = resolve;
+    script.onerror = () => {
+      script.remove();
+      loading = undefined;
+      reject(new Error('Maps JS did not load'));
+    };
+    script.src = `https://maps.googleapis.com/maps/api/js?${new URLSearchParams({ key, v: 'weekly', loading: 'async', callback: 'fccMapsReady' })}`;
+    document.head.append(script);
+  });
+  await loading;
   await maps.google?.maps?.importLibrary('places');
 }
 
@@ -39,7 +44,12 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-google-box]')) {
   const { placeId, key } = box.dataset;
   if (!show || !status || !result || !placeId || !key) continue;
 
+  let timer = 0;
+  let tries = 0;
+
   const fail = () => {
+    clearTimeout(timer);
+    tries++; // anything from this try that still arrives is too late
     const hadFocus = result.contains(document.activeElement);
     result.replaceChildren();
     status.textContent = 'Google’s reviews didn’t load. Try again, or see them on Google Maps.';
@@ -53,13 +63,21 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-google-box]')) {
     // Move focus first: hiding the focused button would drop it to the top of the page.
     result.focus({ preventScroll: true });
     show.hidden = true;
+    const current = ++tries;
+    const failed = () => {
+      if (current === tries) fail();
+    };
+    timer = window.setTimeout(failed, LOAD_MS);
     loadPlaces(key).then(() => {
+      if (current !== tries) return;
       const details = placeDetails(placeId);
       details.addEventListener('gmp-load', () => {
+        if (current !== tries) return;
+        clearTimeout(timer);
         status.textContent = '';
       });
-      details.addEventListener('gmp-error', fail);
+      details.addEventListener('gmp-error', failed);
       result.replaceChildren(details);
-    }, fail);
+    }, failed);
   });
 }

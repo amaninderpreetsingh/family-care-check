@@ -82,7 +82,10 @@ function bottomLine({ homes, assisted }: Ranking, stay: Stay): (Node | string)[]
   const line: (Node | string)[] = ['Ask the case manager to ', el('strong', `check ${name} first`), '.'];
   if (headline_kind === 'serious') line.push(` It still has a serious problem on record (${headline}), so ask about it before you agree.`);
   if (first.medicare_warning) line.push(` ${first.medicare_warning}`);
-  if (second && !noMedicare(second)) line.push(` If it has no bed, ask about ${second.facts.card.name} next.`);
+  if (second && !noMedicare(second)) {
+    line.push(` If it has no bed, ask about ${second.facts.card.name} next.`);
+    if (second.medicare_warning) line.push(` ${second.medicare_warning}`);
+  }
   return line;
 }
 
@@ -167,7 +170,9 @@ async function start() {
     return;
   }
 
-  const ranking = rank(loaded.filter((facts) => facts !== null), stay);
+  // An old and a new slug can be the same place.
+  const places = new Map(loaded.filter((facts) => facts !== null).map((facts) => [facts.card.slug, facts]));
+  const ranking = rank([...places.values()], stay);
   slugs.forEach((slug, i) => {
     if (!loaded[i]) ranking.left_out.push({ name: names.find((name) => name.slug === slug)!.raw_name, why: 'we no longer have a record for it.' });
   });

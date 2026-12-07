@@ -57,7 +57,8 @@
 /* Alert */
 .alert { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3) var(--space-4); padding: var(--space-4) var(--space-5); margin: 0 0 var(--space-5); max-width: 48rem; background: var(--color-surface); border: 1px solid var(--color-border); border-left: var(--status-rule-width) solid var(--color-border-strong); border-radius: var(--radius-sm); }
 .alert > .icon { width: 2rem; height: 2rem; }
-.alert h2, .alert h3 { margin: 0 0 var(--space-2); font-size: var(--font-size-h4); color: inherit; }
+.alert h2, .alert h3, .alert p.alert__title { margin: 0 0 var(--space-2); font-size: var(--font-size-h4); color: inherit; }
+.alert p.alert__title { font-family: var(--font-serif); font-weight: var(--font-weight-heading); line-height: var(--line-height-heading); text-wrap: balance; }
 .alert p:last-child, .alert ul:last-child, .alert .btn-row:last-child { margin-bottom: 0; }
 .alert--serious { background: var(--color-serious-bg); color: var(--color-serious-text); border-color: var(--color-serious-border); }
 .alert--serious > .icon { color: var(--color-serious-icon); }

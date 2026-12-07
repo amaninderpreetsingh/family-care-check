@@ -55,7 +55,7 @@ const STAR = '12 2.5 14.9 8.9 21.8 9.6 16.6 14.2 18.1 21 12 17.4 5.9 21 7.4 14.2
               class="score score--sm"
               type="button"
               data-dialog="dlg-score"
-              aria-label={`Quality score ${quality} out of 100, draft. How we score`}
+              aria-label={`${quality} out of 100 Draft score. How we score`}
             >
               <span class="score__num">
                 {quality}
@@ -92,7 +92,7 @@ const STAR = '12 2.5 14.9 8.9 21.8 9.6 16.6 14.2 18.1 21 12 17.4 5.9 21 7.4 14.2
     </div>
     <div class="rcard__foot">
       <a class="btn btn--secondary" href={href}><span>See full record<span class="sr-only">: {name}</span></span></a>
-      <button class="btn btn--ghost" type="button" data-compare={slug} data-compare-name={name} aria-pressed="false">
+      <button class="btn btn--ghost" type="button" data-compare={slug} data-compare-name={name} aria-pressed="false" disabled>
         <svg class="icon i-plus" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg>
         <svg class="icon i-check" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>
         <span><span data-compare-label>Add to compare</span><span class="sr-only">: {name}</span></span>

@@ -6,6 +6,7 @@ test('lists California by county and city, a city’s care, and Nevada nursing h
 
   await page.goto('/places/ca');
   await expect(page.getByRole('heading', { name: 'San Mateo County' })).toBeVisible();
+  await expect(page.getByRole('main')).not.toContainText(/out.of.state/i);
   await expectNoHorizontalScroll(page);
   await page.screenshot({ path: testInfo.outputPath('places-ca.png'), fullPage: true });
   await page.locator('main').getByRole('link', { name: 'Foster City' }).click();
@@ -31,9 +32,14 @@ test('lists California by county and city, a city’s care, and Nevada nursing h
   await page.goto('/places/nv');
   await expect(page.getByRole('heading', { level: 1, name: 'Nursing homes in Nevada' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'We cover assisted living in California only, for now' })).toBeVisible();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Advanced Health Care of Reno' })).toContainText('5 of 5 Medicare stars');
   await expectNoHorizontalScroll(page);
   await page.screenshot({ path: testInfo.outputPath('places-nv.png'), fullPage: true });
+  await page.locator('main').getByRole('link', { name: 'Reno' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Nursing homes near Reno, Nevada' })).toBeVisible();
+  await expect(page.locator('#results')).toContainText('Advanced Health Care of Reno');
+
+  // A state with no homes yet: not kept for 6 hours.
+  expect((await request.get('/places/wy')).headers()['cache-control']).toContain('no-store');
 
   expect((await request.get('/places/zz')).status()).toBe(404);
   expect((await request.get('/places/ca/no-such-city')).status()).toBe(404);

@@ -41,7 +41,5 @@ const toc = [...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, 
 </BaseLayout>
 
 <script>
-  if (window.matchMedia('(min-width: 60rem)').matches) {
-    document.querySelectorAll<HTMLDetailsElement>('[data-open-desktop]').forEach((d) => (d.open = true));
-  }
+  import '../scripts/toc.ts';
 </script>

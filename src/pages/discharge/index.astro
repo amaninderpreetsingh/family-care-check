@@ -18,8 +18,8 @@ export const prerender = true;
     </div>
     <h2>Add the list</h2>
     <div class="cta-row">
-      <button class="btn btn--primary" type="button" id="take-photo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-camera" /></svg>Take a photo of the list</button>
-      <button class="link-btn tap" type="button" id="choose-photo">Choose a saved photo</button>
+      <button class="btn btn--primary" type="button" id="take-photo" data-wait disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-camera" /></svg>Take a photo of the list</button>
+      <button class="link-btn tap" type="button" id="choose-photo" data-wait disabled>Choose a saved photo</button>
     </div>
     <input type="file" id="photo-camera" accept="image/*" capture="environment" hidden />
     <input type="file" id="photo-saved" accept="image/*" hidden />
@@ -42,7 +42,7 @@ export const prerender = true;
           <span class="hint" id="names-hint">Spelling doesn’t need to be perfect.</span>
           <textarea class="textarea" id="names" aria-describedby="names-hint" autocapitalize="words" spellcheck="false" required></textarea>
         </div>
-        <button class="btn btn--secondary" type="submit">Check these names</button>
+        <button class="btn btn--secondary" type="submit" data-wait disabled>Check these names</button>
       </form>
     </details>
 
@@ -68,4 +68,7 @@ export const prerender = true;
 
 <script>
   import '../../scripts/discharge-start.ts';
+
+  // Off until now: an early tap would do nothing, or reload the page and lose the names.
+  document.querySelectorAll<HTMLButtonElement>('[data-wait]').forEach((button) => (button.disabled = false));
 </script>
