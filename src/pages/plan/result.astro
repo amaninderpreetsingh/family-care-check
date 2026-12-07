@@ -1,0 +1,101 @@
+---
+// The care plan. The answers are only in this browser tab, so plan-result.ts fills in the page.
+// With no answers it goes to /plan.
+import PlaceMatches from '../../components/plan/PlaceMatches.astro';
+import Alert from '../../components/ui/Alert.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import CompareTray from '../../components/ui/CompareTray.astro';
+import HowWeScoreDialog from '../../components/ui/HowWeScoreDialog.astro';
+import More from '../../components/ui/More.astro';
+import { PHONES } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/plan-result.css';
+
+export const prerender = true;
+---
+
+<BaseLayout title="Your care plan" robots="noindex" nav="/plan">
+  <noscript>
+    <div class="wrap page-top">
+      <Alert kind="info" title="The care plan needs JavaScript">
+        <p>Turn it on in your browser, or call HICAP for free help: <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a>.</p>
+      </Alert>
+    </div>
+  </noscript>
+
+  <div data-plan="result" hidden>
+    <div class="wrap page-top">
+      <BackLink href="/plan/coverage">Change answers</BackLink>
+      <div class="intro">
+        <h1 data-plan-title>Your care plan</h1>
+        <p class="lead" data-plan-lead></p>
+        <div class="cta-row">
+          <a class="btn btn--primary" href="/plan/print"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print" /></svg>Print or save as PDF</a>
+          <a class="quiet-link" href="/plan/save"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail" /></svg>Save by email</a>
+        </div>
+      </div>
+      <div data-plan-urgent hidden>
+        <Alert kind="info" title="Need care within days?">
+          <p><a href="/urgent">Go to urgent help</a>. It is faster than this plan.</p>
+        </Alert>
+      </div>
+      <section class="panel" aria-labelledby="short-h">
+        <h2 id="short-h">The short version</h2>
+        <ul data-plan-short></ul>
+        <More summary="Show more: who else might help pay" hide="Hide">
+          <ul data-plan-short-more></ul>
+        </More>
+      </section>
+    </div>
+
+    <section class="section section--sun" id="steps" aria-labelledby="steps-h">
+      <div class="wrap">
+        <div class="section__head">
+          <div>
+            <h2 id="steps-h">Your steps</h2>
+            <p><strong data-steps-count role="status"></strong>. Ticks last until you close this tab. <a href="/plan/save">Save by email</a> to keep your plan.</p>
+          </div>
+        </div>
+        <ol class="step-list" data-plan-steps></ol>
+        <p class="small" data-plan-no-va hidden>
+          Not shown: VA Aid and Attendance, because you said they aren't a veteran or a veteran's spouse. <a href="/plan/veteran">Change this answer</a>
+        </p>
+      </div>
+      <template data-step-template>
+        <li>
+          <details class="expander">
+            <summary></summary>
+            <div class="expander__body">
+              <div data-step-body></div>
+              <label class="check step-done"><input type="checkbox" data-step-done /> <span>Mark as done: <span class="step-done__state">Not done yet</span></span></label>
+            </div>
+          </details>
+        </li>
+      </template>
+    </section>
+
+    <PlaceMatches />
+
+    <section class="section section--tight-top" aria-labelledby="more-h">
+      <div class="wrap">
+        <h2 id="more-h">More detail</h2>
+        <details class="expander" id="who-pays">
+          <summary>Who pays for what</summary>
+          <div class="expander__body"><dl class="summary-list" data-plan-pays></dl></div>
+        </details>
+        <details class="expander">
+          <summary>What these answers are based on</summary>
+          <div class="expander__body">
+            <p>Each figure above shows its source and date. Facility records come from the state and Medicare. This is guidance, not a decision about benefits, and not medical or legal advice. <a href="/data-we-use">What we can and can't tell you</a></p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+  <HowWeScoreDialog />
+  <CompareTray />
+</BaseLayout>
+
+<script>
+  import '../../scripts/plan-result.ts';
+</script>

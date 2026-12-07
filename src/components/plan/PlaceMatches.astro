@@ -1,0 +1,84 @@
+---
+// The care plan's best matches. plan-result.ts finds the places and fills in the card template.
+// The page also needs HowWeScoreDialog and CompareTray.
+import FacilityCard from '../ui/FacilityCard.astro';
+import More from '../ui/More.astro';
+import SegControl from '../ui/SegControl.astro';
+
+const blank = {
+  name: '__NAME__',
+  href: '/facility/__SLUG__',
+  slug: '__SLUG__',
+  type_line: '__TYPE__',
+  headline: '__HEADLINE__',
+  headline_kind: '__KIND__' as 'info',
+  number: '__NUMBER__' as unknown as number,
+};
+---
+
+<section class="section" id="places" aria-labelledby="places-h">
+  <div class="wrap">
+    <div class="section__head">
+      <div><h2 id="places-h">Places to start with</h2><p data-places-intro></p></div>
+      <div class="plan-sort" data-places-found hidden>
+        <span class="toolbar__lbl" id="psort-l">Sort by</span>
+        <SegControl
+          id="seg-psort"
+          labelledby="psort-l"
+          options={[{ label: 'Match', key: 'match' }, { label: 'Fit', key: 'fit' }, { label: 'Quality', key: 'quality' }]}
+        />
+      </div>
+    </div>
+    <p class="sr-only" role="status" data-places-status></p>
+    <div class="empty-note" data-places-note hidden>
+      <p data-places-note-text></p>
+      <div class="btn-row">
+        <button class="btn btn--secondary" type="button" data-places-again>Try again</button>
+        <a class="tap" href="/plan/where">Change the place or distance</a>
+        <a class="tap" href="/help-lines">Talk to a free counselor</a>
+      </div>
+    </div>
+    <div class="plan-places" data-places-found hidden>
+      <div class="score-key">
+        <p><strong>How these scores are built:</strong> Match combines Fit (care needed, distance and who pays) with Quality (our draft score from the state's records). Without a Quality score, Match is Fit only. Higher is better. <a href="/how-we-score">How we score</a></p>
+        <p><span data-places-sources></span> <a href="/data-we-use">Where our data comes from</a></p>
+      </div>
+      <ol class="results" data-places-list aria-label="Places"></ol>
+      <div class="cta-row">
+        <a class="btn btn--primary" data-places-compare href="/compare"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-compare" /></svg><span></span></a>
+        <a data-places-all href="/search"></a>
+      </div>
+    </div>
+    <p class="plan-share">Already chose a place? Later, <a href="/share">share your experience</a> to help the next family.</p>
+  </div>
+  <template data-place-template="score">
+    <FacilityCard {...blank}>
+      <Fragment slot="why"><strong>__WHYLABEL__</strong> __WHY__</Fragment>
+      <button slot="score" class="score score--sm" type="button" data-dialog="dlg-score" aria-label="Match __MATCH__ out of 100, draft. How we score">
+        <span class="score__num">__MATCH__<small>out of 100</small></span><span class="score__label">Draft match</span>
+      </button>
+      <More slot="more">
+        <dl class="mfq">
+          <div><dt>Match</dt><dd>__MATCH__</dd></div>
+          <div><dt>Fit</dt><dd>__FIT__</dd></div>
+          <div><dt>Quality</dt><dd>__QUALITY__</dd></div>
+        </dl>
+        <ul data-place-reasons></ul>
+      </More>
+    </FacilityCard>
+  </template>
+  {/* No Quality score, as for every nursing home. A big Match number from Fit alone would look like a rating. */}
+  <template data-place-template="stars">
+    <FacilityCard {...blank} stars={'__STARS__' as unknown as number}>
+      <Fragment slot="why"><strong>__WHYLABEL__</strong> __WHY__</Fragment>
+      <More slot="more">
+        <dl class="mfq">
+          <div><dt>Match</dt><dd>__MATCH__</dd></div>
+          <div><dt>Fit</dt><dd>__FIT__</dd></div>
+          <div><dt>Quality</dt><dd>__QUALITY__</dd></div>
+        </dl>
+        <ul data-place-reasons></ul>
+      </More>
+    </FacilityCard>
+  </template>
+</section>

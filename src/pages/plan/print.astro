@@ -1,0 +1,51 @@
+---
+// The care plan on paper, with nothing folded away. plan-result.ts fills it in.
+import Alert from '../../components/ui/Alert.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import { PHONES, SITE_NAME } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/plan-result.css';
+
+export const prerender = true;
+---
+
+<BaseLayout title="Print your care plan" robots="noindex" nav="/plan">
+  <noscript>
+    <div class="wrap page-top">
+      <Alert kind="info" title="The care plan needs JavaScript">
+        <p>Turn it on in your browser, or call HICAP for free help: <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a>.</p>
+      </Alert>
+    </div>
+  </noscript>
+
+  <div class="wrap page-top" data-plan="print" hidden>
+    <div class="no-print">
+      <BackLink href="/plan/result">Back to the plan</BackLink>
+      <div class="btn-row">
+        <button class="btn btn--primary" type="button" data-print disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print" /></svg>Print or save as PDF</button>
+      </div>
+      <p>This is how the plan looks on paper. In the print window, choose “Save as PDF” to keep a copy.</p>
+    </div>
+    <article class="paper">
+      <h1 data-plan-title>Your care plan</h1>
+      <p><span data-plan-lead></span> Made <span data-plan-date></span> at {SITE_NAME}.</p>
+      <h2>The short version</h2>
+      <ul data-plan-short></ul>
+      <h2>Your steps</h2>
+      <ol class="paper-steps" data-plan-steps></ol>
+      <h2>Places to start with</h2>
+      <p data-places-intro></p>
+      <ul data-places-list></ul>
+      <p class="small" data-places-sources></p>
+      <h2>Who pays for what</h2>
+      <dl class="summary-list" data-plan-pays></dl>
+      <h2>Free help</h2>
+      <p data-plan-help>HICAP (Medicare questions): {PHONES.hicap.number}. Ombudsman CRISISline (24 hours): {PHONES.ombudsman.number}.</p>
+      <p class="small">Scores are our own drafts, not official ratings. Not medical or legal advice. Not paid by facilities.</p>
+    </article>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/plan-result.ts';
+</script>
