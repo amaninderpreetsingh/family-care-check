@@ -1,0 +1,18 @@
+---
+import '../../styles/components/ui-a.css';
+
+interface Props {
+  kind: 'good' | 'caution' | 'serious' | 'info';
+  title: string;
+  heading?: 'h2' | 'h3';
+  /** Only for a message that appears because of something the user just did. */
+  userTriggered?: boolean;
+}
+
+const { kind, title, heading: Heading = 'h2', userTriggered = false } = Astro.props;
+---
+
+<div class={`alert alert--${kind}`} role={userTriggered ? 'alert' : 'note'}>
+  <svg class="icon" aria-hidden="true" focusable="false"><use href={`#i-${kind}`}></use></svg>
+  <div><Heading>{title}</Heading><slot /></div>
+</div>

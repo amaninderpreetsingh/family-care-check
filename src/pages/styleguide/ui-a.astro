@@ -1,0 +1,57 @@
+---
+import Alert from '../../components/ui/Alert.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import PhoneLink from '../../components/ui/PhoneLink.astro';
+import Score from '../../components/ui/Score.astro';
+import SourcedItem from '../../components/ui/SourcedItem.astro';
+import StarsBox from '../../components/ui/StarsBox.astro';
+import StyleguideLayout from '../../layouts/StyleguideLayout.astro';
+---
+
+<StyleguideLayout title="UI components A">
+  <Breadcrumbs
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'San Mateo County' },
+      { label: 'Care near Foster City', href: '/places/ca/foster-city' },
+      { label: 'Example home' },
+    ]}
+  />
+  <BackLink href="/plan" />
+
+  <h2>Badges</h2>
+  <ul class="badges">
+    <li><Badge kind="good">No problems found</Badge></li>
+    <li><Badge kind="caution">Minor problems</Badge></li>
+    <li><Badge kind="serious">Serious problem</Badge></li>
+    <li><Badge kind="info">New license</Badge></li>
+  </ul>
+
+  <h2>Alerts</h2>
+  <Alert kind="good" title="Saved" heading="h3"><p>Your plan is on this device.</p></Alert>
+  <Alert kind="caution" title="This home changed owners" heading="h3"><p>Older records are under the previous license.</p></Alert>
+  <Alert kind="serious" title="In danger now?" heading="h3"><p class="phone-line"><PhoneLink number="911" label="Call 911" /></p></Alert>
+  <Alert kind="info" title="Free help" heading="h3"><p class="phone-line"><PhoneLink number="1-800-434-0222" /><span>HICAP, free</span></p></Alert>
+
+  <h2>Scores</h2>
+  <p>These open the score dialog on real pages.</p>
+  <Score value={78} />
+  <Score value={78} size="sm" />
+  <Score value={84} label="Match" parts={[{ label: 'Quality', value: 78 }, { label: 'Fit', value: 90 }]} />
+  <Score value={78} link={false} />
+  <Score value={null} />
+  <Score value={null} size="sm" />
+  <StarsBox stars={3} />
+  <StarsBox stars={null} />
+
+  <h2>Sourced item</h2>
+  <SourcedItem
+    plain="Example: the kitchen had no cleaning log."
+    quotes={[{ text: 'Example quote: there was no cleaning log for the stove.' }]}
+    sourceUrl="https://www.medicare.gov/care-compare/"
+    facility="example-home"
+    item="example-1"
+  />
+</StyleguideLayout>

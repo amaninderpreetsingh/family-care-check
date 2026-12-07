@@ -1,0 +1,28 @@
+---
+import '../../styles/components/ui-a.css';
+
+interface Props {
+  /** Home first, this page last. Phones show only the one before last, so give it an href. */
+  items: { label: string; href?: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {
+      items.map(({ label, href }, i) => (
+        <li>
+          {i === items.length - 1 ? (
+            <span aria-current="page">{label}</span>
+          ) : href ? (
+            <a href={href}>{label}</a>
+          ) : (
+            <span>{label}</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

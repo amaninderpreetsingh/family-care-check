@@ -1,0 +1,16 @@
+---
+import '../../styles/components/ui-a.css';
+
+interface Props {
+  number: string;
+  /** Link text, when it isn't the number itself. */
+  label?: string;
+}
+
+const { number, label = number } = Astro.props;
+const digits = number.replace(/\D/g, '');
+// Short codes (911, 211) dial as they are. Digits after the first 10 are an extension.
+const tel = digits.length < 10 ? digits : `+1${digits.replace(/^1/, '').slice(0, 10)}`;
+---
+
+<a href={`tel:${tel}`}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>{label}</a>

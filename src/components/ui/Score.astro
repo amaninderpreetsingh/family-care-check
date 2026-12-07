@@ -1,0 +1,41 @@
+---
+// Our draft score. The page must include the dlg-score dialog unless `link` is false.
+import '../../styles/components/ui-a.css';
+
+interface Props {
+  /** null: not enough data to score. */
+  value: number | null;
+  label?: 'Quality score' | 'Match';
+  size?: 'sm';
+  parts?: { label: string; value: number }[];
+  link?: boolean;
+}
+
+const { value, label = 'Quality score', size, parts = [], link = true } = Astro.props;
+const small = size === 'sm';
+---
+
+{
+  value === null ? (
+    <div class:list={['score score--static score--empty', small && 'score--sm']} role="group" aria-label="Not enough data to score">
+      <span class="score__num">No score</span>
+      <span class="score__label">Not enough data to score</span>
+    </div>
+  ) : (
+    <div class:list={['score', small && 'score--sm', !link && 'score--static']} role="group" aria-label={`${label} ${value} out of 100, draft`}>
+      <span class="score__num">{value}<small>out of 100</small></span>
+      {small ? (
+        <span class="score__label">{label === 'Match' ? 'Draft match' : 'Draft score'}</span>
+      ) : (
+        <span class="score__label">{label} <span class="draft">Draft</span></span>
+      )}
+      {parts.length > 0 && (
+        <span class="score__parts">
+          {parts.map((p) => <span>{p.label} <strong>{p.value}</strong></span>)}
+        </span>
+      )}
+      {link && !small && <span class="score__how" aria-hidden="true">How we score</span>}
+      {link && <button class="score__btn" type="button" data-dialog="dlg-score" aria-label="How we score" />}
+    </div>
+  )
+}

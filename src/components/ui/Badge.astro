@@ -1,0 +1,11 @@
+---
+import '../../styles/components/ui-a.css';
+
+interface Props {
+  kind: 'good' | 'caution' | 'serious' | 'info';
+}
+
+const { kind } = Astro.props;
+---
+
+<span class={`badge badge--${kind}`}><svg class="icon" aria-hidden="true" focusable="false"><use href={`#i-${kind}`}></use></svg><slot /></span>

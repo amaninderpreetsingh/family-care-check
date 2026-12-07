@@ -1,0 +1,11 @@
+---
+import '../../styles/components/ui-a.css';
+
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a class="back-link" href={href}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg><slot>Back</slot></a>

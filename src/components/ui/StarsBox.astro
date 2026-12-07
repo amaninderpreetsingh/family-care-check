@@ -1,0 +1,32 @@
+---
+// Medicare's stars, for a nursing home without our score.
+import '../../styles/components/ui-a.css';
+
+interface Props {
+  /** null: Medicare hasn't rated it. */
+  stars: number | null;
+}
+
+const { stars } = Astro.props;
+const points = '12 2.5 14.9 8.9 21.8 9.6 16.6 14.2 18.1 21 12 17.4 5.9 21 7.4 14.2 2.2 9.6 9.1 8.9';
+---
+
+<p class="stars-box">
+  {
+    stars === null ? (
+      <span class="stars-box__n">No Medicare stars</span>
+    ) : (
+      <>
+        <span class="stars-box__row">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <svg class:list={['stars-box__s', n <= stars && 'is-on']} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <polygon points={points} />
+            </svg>
+          ))}
+        </span>
+        <span class="stars-box__n"><strong>{stars} of 5</strong> Medicare stars</span>
+      </>
+    )
+  }
+  <span class="stars-box__none">No score yet</span>
+</p>

@@ -1,0 +1,26 @@
+---
+// Our plain-English summary of one record, with the words it came from.
+import '../../styles/components/ui-a.css';
+
+interface Props {
+  plain: string;
+  /** Shown exactly as given: never trim, shorten or fix a quote. */
+  quotes: { text: string }[];
+  sourceUrl: string;
+  /** Facility slug and record item id, for the error form. */
+  facility: string;
+  item: string;
+}
+
+const { plain, quotes, sourceUrl, facility, item } = Astro.props;
+const errorUrl = `/correction?${new URLSearchParams({ f: facility, item })}`;
+---
+
+<div class="sourced">
+  <p class="sourced__plain">{plain}</p>
+  {quotes.map((q) => <blockquote class="sourced__quote">“{q.text}”</blockquote>)}
+  <p class="sourced__links">
+    <a href={sourceUrl}>Read the original</a>
+    <a href={errorUrl}>Report an error</a>
+  </p>
+</div>
