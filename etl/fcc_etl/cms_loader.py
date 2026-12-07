@@ -235,8 +235,9 @@ def load_release(
     as_of = None
     try:
         with zipfile.ZipFile(file) as archive:
-            members = _members(archive)
-            for dataset in HISTORY if history_only else FILES:
+            datasets = HISTORY if history_only else FILES
+            members = _members(archive, datasets)
+            for dataset in datasets:
                 if dataset not in members:
                     loaded.missing.append(dataset)
                     continue
@@ -265,14 +266,15 @@ def load_release(
     return loaded
 
 
-def _members(archive: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]:
+def _members(archive: zipfile.ZipFile, datasets: Iterable[str]) -> dict[str, zipfile.ZipInfo]:
+    """The file for each dataset. Others are ignored: the 2019-08-09 ZIP has two SNF VBP Aggregate files."""
     members = {}
     for info in archive.infolist():
         name = info.filename.rpartition("/")[2]
         # The July 2026 ZIP was made on a Mac: each file has a "._" twin that isn't a CSV.
         if name.startswith("._") or not name.lower().endswith(".csv"):
             continue
-        dataset = next((d for d, pattern in FILES.items() if re.search(pattern, name, re.IGNORECASE)), None)
+        dataset = next((d for d in datasets if re.search(FILES[d], name, re.IGNORECASE)), None)
         if dataset in members:
             raise ValueError(f"two files for {dataset}: {members[dataset].filename}, {info.filename}")
         if dataset:
