@@ -1,0 +1,90 @@
+---
+// /compare?f=slug,slug: up to 4 places side by side. The compare tray links here.
+import CompareTable from '../components/compare/CompareTable.astro';
+import Alert from '../components/ui/Alert.astro';
+import BackLink from '../components/ui/BackLink.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getFacilityBySlug } from '../lib/db/pages';
+import { formatDate, lateSources } from '../lib/facility/freshness';
+import type { FacilityPage, Source } from '../lib/models/pages';
+import { COMPARE_MAX } from '../scripts/compare-store';
+import '../styles/pages/compare.css';
+
+async function load(slug: string): Promise<FacilityPage | null> {
+  let result = await getFacilityBySlug(slug);
+  if (result?.found === 'alias') result = await getFacilityBySlug(result.slug);
+  return result?.found === 'page' ? result.page : null;
+}
+
+const asked = [...new Set(Astro.url.searchParams.getAll('f').join(',').split(','))].filter((s) => /^[a-z0-9-]+$/.test(s));
+const loaded = await Promise.all(asked.slice(0, COMPARE_MAX).map(load));
+const missing = loaded.filter((p) => p === null).length;
+// An old address and the current one can be the same place.
+const places = [...new Map(loaded.flatMap((p) => (p ? [[p.slug, p] as const] : []))).values()];
+
+const [first] = places;
+const count = `${places.length} ${places.length === 1 ? 'place' : 'places'}`;
+const cities = new Intl.ListFormat('en-US').format(new Set(places.map((p) => p.address.city)));
+const hasSnf = places.some((p) => p.kind === 'snf');
+const hasRcfe = places.some((p) => p.kind === 'rcfe');
+const nursing = places.length === 1 ? 'Nursing home' : 'Nursing homes';
+const kinds = !hasSnf ? 'Assisted living' : hasRcfe ? 'Nursing homes and assisted living' : nursing;
+const results = first ? `/search?${new URLSearchParams({ q: `${first.address.city}, ${first.state.toUpperCase()}` })}` : '/';
+const sources = places.flatMap((p) => p.sources);
+const dated = (list: Source[]) => [...new Set(list.map((s) => `${s.name}, ${formatDate(s.as_of)}`))].join('; ');
+const late = lateSources(sources);
+const open = places.find((p) => p.status !== 'closed');
+---
+
+<BaseLayout title={first ? `Compare ${count}` : 'Compare places'} robots="noindex">
+  <div class="wrap page-top">
+    {
+      first ? (
+        <>
+          <BackLink href={results}>Back to results</BackLink>
+          <div class="intro">
+            <h1>Comparing {count}</h1>
+            <p class="lead">{kinds} in {cities}.</p>
+          </div>
+          {asked.length > COMPARE_MAX && <p>You can compare up to {COMPARE_MAX} places, so we’re showing the first {COMPARE_MAX}.</p>}
+          {missing > 0 && <p>We couldn’t find {missing} of the places in this link.</p>}
+          <div class="btn-row">
+            <button class="btn btn--primary" type="button" data-print><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print" /></svg>Print this comparison</button>
+            <a href={results}>Change places</a>
+          </div>
+          {late.length > 0 && (
+            <Alert kind="caution" title="Some of this may be out of date">
+              <p>More than 90 days later than expected: {dated(late)}. Call the home to check anything important.</p>
+            </Alert>
+          )}
+          {places.length > 1 && <p class="compare-hint muted">Swipe the table sideways to see all {places.length}.</p>}
+          <div class="score-key">
+            {hasRcfe && <p><strong>Draft quality score, out of 100:</strong> ours, for assisted living, built from each place’s citations, upheld complaints and fines. It isn’t an average, and higher is always better. <a href="/how-we-score">How we score</a></p>}
+            {hasSnf && <p><strong>Medicare stars:</strong> Medicare’s own rating of nursing homes, out of 5.{hasRcfe && ' Stars and our score measure different things, so don’t compare one with the other.'}</p>}
+            <p>Everything here is from public records. <a href="/data-we-use">Where our data comes from</a></p>
+          </div>
+          <CompareTable places={places} />
+          <p class="small">Sources: {dated(sources)}. {hasRcfe && 'Scores are our own draft opinion, not official ratings. '}{places.some((p) => p.small_home) && 'Small homes get fewer state visits, so fewer records doesn’t always mean better care. '}Each place’s records can start on a different date.</p>
+          {open && (
+            <section class="panel" aria-labelledby="next-h">
+              <h2 id="next-h">Next step</h2>
+              <p>Call each {places.some((p) => p.status === 'closed') && 'open '}place. Ask whether a room is open, what the care you need costs there, and for the <a href={`/facility/${open.slug}#price`}>{open.cost.ask_items.length} price items in writing</a>.</p>
+            </section>
+          )}
+        </>
+      ) : (
+        <>
+          <div class="intro">
+            <h1>No places to compare yet</h1>
+            <p class="lead">{missing > 0 ? 'We couldn’t find the places in this link.' : `Search for a city or ZIP code, then choose “Add to compare” on up to ${COMPARE_MAX} places.`}</p>
+          </div>
+          <div class="btn-row"><a class="btn btn--primary" href={results}>Find places</a></div>
+        </>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>

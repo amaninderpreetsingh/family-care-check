@@ -1,0 +1,300 @@
+---
+// Up to 4 places side by side: the main rows, then the rest behind "Show 6 more rows".
+// Counts come from the state's and Medicare's data, never from AI summaries.
+import { formatDate } from '../../lib/facility/freshness';
+import type { FacilityPage, Finding, Fine } from '../../lib/models/pages';
+import '../../styles/components/ui-a.css';
+import '../../styles/pages/compare.css';
+import Badge from '../ui/Badge.astro';
+import More from '../ui/More.astro';
+import PhoneLink from '../ui/PhoneLink.astro';
+
+interface Props {
+  places: FacilityPage[];
+}
+
+const { places } = Astro.props;
+
+interface Cell {
+  badge?: { kind: 'good' | 'caution' | 'serious' | 'info'; text: string };
+  /** Shown in bold before the text. */
+  number?: number;
+  draft?: boolean;
+  text?: string[];
+  phone?: string;
+}
+
+const NOT_HERE: Cell = { badge: { kind: 'info', text: 'Not available here yet' } };
+const ASK = 'Not known. Ask the home.';
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', trailingZeroDisplay: 'stripIfInteger' });
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const monthYear = (date: string) => formatDate(date).replace(/^\d+ /, '');
+
+function since(what: string, { coverage }: FacilityPage, ...ids: string[]): string[] {
+  const start = coverage.filter((c) => ids.includes(c.source)).map((c) => c.since).sort()[0];
+  return start ? [`${what} since ${monthYear(start)}.`] : [];
+}
+
+function status({ status: s, owner_change }: FacilityPage): Cell['badge'] | null {
+  if (s === 'closed') return { kind: 'serious', text: owner_change?.role === 'previous' ? 'License closed' : 'Closed' };
+  if (s === 'probation') return { kind: 'serious', text: 'On probation with the state' };
+  return s === 'pending' ? { kind: 'caution', text: 'Not licensed yet' } : null;
+}
+
+function score({ kind, score: s }: FacilityPage): Cell {
+  if (s.status === 'scored') return { number: s.quality, text: ['out of 100'], draft: true };
+  return { text: [kind === 'snf' ? 'No score yet' : 'Not enough data to score'] };
+}
+
+function stars({ kind, stars: s }: FacilityPage): Cell {
+  if (kind === 'rcfe') return { text: ['Not rated. Medicare rates nursing homes only.'] };
+  return s?.overall ? { number: s.overall, text: ['of 5'] } : { text: ['No Medicare stars'] };
+}
+
+function size({ kind, capacity, small_home }: FacilityPage): Cell {
+  if (capacity === null) return { text: [ASK] };
+  return { text: [plural(capacity, kind === 'snf' || small_home ? 'bed' : 'resident')] };
+}
+
+function memory({ care, card }: FacilityPage): Cell {
+  const listed = care ? care.dementia : card.flags.memory;
+  if (listed === null) return { badge: { kind: 'info', text: 'Not known' }, text: ['Ask the home.'] };
+  if (!listed) return { badge: { kind: 'caution', text: 'Not listed' }, text: ['Ask the home.'] };
+  return { badge: { kind: 'good', text: 'Yes' }, text: care?.note ? [care.note] : [] };
+}
+
+/**
+ * Each license an assisted-living page covers: its own, and the one before an owner change.
+ * Same rule as RcfeComplaints and RcfeReports: the higher of the state's count and the published
+ * reports, so a home never looks cleaner than either says. null means we don't know.
+ */
+function licenses({ ids, owner_change: change, record }: FacilityPage) {
+  const own = ids.cdss_license ?? record.citations?.license;
+  const previous = change && (change.role === 'new' ? change.other_license : own);
+  const all = new Set([own, previous ?? own, ...record.rcfe_reports.map((r) => r.license)]);
+  return [...all].flatMap((license) => {
+    if (!license) return [];
+    const counts = [record.citations, change?.other_citations].find((c) => c?.license === license);
+    const reports = record.rcfe_reports.filter((r) => r.license === license);
+    const items = reports.flatMap((r) => r.items);
+    const decided = items.filter((i) => i.outcome !== null);
+    // A report we haven't read can't show there were no citations.
+    const allRead = reports.length > 0 && reports.every((r) => r.items.length > 0);
+    const higher = (count: number | null | undefined, listed: number, sure: boolean) =>
+      typeof count === 'number' || listed > 0 || sure ? Math.max(count ?? 0, listed) : null;
+    const allegations = higher(counts?.allegations, decided.length, false);
+    return [{
+      prefix: !change ? '' : license === previous ? 'Previous license: ' : 'Current license: ',
+      allegations,
+      upheld: higher(counts?.upheld, decided.filter((i) => i.outcome === 'upheld').length, allegations === decided.length),
+      typeA: higher(counts?.type_a, items.filter((i) => i.citation === 'type_a').length, allRead),
+      typeB: higher(counts?.type_b, items.filter((i) => i.citation === 'type_b').length, allRead),
+      fined: reports.filter((r) => r.fine_amount).length,
+    }];
+  });
+}
+
+function complaints(p: FacilityPage): Cell {
+  const list = p.kind === 'rcfe' ? licenses(p) : [];
+  if (list.every((l) => l.allegations === null)) return NOT_HERE;
+  const window = since('Records', p, 'cdss');
+  if (list.every((l) => l.allegations === 0)) return { badge: { kind: 'good', text: 'None listed' }, text: window };
+  const text = list.map(({ prefix, allegations, upheld }) => {
+    if (allegations === null) return `${prefix}not available here yet.`;
+    if (allegations === 0) return `${prefix}none listed.`;
+    return `${prefix}${plural(allegations, 'allegation')}${upheld === null ? '' : `, ${upheld} upheld`}.`;
+  });
+  const upheld = list.reduce((sum, l) => sum + (l.upheld ?? 0), 0);
+  const badge: Cell['badge'] =
+    upheld > 0 ? { kind: 'caution', text: `${upheld} upheld` }
+    : { kind: 'info', text: list.every((l) => l.upheld === 0) ? 'None upheld' : 'See the record' };
+  return { badge, text: [...text, ...window] };
+}
+
+interface Found {
+  /** null: we don't have enough of the record to say. */
+  tone: 'good' | 'caution' | 'serious' | null;
+  good: string;
+  text: string[];
+}
+
+function foundRcfe(p: FacilityPage): Found {
+  const list = licenses(p);
+  const any = (key: 'typeA' | 'typeB' | 'fined') => list.some((l) => (l[key] ?? 0) > 0);
+  const known = list.length > 0 && list.every((l) => l.typeA !== null && l.typeB !== null);
+  const tone = any('typeA') ? 'serious' : any('typeB') || any('fined') ? 'caution' : known ? 'good' : null;
+  const text = list.flatMap(({ prefix, typeA, typeB, fined }) => {
+    const citations =
+      typeA || typeB ? `${[typeA !== null && `${typeA} serious (Type A)`, typeB !== null && `${typeB} Type B`].filter(Boolean).join(', ')} citations.`
+      : typeA === null || typeB === null ? 'not available here yet.'
+      : 'no citations listed.';
+    return [prefix + citations, ...(fined ? [`Fined at ${plural(fined, 'visit')}.`] : [])];
+  });
+  return { tone, good: 'No citations listed', text: [...(tone === 'good' || tone === null ? [] : text), ...since('Records', p, 'cdss')] };
+}
+
+function tally(fines: Fine[], source: Fine['source'], name: string): string[] {
+  const list = fines.filter((f) => f.source === source);
+  const money = list.filter((f) => f.kind === 'fine');
+  const denials = list.length - money.length;
+  return [
+    ...(money.length ? [`${name}: ${plural(money.length, 'fine')}, ${usd.format(money.reduce((sum, f) => sum + (f.amount ?? 0), 0))}.`] : []),
+    ...(denials ? [`${name}: ${plural(denials, 'payment denial')}.`] : []),
+  ];
+}
+
+const isHarm = (f: Finding) => f.severity !== null && f.severity >= 'G';
+
+function foundSnf(p: FacilityPage): Found {
+  const { inspections, fines } = p.record;
+  const harm = inspections.flatMap((i) => i.findings.filter(isHarm).map((f) => ({ severity: f.severity!, year: i.date.slice(0, 4) })));
+  // J to L mean immediate danger, which isn't always harm.
+  const what = harm.some((h) => h.severity >= 'J') ? 'harm or danger finding' : 'harm finding';
+  const years = [...new Set(harm.map((h) => h.year))].sort().join(', ');
+  // State findings carry no harm level, so only graded federal ones can show there was none.
+  const federal = inspections.filter((i) => i.type !== 'state');
+  const graded = federal.length > 0 && federal.every((i) => i.findings.every((f) => f.severity !== null));
+  const severe = harm.length > 0 || fines.some((f) => f.class === 'AA' || f.class === 'A');
+  return {
+    tone: severe ? 'serious' : fines.length > 0 ? 'caution' : graded ? 'good' : null,
+    good: 'No federal harm findings',
+    text: [
+      ...(harm.length ? [`${plural(harm.length, what)} (${years}).`] : []),
+      ...tally(fines, 'state', 'State'),
+      ...tally(fines, 'federal', 'Federal'),
+      // State fines go back further than inspections do.
+      ...since('Inspections', p, 'cms', 'cms_archive'),
+      ...since(fines.some((f) => f.source === 'state') ? 'State fine records' : 'No state fines listed', p, 'cdph'),
+    ],
+  };
+}
+
+function serious(p: FacilityPage): Cell {
+  const { tone, good, text } = p.kind === 'rcfe' ? foundRcfe(p) : foundSnf(p);
+  // The search card's headline can know about something worse than the counts do.
+  const { headline, headline_kind: kind } = p.card;
+  const warning = kind === 'serious' || kind === 'caution';
+  const lines = [...(warning ? [`${headline}.`] : []), ...text];
+  if (tone === 'serious' || kind === 'serious') return { badge: { kind: 'serious', text: 'Serious problem' }, text: lines };
+  if (tone === 'caution') return { badge: { kind: 'caution', text: 'Some problems' }, text: lines };
+  if (warning) return { badge: { kind: 'caution', text: 'Check the record' }, text: lines };
+  return tone === 'good' ? { badge: { kind: 'good', text: good }, text: lines } : NOT_HERE;
+}
+
+function hospice({ care, card }: FacilityPage): Cell {
+  const allowed = care ? care.hospice : card.flags.hospice;
+  if (allowed === null) return { text: [ASK] };
+  if (!allowed) return { text: ['Not listed'] };
+  return { text: [allowed === true ? 'Yes' : `Up to ${allowed}`] };
+}
+
+function ownerChange({ kind, owner_change: change }: FacilityPage): Cell {
+  if (!change) return { text: [kind === 'rcfe' ? 'None on record' : 'Not available here yet'] };
+  return { text: [`${change.role === 'new' ? 'New license' : 'Replaced by a new license'}, ${monthYear(change.date)}`] };
+}
+
+function price({ cost }: FacilityPage): Cell {
+  const ask = `Ask for the ${cost.ask_items.length} price items.`;
+  if (!cost.listed_charge) return { text: [`Not public. ${ask}`] };
+  const { amount, year } = cost.listed_charge;
+  return { text: [`Listed charge, ${year}: ${usd.format(amount)} a day. Not the price anyone pays.`, ask] };
+}
+
+function staffing({ kind, record }: FacilityPage): Cell {
+  if (kind === 'rcfe') return { text: ['Not reported for assisted living'] };
+  const total = record.staffing?.rows.find((r) => r.label === 'Total nursing' && r.value !== null);
+  if (!total) return { text: ['Not available'] };
+  return { text: [`${total.display} nursing ${total.unit}, ${total.period}. From payroll, not a head count.`] };
+}
+
+const anySnf = places.some((p) => p.kind === 'snf');
+const tables: { caption: string; rows: [label: string, cell: (p: FacilityPage) => Cell][] }[] = [
+  {
+    caption: `${new Intl.ListFormat('en-US').format(places.map((p) => p.name))}, side by side`,
+    rows: [
+      ['Draft quality score', score],
+      ...(anySnf ? [['Medicare stars', stars] as [string, typeof stars]] : []),
+      ['Size', size],
+      ['Memory care', memory],
+      ['Complaints', complaints],
+      ['Serious findings', serious],
+    ],
+  },
+  {
+    caption: 'More rows: hospice, owner change, licensed since, price, staffing, phone',
+    rows: [
+      ['Hospice', hospice],
+      ['Owner change', ownerChange],
+      ['Licensed since', ({ license }) => ({ text: [license?.licensed_on?.slice(0, 4) ?? 'Not available'] })],
+      ['Price', price],
+      ['Staffing', staffing],
+      ['Phone', ({ phone }) => (phone ? { phone } : { text: ['Not listed'] })],
+    ],
+  },
+];
+const without = (slug: string) => places.map((p) => p.slug).filter((s) => s !== slug).join(',');
+---
+
+{
+  tables.map(({ caption, rows }, i) => {
+    const table = (
+      <div class="compare-scroll" tabindex="0" role="region" aria-label={`${caption}, scrolls sideways`}>
+        <table class="compare-table">
+          <caption class="visually-hidden">{caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="visually-hidden">Topic</span></th>
+              {places.map((p) => {
+                const badge = status(p);
+                return (
+                  <th scope="col">
+                    <div class="compare-cell">
+                      <h2><a href={`/facility/${p.slug}`}>{p.name}</a></h2>
+                      <span class="muted">{p.address.street}, {p.address.city}</span>
+                      {badge && <p class="compare-status"><Badge kind={badge.kind}>{badge.text}</Badge></p>}
+                      {i === 0 && (
+                        <form class="compare-remove no-print" action="/compare" data-compare-remove={p.slug} data-name={p.name}>
+                          <input type="hidden" name="f" value={without(p.slug)} />
+                          <button class="link-btn" type="submit"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close" /></svg><span>Remove<span class="visually-hidden"> {p.name}</span></span></button>
+                        </form>
+                      )}
+                    </div>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, cell]) => (
+              <tr>
+                <th scope="row">{label}</th>
+                {places.map(cell).map(({ badge, number, draft, text = [], phone }) => (
+                  <td>
+                    <div class="compare-cell">
+                      {badge && <Badge kind={badge.kind}>{badge.text}</Badge>}
+                      {number === undefined ? text.map((line) => <p>{line}</p>) : <p><strong>{number}</strong> {text.join(' ')}{draft && <span class="draft">Draft</span>}</p>}
+                      {phone && <p class="phone-line"><PhoneLink number={phone} /></p>}
+                    </div>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+    return i === 0 ? table : <More summary="Show 6 more rows: hospice, owner change, price, staffing, phone" hide="Hide the extra rows">{table}</More>;
+  })
+}
+
+<script>
+  import { readCompare, toggleCompare } from '../../scripts/compare-store.ts';
+
+  // The form itself loads the page without the place. This takes it off the saved picks too.
+  document.querySelectorAll<HTMLFormElement>('[data-compare-remove]').forEach((form) => {
+    form.addEventListener('submit', () => {
+      const { compareRemove: slug = '', name = '' } = form.dataset;
+      if (readCompare().includes(slug)) toggleCompare(slug, name);
+    });
+  });
+</script>
