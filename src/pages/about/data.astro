@@ -1,0 +1,56 @@
+---
+// The ETL's user agent links here. Keep the facts in step with etl/fcc_etl/config.py, http.py and robots.py.
+import BackLink from '../../components/ui/BackLink.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/info.css';
+
+export const prerender = true;
+
+/** Our public address. Change it only here. */
+export const CONTACT_EMAIL = 'data@familycarecheck.com';
+
+const ROBOTS = `User-agent: FamilyCareCheck-DataBot
+User-agent: FamilyCareCheck-User
+Disallow: /`;
+---
+
+<BaseLayout title="Our bots" description="What FamilyCareCheck-DataBot and FamilyCareCheck-User do, how to block them, and how to reach us." canonical="/about/data">
+  <div class="wrap page-top">
+    <BackLink href="/about">About us</BackLink>
+    <div class="intro">
+      <h1>Our bots</h1>
+      <p class="lead">For people who run websites: what our software downloads, how it behaves and how to stop it.</p>
+    </div>
+    <div class="content">
+      <h2 id="names">Their names</h2>
+      <dl class="summary-list">
+        <div>
+          <dt>FamilyCareCheck-DataBot</dt>
+          <dd>
+            <p>Downloads public records about nursing homes and assisted living from government websites, on a schedule. Its full user agent is:</p>
+            <p><code>FamilyCareCheck-DataBot/1.0 (+https://familycarecheck.com/about/data)</code></p>
+          </dd>
+        </div>
+        <div>
+          <dt>FamilyCareCheck-User</dt>
+          <dd><p>Reserved for opening a web page because a visitor to our site asked for it. We don’t use it today.</p></dd>
+        </div>
+      </dl>
+
+      <h2 id="behavior">How they behave</h2>
+      <ul>
+        <li>They follow robots.txt, including Crawl-delay.</li>
+        <li>They make one request at a time to each site, at least 1 second apart.</li>
+        <li>They slow down when a site has errors, and wait when it sends Retry-After.</li>
+        <li>They don’t log in, solve CAPTCHAs, get around blocks or pretend to be a person’s browser.</li>
+      </ul>
+
+      <h2 id="block">How to block them</h2>
+      <p>Add this to your robots.txt:</p>
+      <pre><code>{ROBOTS}</code></pre>
+
+      <h2 id="contact">Contact us</h2>
+      <p>If our bot is causing a problem, or you have a question about our data, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Please include your website’s address and the time of the requests.</p>
+    </div>
+  </div>
+</BaseLayout>

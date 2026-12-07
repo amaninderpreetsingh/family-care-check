@@ -1,0 +1,180 @@
+---
+// Rendered on request, because the source dates are live. The claims follow data_coverage.md.
+import BackLink from '../components/ui/BackLink.astro';
+import More from '../components/ui/More.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getFreshness } from '../lib/db/pages';
+import { formatDate } from '../lib/facility/freshness';
+import type { SourceFreshness } from '../lib/models/pages';
+import { article } from '../lib/seo/jsonld';
+import '../styles/pages/info.css';
+
+const UPDATED = '2026-12-07';
+const contents = [
+  ['nh', 'Nursing homes'],
+  ['al', 'Assisted living'],
+  ['outside', 'Outside California'],
+  ['pay', 'Paying for care'],
+  ['ours', 'What we make ourselves'],
+  ['reviews', 'Reviews'],
+  ['dates', 'How recent our data is'],
+  ['rules', 'Our rules'],
+];
+
+// The rest of the page is still useful without the dates, but that copy must not be cached.
+const sources = await getFreshness().catch((): SourceFreshness[] => {
+  console.error('data-we-use: the source dates failed to load');
+  return [];
+});
+if (sources.length === 0) Astro.response.headers.set('Cache-Control', 'no-store');
+const checked = sources.map((s) => s.last_checked_at).sort().at(-1);
+---
+
+<BaseLayout
+  title="What we can and can’t tell you"
+  description="What public records show about nursing homes and assisted living in California, what they don’t, and how recent our data is."
+  canonical="/data-we-use"
+  jsonLd={[article({ headline: 'What we can and can’t tell you', path: '/data-we-use', dateModified: UPDATED })]}
+>
+  <div class="wrap page-top">
+    <BackLink href="/">Home</BackLink>
+    <div class="intro">
+      <h1>What we can and can’t tell you</h1>
+      <p class="lead">We only show what public records say. When something isn’t public, we tell you, so you know what to ask.</p>
+      {checked && <p class="data-date">Last checked {formatDate(checked)}. <a href="#dates">See the date of each source</a></p>}
+      <p class="data-date">Page last updated {formatDate(UPDATED)}.</p>
+    </div>
+    <div class="layout">
+      <nav class="toc" aria-label="On this page"><details data-open-desktop><summary><svg class="icon more__chev" aria-hidden="true" focusable="false"><use href="#i-chev-down" /></svg>On this page</summary><ul>{contents.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul></details></nav>
+      <div class="content">
+        <h2 id="nh">Nursing homes in California</h2>
+        <h3>What we can tell you</h3>
+        <ul>
+          <li>Name, address, phone, number of beds, and whether it takes Medicare and Medi-Cal</li>
+          <li>Medicare’s star ratings. The star math is Medicare’s, not ours.</li>
+          <li>What inspectors found, with the date and how serious it was</li>
+        </ul>
+        <More summary="Show 5 more">
+          <ul>
+            <li>Federal and California fines. If a fine has been appealed or is still open, we say so.</li>
+            <li>Nursing hours per resident each day, from payroll records. This isn’t a head count on a given shift.</li>
+            <li>Rehab results, like how many patients went home, using Medicare’s own words: better, no different, or worse than national</li>
+            <li>Who owns it, and recent owner changes</li>
+            <li>Money signals, like profit and spending on nursing. These are as submitted by the home and not audited.</li>
+          </ul>
+        </More>
+        <h3>What we can’t tell you</h3>
+        <ul>
+          <li><strong>The price you’d pay.</strong> The “listed charge” we show is not the price anyone pays.</li>
+          <li><strong>Whether a bed is open today.</strong> Call.</li>
+          <li><strong>Which Medicare Advantage plans it takes.</strong> Ask the plan and the home.</li>
+        </ul>
+        <More summary="Show 2 more">
+          <ul>
+            <li><strong>The full list of complaints.</strong> Not available here yet. You can see them on the state’s Cal Health Find website.</li>
+            <li>Lawsuits, how families rate it, food and daily life. Visit, and talk to the Ombudsman.</li>
+          </ul>
+        </More>
+        <p><strong>When two records disagree,</strong> we show both numbers and explain why. For example, temp staff can look different in Medicare’s data and the state’s money report, because they’re measured in different ways.</p>
+
+        <h2 id="al">Assisted living in California</h2>
+        <h3>What we can tell you</h3>
+        <ul>
+          <li>License, size, who runs it, and when it opened</li>
+          <li>Who it may care for: dementia, hospice, people who can’t walk out on their own</li>
+          <li>Owner changes. When a new license starts at the same address, we link the old record and say so.</li>
+        </ul>
+        <More summary="Show 2 more">
+          <ul>
+            <li>Complaints and what the state decided: upheld, not proven or false</li>
+            <li>Citations and fines, from the state’s reports. Sometimes the state’s counts are higher than the reports it publishes. We show both.</li>
+          </ul>
+        </More>
+        <h3>What we can’t tell you</h3>
+        <ul>
+          <li><strong>Prices.</strong> California doesn’t publish them. Ask for the 5 price items in writing.</li>
+          <li><strong>Staffing and turnover.</strong> Homes don’t report them to the state.</li>
+          <li><strong>Finances, and who is behind the company that holds the license.</strong></li>
+        </ul>
+        <More summary="Show 3 more">
+          <ul>
+            <li><strong>Falls, hospital trips and other outcomes.</strong> Not collected.</li>
+            <li><strong>Whether a room is open.</strong></li>
+            <li><strong>Whether it takes the Medi-Cal Assisted Living Waiver today.</strong> When we have the state’s list, we show what it says. Ask the home to confirm.</li>
+          </ul>
+        </More>
+        <p>For small 6-bed homes we keep summaries general, so residents can’t be identified.</p>
+
+        <h2 id="outside">Outside California</h2>
+        <p>For nursing homes in other states we show Medicare’s data only. We don’t cover assisted living outside California yet.</p>
+
+        <h2 id="pay">Paying for care</h2>
+        <ul>
+          <li>Medicare’s rules, like rehab days and the 3-day hospital rule, with the date we checked them</li>
+          <li>Medi-Cal and VA rules and amounts change often. We show them as general guidance and check them before showing any number.</li>
+          <li>We never tell you whether you qualify for Medi-Cal or any benefit. HICAP or an elder-law attorney can help.</li>
+        </ul>
+
+        <h2 id="ours">What we make ourselves</h2>
+        <ul>
+          <li><strong>Our scores</strong> are our opinion, built from the records, with the reasons shown. <a href="/how-we-score">How we score</a></li>
+          <li><strong>Plain-English summaries</strong> are written with the help of AI, and our software checks them against the original. Each has a link to the original and a way to report an error.</li>
+          <li><strong>Prices shared by families</strong> are labelled “reported by families”, and “verified with a bill” only when a bill was uploaded. Shown as ranges.</li>
+        </ul>
+
+        <h2 id="reviews">Reviews</h2>
+        <h3>What we can tell you</h3>
+        <ul>
+          <li><strong>Google’s star rating and number of reviews</strong>, shown live from Google with credit, when you ask for them. Google ratings are often from visitors, not residents, and can be gamed.</li>
+          <li><strong>Google’s own summary of its reviews</strong>, marked “Summarized with Gemini”, when Google has one. We don’t write our own summary of Google’s reviews.</li>
+          <li><strong>Reviews from families on Family Care Check</strong>, checked against our <a href="/review-guidelines">review guidelines</a>, labelled “reported by families” and never edited for tone. We show how many were removed and why.</li>
+          <li><strong>A summary of our families’ reviews</strong>, written by AI and checked by our software, kept separate from Google’s.</li>
+        </ul>
+        <h3>What we can’t tell you</h3>
+        <ul>
+          <li><strong>Yelp reviews.</strong> We link to them instead.</li>
+          <li><strong>Reviews from other sites on our pages.</strong> We don’t copy or summarize them. Sites like A Place for Mom and Caring.com are paid by facilities for referrals.</li>
+          <li><strong>Whether a review is true.</strong> Reviews are people’s own experiences, not records we’ve checked.</li>
+          <li><strong>Reviews of small 6-bed homes</strong> until 3 or more families have shared, so no family can be identified.</li>
+        </ul>
+
+        <section aria-labelledby="dates">
+          <h2 id="dates">How recent our data is</h2>
+          {
+            sources.length > 0 ? (
+              <dl class="summary-list">
+                {sources.map(({ name, url, as_of, last_success_at, status }) => (
+                  <div>
+                    <dt><a href={url}>{name}</a></dt>
+                    <dd>
+                      {as_of ? `Data from ${formatDate(as_of)}.` : 'No data yet.'}
+                      {last_success_at && ` We last got it on ${formatDate(last_success_at)}.`}
+                      {as_of && status === 'late' && <strong>Newer data is late.</strong>}
+                      {status === 'failed' && <strong>Our last update had a problem.</strong>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p>We can’t show these dates right now. Each facility page lists its own sources and dates.</p>
+            )
+          }
+        </section>
+
+        <h2 id="rules">Our rules</h2>
+        <ul>
+          <li>Every number shows where it came from and how recent it is.</li>
+          <li>If data is more than 90 days late, we show a warning.</li>
+          <li>Facilities can ask us to correct a mistake. We fix it and keep a log.</li>
+          <li>We are not paid by facilities. <a href="/about">About us</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  if (matchMedia('(min-width: 60rem)').matches) {
+    document.querySelectorAll<HTMLDetailsElement>('[data-open-desktop]').forEach((d) => (d.open = true));
+  }
+</script>

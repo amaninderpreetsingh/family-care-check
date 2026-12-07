@@ -1,0 +1,44 @@
+---
+import BackLink from '../../components/ui/BackLink.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/info.css';
+import { CONTACT_EMAIL } from './data.astro';
+
+export const prerender = true;
+---
+
+<BaseLayout title="About us" description="Family Care Check is free and independent. We take no money from facilities, and rankings aren’t for sale." canonical="/about">
+  <div class="wrap page-top">
+    <BackLink href="/">Home</BackLink>
+    <div class="intro">
+      <h1>About us</h1>
+      <p class="lead">Family Care Check is a free website that helps families choose a nursing home or assisted living in California, using public records.</p>
+    </div>
+    <div class="content">
+      <h2 id="independent">How we stay independent</h2>
+      <ul>
+        <li>We take no money from facilities, or from companies that facilities pay to send them families.</li>
+        <li>Nobody can pay to rank higher, change a score or remove a review.</li>
+        <li>We don’t show ads, sell your information or ask for your phone number.</li>
+        <li>We aren’t part of Medicare, Medi-Cal or any government agency.</li>
+      </ul>
+
+      <h2 id="money">Links that can pay us</h2>
+      <p>Only two pages can have links that pay us if you buy something: the <a href="/discharge/going-home">going-home checklist</a> and our guide to preventing falls. We always say so next to the links. They are never on facility pages, and they never change a score or a ranking.</p>
+
+      <h2 id="records">Where our facts come from</h2>
+      <p>Our facts about each place come from Medicare and the State of California, with the source and date. Some things aren’t public, and we say so.</p>
+      <ul>
+        <li><a href="/data-we-use">What we can and can’t tell you</a></li>
+        <li><a href="/how-we-score">How we score</a></li>
+        <li><a href="/about/data">Our bots</a>, for people who run websites</li>
+      </ul>
+
+      <h2 id="advice">What we don’t do</h2>
+      <p>We don’t give medical or legal advice, and we can’t tell you whether you qualify for a benefit. The people on these <a href="/help-lines">free help lines</a> can help.</p>
+
+      <h2 id="contact">Contact us</h2>
+      <p>Found a mistake about a place? Use “Request a correction” on its page. For anything else, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+    </div>
+  </div>
+</BaseLayout>

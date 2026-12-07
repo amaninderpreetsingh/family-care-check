@@ -1,0 +1,108 @@
+---
+// The formulas are in etl/fcc_etl/score.py (Quality) and src/lib/score/fit.ts (Fit, Match): change them together.
+// The wording differs from the mock where the mock was ahead of the draft formula, as in HowWeScoreDialog.
+import Alert from '../components/ui/Alert.astro';
+import BackLink from '../components/ui/BackLink.astro';
+import More from '../components/ui/More.astro';
+import Score from '../components/ui/Score.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate } from '../lib/facility/freshness';
+import { article } from '../lib/seo/jsonld';
+import '../styles/pages/info.css';
+
+export const prerender = true;
+
+const UPDATED = '2026-12-07';
+/** FCC_SCORE_MIN_VISITS in the ETL. */
+const MIN_VISITS = 2;
+const contents = [
+  ['parts', 'The three numbers'],
+  ['fair', 'Keeping it fair'],
+  ['reasons', 'Always with reasons'],
+  ['draft', 'The draft formula'],
+  ['never', 'What we never do'],
+];
+---
+
+<BaseLayout
+  title="How we score"
+  description="How our draft score for assisted living works: the points, the fairness rules and what we never do."
+  canonical="/how-we-score"
+  jsonLd={[article({ headline: 'How we score', path: '/how-we-score', dateModified: UPDATED })]}
+>
+  <div class="wrap page-top">
+    <BackLink href="/">Home</BackLink>
+    <div class="intro">
+      <h1>How we score</h1>
+      <p class="lead">Our score is our opinion, built only from public records. It is a draft. Nobody pays us to change it.</p>
+      <p class="data-date">Last updated {formatDate(UPDATED)}.</p>
+    </div>
+    <div class="layout">
+      <nav class="toc" aria-label="On this page"><details data-open-desktop><summary><svg class="icon more__chev" aria-hidden="true" focusable="false"><use href="#i-chev-down" /></svg>On this page</summary><ul>{contents.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul></details></nav>
+      <div class="content">
+        <Alert kind="caution" title="This score is a draft"><p>The weights below are not final. When they change, we’ll update this page.</p></Alert>
+
+        <h2 id="parts">The three numbers</h2>
+        <dl class="summary-list">
+          <div><dt>Quality</dt><dd>How an assisted living home does on its public record: citations and how serious they were, fines, and upheld complaints. Nursing homes don’t have our score yet, so we show Medicare’s stars.</dd></div>
+          <div><dt>Fit</dt><dd>How well it fits your answers: the care needed (like memory care), distance, and who pays. Only shown after you make a plan.</dd></div>
+          <div><dt>Match</dt><dd>Fit and Quality together. You can sort by any of the three.</dd></div>
+        </dl>
+        <p><strong>An example:</strong> a home with 2 serious (Type A) citations, 5 Type B citations, 1 upheld complaint and 2 fines loses 22 points.</p>
+        <Score value={78} link={false} />
+
+        <h2 id="fair">Keeping it fair</h2>
+        <h3>Big homes and small homes</h3>
+        <p>A home licensed for 216 people gets many more state visits and complaints than a 6-bed home, so it can look worse. This draft doesn’t adjust for size yet. The final score will. Until then, compare homes of about the same size.</p>
+        <More summary="Show 2 more: recent and serious findings, not enough data">
+          <h3>Recent and serious findings</h3>
+          <p>Serious findings count more: a Type A citation takes off twice as many points as a Type B. This draft doesn’t adjust for how recent a finding is yet, so an old one counts as much as a new one. The final score will.</p>
+          <h3>Not enough data</h3>
+          <p>If a place has fewer than {MIN_VISITS} state visits on record, or part of its record is missing, we don’t guess. We show this instead:</p>
+          <Score value={null} />
+        </More>
+
+        <h2 id="reasons">Always with reasons</h2>
+        <p>Every score sits next to the reasons behind it, in plain words, with the source and date. If you disagree with a reason, you can read the original record.</p>
+
+        <h2 id="draft">The draft formula</h2>
+        <h3>Quality, for assisted living</h3>
+        <p>Today’s draft starts at 100 and takes points off for what is in the state’s record, which goes back about 3 to 5 years. It never goes below 0.</p>
+        <More summary="Show the points taken off">
+          <ul>
+            <li>2 points for each serious (Type A) citation</li>
+            <li>1 point for each Type B citation</li>
+            <li>3 points for each upheld complaint. If one complaint has several parts, each part the state upheld counts.</li>
+            <li>5 points for each fine, even if the home has appealed it</li>
+          </ul>
+        </More>
+        <h3>Fit and Match</h3>
+        <p>Fit is out of 100: up to 50 points for care, 25 for distance and 25 for who pays. Match is half Quality and half Fit. If a place has no Quality score, Match is Fit alone.</p>
+        <More summary="Show how Fit works">
+          <ul>
+            <li><strong>Care:</strong> we use the need the place meets worst, so one unmet need isn’t hidden by the others.</li>
+            <li><strong>Distance:</strong> full points next door, half at the distance you chose, and none at twice that distance.</li>
+            <li><strong>Who pays:</strong> whether the place takes what would pay for this stay. It never means you qualify.</li>
+            <li><strong>When we don’t know,</strong> that part gets half its points.</li>
+          </ul>
+        </More>
+
+        <h2 id="never">What we never do</h2>
+        <ul>
+          <li>Show ads, or take money from facilities</li>
+          <li>Let anyone pay to rank higher: rankings aren’t for sale</li>
+          <li>Ask for your phone number</li>
+          <li>Use stars or colors alone to show a score</li>
+          <li>Hide what the data can’t tell you. <a href="/data-we-use">What we can and can’t tell you</a></li>
+        </ul>
+        <p><a href="/about">About us, and how we stay independent</a></p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  if (matchMedia('(min-width: 60rem)').matches) {
+    document.querySelectorAll<HTMLDetailsElement>('[data-open-desktop]').forEach((d) => (d.open = true));
+  }
+</script>

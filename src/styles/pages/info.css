@@ -1,0 +1,32 @@
+/* Info pages. The contents list and .summary-list are from mocks/components.css. */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.toc { font-size: var(--font-size-small); }
+.toc > details > summary { list-style: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); cursor: pointer; color: var(--color-link); font-weight: var(--font-weight-strong); font-size: var(--font-size-body); }
+.toc > details > summary::-webkit-details-marker { display: none; }
+.toc > details[open] .more__chev { transform: rotate(180deg); }
+.toc ul { list-style: none; padding: 0; margin: 0 0 var(--space-2); border-left: 2px solid var(--color-border); }
+.toc li { margin: 0; padding-left: var(--space-4); }
+.toc a { display: inline-flex; align-items: center; min-height: var(--target-min); }
+@media (min-width: 60rem) {
+  .layout { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-8); }
+  .toc { position: sticky; top: var(--space-5); align-self: start; }
+  .toc > details > summary { pointer-events: none; color: var(--color-heading); font-family: var(--font-serif); }
+  .toc > details > summary .more__chev { display: none; }
+}
+.content > :first-child { margin-top: 0; }
+
+.summary-list { margin: 0 0 var(--space-5); max-width: 52rem; }
+.summary-list > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+.summary-list > div:first-child { border-top: 1px solid var(--color-border); }
+.summary-list dt { font-weight: var(--font-weight-strong); }
+.summary-list dd { margin: 0; }
+.summary-list dd p:last-child { margin-bottom: 0; }
+@media (min-width: 40rem) {
+  .summary-list > div { grid-template-columns: 13rem minmax(0, 1fr); gap: var(--space-5); }
+}
+
+/* Not in the mocks: long bot names and robots.txt lines wrap on a phone. */
+.summary-list dt { overflow-wrap: anywhere; }
+.content code { overflow-wrap: anywhere; white-space: pre-wrap; }
+/* The h2 is inside a section here, so it isn't the page's first. */
+.page-top .content section > h2 { margin-top: var(--space-7); }
