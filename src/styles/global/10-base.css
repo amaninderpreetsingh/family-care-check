@@ -1,0 +1,203 @@
+/* Base layer, ported from mocks/components.css. The mocks' later passes (compact,
+   polish, premium) are merged into the rule they change. */
+
+/* ---------- Base ---------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--color-bg); color: var(--color-text);
+  font-family: var(--font-sans); font-size: var(--font-size-body);
+  line-height: var(--line-height-body); font-weight: var(--font-weight-body);
+}
+main { display: block; }
+h1, h2, h3, h4 {
+  font-family: var(--font-serif); font-weight: var(--font-weight-heading);
+  font-variation-settings: "opsz" var(--heading-opsz);
+  line-height: var(--line-height-heading); color: var(--color-heading); margin: 0;
+  text-wrap: balance;
+}
+h1, h2, h3 { font-optical-sizing: auto; font-kerning: normal; }
+h1 { font-size: var(--font-size-h1); }
+h2 { font-size: var(--font-size-h2); }
+h3 { font-size: var(--font-size-h3); }
+h4 { font-size: var(--font-size-h4); }
+p { margin: 0 0 var(--space-4); }
+p, li, dd, figcaption, blockquote, .lead { text-wrap: pretty; }
+strong { font-weight: var(--font-weight-strong); }
+ul, ol { padding-left: 1.25em; margin: 0 0 var(--space-4); }
+li + li { margin-top: var(--space-2); }
+hr { border: 0; border-top: 1px solid var(--color-border); margin: var(--space-6) 0; }
+.fill, mark { background: var(--color-accent-soft); color: var(--color-text); padding: 0 0.15em; border-radius: 2px; }
+::selection { background: var(--sun-200); color: var(--teal-950); }
+table td, table th, .score, .bignum__n, .stars-box, .quickfacts dd, .shead__big, .rcard__num, .bars__val, .stat { font-variant-numeric: tabular-nums lining-nums; }
+.site-header, .talk, .hero2__panel, .urgent, .section--inverse, .site-menu { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* Photos: <picture> is transparent to layout; width/height attributes only set the ratio */
+picture { display: contents; }
+img { max-width: 100%; height: auto; display: block; }
+main img { background-color: var(--color-bg-sunken); transition: opacity var(--motion-duration-photo) var(--motion-ease-out); }
+main img.is-loading { opacity: 0; }
+.icon { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: var(--icon-stroke); stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
+
+/* ---------- Links: hairline underline that firms up on hover -------------- */
+a { color: var(--color-link); text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); transition: text-decoration-color var(--motion-duration-quick) var(--motion-ease-out); }
+a:hover { color: var(--color-link-hover); text-decoration-thickness: 2px; text-decoration-color: currentColor; }
+a:visited { color: var(--color-link-visited); }
+a:focus-visible { background: var(--color-focus); color: var(--color-text); box-shadow: 0 4px 0 var(--color-focus-outer); text-decoration: none; }
+.quiet-link, a.quiet-link:visited { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); color: var(--color-link); font-weight: var(--font-weight-strong); }
+/* Standalone links get a full 48px target (inline links in sentences don't need it) */
+.tap { display: inline-flex; align-items: center; min-height: var(--target-min); }
+
+/* ---------- Layout and text helpers --------------------------------------- */
+.wrap { max-width: var(--container); margin: 0 auto; padding: 0 var(--space-6); }
+@media (max-width: 40rem) { .wrap { padding: 0 var(--space-5); } }
+.small { font-size: var(--font-size-small); color: var(--color-text-muted); }
+.muted { color: var(--color-text-muted); }
+.lead { font-size: var(--font-size-lead); line-height: 1.45; max-width: var(--measure); }
+.data-date { font-size: var(--font-size-small); color: var(--color-text-muted); margin: 0; }
+.tag { display: inline-block; font-size: var(--font-size-small); font-weight: var(--font-weight-strong); line-height: 1.5; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); padding: 0 var(--space-2); background: var(--color-surface); color: var(--color-text); vertical-align: middle; white-space: nowrap; }
+.skip { position: absolute; left: var(--space-4); top: -10rem; z-index: 100; background: var(--color-surface); padding: var(--space-3) var(--space-4); }
+.skip:focus { top: var(--space-4); }
+.sr-only, .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.print-only { display: none; }
+
+/* ---------- Section rhythm: one gap everywhere ---------------------------- */
+.section { padding: var(--section-gap) 0; }
+.section--brand { background: var(--color-surface-brand); }
+.section--tight-top { padding-top: 0; }
+.section__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); }
+.section__head p { margin: var(--space-3) 0 0; max-width: var(--measure); }
+@media (max-width: 40rem) { .section { padding: var(--section-gap-sm) 0; } }
+.page-top { padding-top: var(--space-3); padding-bottom: var(--section-gap-sm); }
+.page-top p, .page-top li { max-width: var(--measure); }
+.page-top .btn-row { margin: 0 0 var(--space-5); }
+.page-top h2 { margin: var(--space-7) 0 var(--space-3); }
+.page-top h3 { margin: var(--space-5) 0 var(--space-2); }
+.page-top h2:first-child, .page-top h3:first-child { margin-top: 0; }
+.intro { padding: var(--space-3) 0 var(--space-5); }
+.intro h1 { margin-bottom: var(--space-3); }
+.intro .lead { margin-bottom: var(--space-3); }
+.intro > :last-child { margin-bottom: 0; }
+
+/* ---------- Buttons ------------------------------------------------------- */
+/* The a.btn--x:link/:visited/... lists pin link-buttons, so link colours never reach them.
+   Ghost buttons are not pinned: they look like links, visited colour included. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3);
+  min-height: var(--control-height); max-width: 100%; padding: 0 var(--space-4);
+  border-radius: var(--radius-md); border: var(--border-width-control) solid transparent;
+  font: inherit; font-weight: var(--font-weight-strong); line-height: 1.2; text-align: center;
+  text-decoration: none; cursor: pointer;
+  transition: background-color var(--motion-duration-quick) var(--motion-ease-out), border-color var(--motion-duration-quick) var(--motion-ease-out), color var(--motion-duration-quick) var(--motion-ease-out), transform var(--motion-duration-press) var(--motion-ease-out);
+}
+.btn--primary, a.btn--primary:link, a.btn--primary:visited, a.btn--primary:hover, a.btn--primary:active {
+  background: var(--color-primary); color: var(--color-on-primary); text-decoration: none;
+  box-shadow: inset 0 -3px 0 var(--color-primary-active);
+}
+.btn--primary:hover { background: var(--color-primary-hover); }
+.btn--primary:active { box-shadow: none; transform: translateY(1px); }
+.btn--secondary, a.btn--secondary:link, a.btn--secondary:visited, a.btn--secondary:hover, a.btn--secondary:active {
+  background: var(--color-secondary-bg); color: var(--color-secondary-text);
+  border-color: var(--color-secondary-border); border-width: 1px; text-decoration: none;
+}
+.btn--secondary:hover { background: var(--color-secondary-bg-hover); }
+.btn--secondary:active { transform: translateY(1px); }
+.btn--secondary[aria-pressed="true"] { background: var(--color-surface-brand); }
+[aria-pressed="true"] > .i-plus { display: none; }
+[aria-pressed="false"] > .i-check { display: none; }
+.btn--ghost { background: none; color: var(--color-link); border-color: transparent; }
+.btn--ghost:hover, .btn--ghost[aria-pressed="true"] { background: var(--color-surface-brand); }
+.btn--sun, a.btn--sun:link, a.btn--sun:visited, a.btn--sun:hover, a.btn--sun:active { background: var(--color-step-bg); color: var(--neutral-900); border-color: var(--color-step-bg); text-decoration: none; }
+.btn--sun:hover { background: var(--sun-200); border-color: var(--sun-200); }
+.btn--on-dark, a.btn--on-dark:link, a.btn--on-dark:visited, a.btn--on-dark:hover, a.btn--on-dark:active { background: transparent; color: var(--color-text-inverse); border-color: var(--color-text-inverse-muted); min-height: var(--target-min); padding: 0 var(--space-4); text-decoration: none; white-space: nowrap; }
+.btn--on-dark:hover { background: var(--color-surface-inverse-deep); border-color: var(--color-text-inverse); }
+.btn--inverse, a.btn--inverse:link, a.btn--inverse:visited, a.btn--inverse:hover, a.btn--inverse:active { background: var(--color-surface); color: var(--color-link); border-color: var(--color-surface); text-decoration: none; }
+.btn--inverse:hover { background: var(--color-surface-brand); }
+.btn--ghost-inverse, a.btn--ghost-inverse:link, a.btn--ghost-inverse:visited, a.btn--ghost-inverse:hover, a.btn--ghost-inverse:active { background: transparent; color: var(--color-text-inverse); border-color: var(--color-text-inverse); text-decoration: none; }
+/* Not the mocks' --color-primary-hover: that is pale in dark theme, under pale text. */
+.btn--ghost-inverse:hover { background: var(--color-surface-inverse-deep); }
+.btn--block { width: 100%; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--color-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; cursor: pointer; min-height: var(--target-min); }
+.link-btn:hover { color: var(--color-link-hover); text-decoration-thickness: 3px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+.cta-row p { margin: 0; color: var(--color-text-muted); }
+.btn-row > a:not(.btn), .cta-row > a:not(.btn) { display: inline-flex; align-items: center; min-height: var(--target-min); }
+
+/* ---------- Forms --------------------------------------------------------- */
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; }
+legend h1 { margin-bottom: var(--space-3); }
+.field { margin-bottom: var(--space-5); }
+.label { display: block; font-weight: var(--font-weight-strong); margin-bottom: var(--space-1); }
+.hint { display: block; color: var(--color-text-muted); font-size: var(--font-size-small); margin: 0 0 var(--space-2); }
+.input { flex: 1; min-width: 0; min-height: var(--control-height); padding: 0 var(--space-4); border: var(--border-width-control) solid var(--color-border-strong); border-radius: var(--radius-sm); font: inherit; color: var(--color-text); background: var(--color-surface); }
+/* Not in the mocks: the browser's own placeholder grey is 3.4:1 in dark theme. */
+::placeholder { color: var(--color-text-muted); opacity: 1; }
+.input--icon { padding-left: 3rem; background-repeat: no-repeat; }
+.input-wrap { position: relative; flex: 1; display: flex; min-width: 0; }
+.input-wrap .icon { position: absolute; left: var(--space-4); top: 50%; transform: translateY(-50%); color: var(--color-text-muted); pointer-events: none; }
+.input-wrap .input { padding-left: 3.25rem; }
+.field .input, .question .input, form .input:not(.finder__row .input), .search-row .input { display: block; width: 100%; max-width: 32rem; }
+.select, .textarea { display: block; width: 100%; max-width: 32rem; min-height: var(--control-height); padding: var(--space-2) var(--space-3); font: inherit; color: var(--color-text); background: var(--color-surface); border: var(--border-width-control) solid var(--color-border-strong); border-radius: var(--radius-sm); }
+.textarea { min-height: 9rem; line-height: var(--line-height-body); }
+.select { width: auto; max-width: 100%; }
+.input--short { max-width: 9em !important; }
+.input--money { max-width: 12em !important; }
+.choices { display: grid; gap: var(--space-2); max-width: 36rem; margin: 0 0 var(--space-5); }
+.choice { display: flex; align-items: center; gap: var(--space-4); min-height: 3.5rem; padding: var(--space-2) var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); cursor: pointer; font-weight: var(--font-weight-strong); line-height: 1.35; }
+.choice input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--color-primary); flex: none; }
+.choice:hover { border-color: var(--color-border-hover); background: var(--color-surface-brand); }
+.choice:has(input:checked) { border-color: var(--color-primary); background: var(--color-surface-brand); box-shadow: inset 0 0 0 1px var(--color-primary); }
+.choice:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+.choice input:focus-visible { box-shadow: none; }
+.choice__hint { display: block; font-weight: var(--font-weight-body); color: var(--color-text-muted); font-size: var(--font-size-small); }
+.choices--inline { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
+/* 1-5 rating scale wraps at large text instead of pushing the page sideways */
+.choices--scale { grid-template-columns: repeat(auto-fit, minmax(3rem, 1fr)); gap: var(--space-2); max-width: 32rem; margin: var(--space-2) 0 0; }
+.choices--scale .choice { justify-content: center; padding: var(--space-2); min-height: var(--target-min); gap: var(--space-2); }
+.choices--scale .choice:last-child { grid-column: 1 / -1; justify-content: flex-start; padding-inline: var(--space-4); }
+.choice-divider { margin: var(--space-5) 0 0; color: var(--color-text-muted); font-weight: var(--font-weight-strong); }
+.rating-row { margin-bottom: var(--space-4); }
+.step-indicator { margin: var(--space-3) 0 var(--space-2); font-weight: var(--font-weight-strong); color: var(--color-text-muted); font-size: var(--font-size-small); }
+.progress { height: 0.5rem; max-width: 24rem; background: var(--color-bg-sunken); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); overflow: hidden; margin: 0 0 var(--space-5); }
+.progress > span { display: block; height: 100%; background: var(--color-primary); }
+.question { max-width: 40rem; }
+.question legend .lbl-big, .legend-big { font-size: var(--font-size-h4); }
+.search-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: stretch; max-width: 36rem; margin-bottom: var(--space-4); }
+.search-row .input { flex: 1 1 14rem; max-width: none; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin: var(--space-5) 0; }
+@media (max-width: 40rem) { .form-actions .btn--primary { width: 100%; } }
+
+/* Customisable selects where supported; the native select stays the fallback */
+@supports (appearance: base-select) {
+  select, select::picker(select) { appearance: base-select; }
+  select { border: var(--border-width-control) solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); min-height: var(--control-height); padding: 0 var(--space-4); font: inherit; }
+  .select { display: inline-flex; align-items: center; } /* display: block drops the arrow onto its own line */
+  select::picker-icon { color: var(--color-primary); transition: rotate var(--motion-duration-quick) var(--motion-ease-out); }
+  select:open::picker-icon { rotate: 180deg; }
+  select::picker(select) { border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-overlay); padding: var(--space-1); }
+  select option { min-height: var(--target-min); padding: 0 var(--space-3); border-radius: var(--radius-sm); color: var(--color-text); }
+  select option:hover, select option:focus-visible { background: var(--color-surface-brand); }
+  select option:checked { font-weight: var(--font-weight-strong); }
+  select option::checkmark { color: var(--color-primary); }
+}
+
+/* ---------- Glossary popovers --------------------------------------------- */
+/* Popover API + anchor positioning + @starting-style. Without anchor positioning
+   the UA centres the popover; without popover support the term reads as plain
+   text. Esc and outside clicks close it. */
+.gloss { display: inline-block; font: inherit; color: inherit; background: none; border: 0; padding: 12px 0; margin: -12px 0; cursor: help; text-align: inherit; text-decoration: underline dotted 1.5px; text-underline-offset: 0.22em; line-height: inherit; }
+.gloss:hover { text-decoration-style: solid; }
+.gloss__pop { margin: auto; width: max-content; max-width: min(22rem, calc(100vw - 2rem)); padding: var(--space-3) var(--space-4); background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-overlay); font: var(--font-weight-body) var(--font-size-small)/1.45 var(--font-sans); text-align: left; text-transform: none; letter-spacing: normal; white-space: normal;
+  opacity: 0; transition: opacity var(--motion-duration-quick) var(--motion-ease-out), display var(--motion-duration-quick) allow-discrete, overlay var(--motion-duration-quick) allow-discrete; }
+.gloss__pop:popover-open { opacity: 1; }
+@starting-style { .gloss__pop:popover-open { opacity: 0; } }
+.gloss__t { display: block; margin-bottom: var(--space-1); font-family: var(--font-serif); font-weight: var(--font-weight-heading); font-size: var(--font-size-body); color: var(--color-heading); }
+@supports (position-area: block-end) {
+  .gloss__pop { inset: auto; margin: var(--space-2) 0; position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+}
+/* Phones: definitions open as a bottom sheet, like our dialogs */
+@media (max-width: 40rem) {
+  .gloss__pop { position-area: none; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: var(--space-4) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom)); font-size: var(--font-size-body); }
+}

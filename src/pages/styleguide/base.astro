@@ -1,0 +1,100 @@
+---
+import StyleguideLayout from '../../layouts/StyleguideLayout.astro';
+
+const variants = ['primary', 'secondary', 'ghost', 'sun'];
+const darkVariants = ['on-dark', 'inverse', 'ghost-inverse', 'sun'];
+---
+
+<StyleguideLayout title="Base styles">
+  <section class="section" aria-labelledby="text">
+    <div class="wrap">
+      <h2 id="text">Text and links</h2>
+      <p class="lead">Lead text introduces a page in one or two sentences.</p>
+      <p>
+        Body text with <a href="/healthz">a link in the sentence</a>, <strong>strong text</strong>, a
+        <mark>highlight</mark>, a <span class="tag">Tag</span> and a glossary term:
+        <button class="gloss" type="button" popovertarget="gloss-snf">skilled nursing</button>.
+      </p>
+      <div class="gloss__pop" id="gloss-snf" popover>
+        <span class="gloss__t">Skilled nursing</span>
+        Care from nurses and therapists, around the clock.
+      </div>
+      <p class="small">Small text for captions and dates.</p>
+      <p><a class="quiet-link" href="/healthz">Standalone link</a></p>
+      <h3>Heading 3</h3>
+      <h4>Heading 4</h4>
+      <details>
+        <summary>Show details</summary>
+        <p>These details also show on paper.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="section section--brand" aria-labelledby="buttons">
+    <div class="wrap">
+      <h2 id="buttons">Buttons and link-buttons</h2>
+      {
+        variants.map((v) => (
+          <p class="btn-row">
+            <button class={`btn btn--${v}`} type="button">{v} button</button>
+            <a class={`btn btn--${v}`} href="/healthz">{v} link</a>
+          </p>
+        ))
+      }
+      <p class="btn-row">
+        <button class="btn btn--secondary" type="button" aria-pressed="true">Pressed</button>
+        <button class="link-btn" type="button">Button that looks like a link</button>
+      </p>
+    </div>
+  </section>
+
+  <section class="on-inverse section" aria-label="Buttons on dark teal">
+    <div class="wrap">
+      {
+        darkVariants.map((v) => (
+          <p class="btn-row">
+            <button class={`btn btn--${v}`} type="button">{v} button</button>
+            <a class={`btn btn--${v}`} href="/healthz">{v} link</a>
+          </p>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="forms">
+    <form class="wrap">
+      <h2 id="forms">Forms</h2>
+      <div class="field">
+        <label class="label" for="name">Facility name</label>
+        <span class="hint" id="name-hint">As written on the sign or the bill.</span>
+        <input class="input" id="name" aria-describedby="name-hint" placeholder="Devonshire Oaks" />
+      </div>
+      <div class="field">
+        <label class="label" for="city">City</label>
+        <input class="input" id="city" value="Foster City" />
+      </div>
+      <div class="field">
+        <label class="label" for="sort">Sort by</label>
+        <select class="select" id="sort">
+          <option>Best match</option>
+          <option>Quality</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="notes">Notes</label>
+        <textarea class="textarea" id="notes">Ask about night staffing.</textarea>
+      </div>
+      <fieldset>
+        <legend class="label">Who is this for?</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="who" checked /><span>A parent<span class="choice__hint">Or a parent-in-law</span></span></label>
+          <label class="choice"><input type="radio" name="who" /><span>Me</span></label>
+        </div>
+      </fieldset>
+    </form>
+  </section>
+</StyleguideLayout>
+
+<style>
+  .on-inverse { background: var(--color-surface-inverse); }
+</style>

@@ -1,0 +1,52 @@
+/* Print: chrome off, every disclosure open, no motion. Ported from mocks/components.css.
+   Component and page CSS loads after this file, so rules about their classes need !important. */
+@media print {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  html { font-size: 87.5% !important; }
+  /* Not in the mocks: dark theme prints in the light colours, or text comes out pale grey on white paper */
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --color-bg: white; --color-bg-sunken: var(--neutral-100); --color-surface: white; --color-surface-brand: var(--teal-50);
+    --color-surface-sun: var(--sun-100); --color-surface-sun-soft: var(--sun-50); --color-accent-soft: var(--ochre-100);
+    --color-text: var(--neutral-900); --color-text-muted: var(--neutral-700); --color-heading: var(--teal-900);
+    --color-link: var(--teal-700); --color-link-visited: var(--teal-700); --color-accent-text: var(--ochre-700);
+    --color-border: var(--neutral-300); --color-border-strong: var(--neutral-600);
+    --color-primary: var(--teal-700); --color-on-primary: white;
+    --color-good-bg: var(--good-50); --color-good-border: var(--good-500); --color-good-text: var(--good-900); --color-good-icon: var(--good-700);
+    --color-caution-bg: var(--caution-50); --color-caution-border: var(--caution-500); --color-caution-text: var(--caution-900); --color-caution-icon: var(--caution-700);
+    --color-serious-bg: var(--serious-50); --color-serious-border: var(--serious-700); --color-serious-text: var(--serious-900); --color-serious-icon: var(--serious-700);
+    --color-info-bg: var(--teal-50); --color-info-border: var(--teal-500); --color-info-text: var(--teal-900);
+    --color-chart-home: var(--teal-700); --color-chart-ca: var(--ochre-600); --color-chart-us: var(--neutral-500); --color-chart-track: var(--neutral-100);
+  }
+  body { background: var(--color-surface); }
+  a, a:visited { color: var(--color-text); text-decoration: none; }
+  h2, h3 { break-after: avoid; }
+  .print-only { display: block !important; }
+
+  /* Chrome and controls off */
+  .site-header, .site-footer, .actions, .utility, .site-menu, .skip, .talk, .no-print, .tray, .actbar, .btn, .btn-row, .back-link, .expand-all, .toc, .later-card, .toasts, .jump, .secnav,
+  .crumbs, .gallery, .gloss__pop, .disp, .menu-btn, .show-pin, .score__how { display: none !important; }
+
+  /* Disclosures open, even when no script ran */
+  .acc__panel[hidden] { display: block !important; }
+  .acc__panel { height: auto !important; }
+  details::details-content { block-size: auto !important; content-visibility: visible !important; }
+  details > summary { list-style: none; }
+  .more > summary { display: none !important; }
+
+  /* Layout on paper */
+  .layout, .fac-top { display: block !important; }
+  .fac-top > * { margin-bottom: 10pt !important; }
+  .print-contact { font-weight: 700 !important; margin: 4pt 0 0 !important; }
+  .paper { border: 0 !important; padding: 0 !important; max-width: none !important; }
+  .expander, .card, .rcard, .panel, .care-card, .alert, tr, .paper-steps > li { break-inside: avoid; }
+  #questions { break-inside: avoid-page; }
+  .compare-scroll { overflow: visible !important; border: 0 !important; }
+  .compare-table { min-width: 0 !important; }
+  .compare-table th[scope="row"] { position: static !important; }
+  .step-list > li::after { display: none !important; }
+  .score { border: 2px solid black !important; background: white !important; }
+  .gloss { padding: 0; margin: 0; text-decoration: none; }
+  .know__ask { font-style: normal !important; }
+  .miss { border-left-color: black !important; background: none !important; }
+}

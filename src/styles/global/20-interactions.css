@@ -1,0 +1,178 @@
+/* Interaction mechanics, ported from mocks/components.css part 2: motion, open and
+   close states, scroll locking, focus. Component CSS loads later and skins these.
+   Durations are 0ms under reduced motion (00-tokens.css). */
+
+/* ---- Scrolling: smooth only when motion is OK -------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+html[data-motion="reduce"] { scroll-behavior: auto !important; }
+/* Focus never hides under sticky bars (WCAG 2.4.11), nor under the bottom bars */
+html:has(.secnav, .jump) { scroll-padding-top: var(--header-offset); }
+html:has(.actbar) { scroll-padding-bottom: 5.5rem; }
+html:has(.tray.is-shown) { scroll-padding-bottom: 6rem; }
+@media (max-width: 52rem) { html:has(.actbar) { scroll-padding-bottom: 6.5rem; } }
+
+/* ---- Focus: the approved two-tone ring on everything ------------------ */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid transparent; /* forced colours keep a ring */
+  box-shadow: var(--focus-ring);
+}
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: var(--focus-outline-fallback); }
+}
+/* The ring wins over button shadows. The doubled class is needed to beat a.btn--primary:link. */
+.btn.btn:focus-visible, .chip-btn:focus-visible, .seg [role="tab"]:focus-visible { box-shadow: var(--focus-ring); }
+/* Glossary terms focus like links, clipped to the text so the 48px hit area does not cover the line above */
+.gloss:focus-visible { box-shadow: none; outline: 3px solid transparent; background: var(--color-focus); background-clip: content-box; color: var(--color-text); text-decoration: underline 3px var(--color-focus-outer); text-underline-offset: 0.22em; }
+
+/* ---- Accordions -------------------------------------------------------- */
+.acc__btn {
+  display: flex; align-items: center; gap: var(--space-4);
+  width: 100%; min-height: var(--target-min);
+  text-align: left; cursor: pointer;
+  font: inherit; color: inherit; background: none; border: 0;
+}
+.acc__chev {
+  flex: none; width: 1.5rem; height: 1.5rem; margin-left: auto;
+  transition: transform var(--motion-duration-expand) var(--motion-ease-out);
+}
+.acc__btn[aria-expanded="true"] .acc__chev { transform: rotate(180deg); }
+.acc__panel {
+  overflow: hidden;
+  transition: height var(--motion-duration-expand) var(--motion-ease-out);
+}
+.acc__panel[hidden] { display: none; }
+
+/* ---- Dialogs (native <dialog>) ---------------------------------------- */
+html.is-dialog-open { overflow: hidden; }          /* body scroll lock */
+dialog.dlg {
+  padding: 0; border: 0; margin: auto;
+  max-width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.dlg::backdrop { background: var(--color-scrim); }
+dialog.dlg[open] {
+  animation: dlg-in var(--motion-duration-dialog-in) var(--motion-ease-out) both;
+}
+dialog.dlg[open]::backdrop {
+  animation: dlg-fade var(--motion-duration-dialog-in) var(--motion-ease-out) both;
+}
+dialog.dlg.is-closing {
+  animation: dlg-out var(--motion-duration-dialog-out) var(--motion-ease-in) both;
+}
+dialog.dlg.is-closing::backdrop {
+  animation: dlg-fade var(--motion-duration-dialog-out) var(--motion-ease-in) reverse both;
+}
+@keyframes dlg-in  { from { opacity: 0; transform: translateY(8px) scale(var(--motion-dialog-scale)); } to { opacity: 1; transform: none; } }
+@keyframes dlg-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(var(--motion-dialog-scale)); } }
+@keyframes dlg-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Phone: dialogs become bottom sheets that slide up */
+@media (max-width: 40rem) {
+  dialog.dlg {
+    margin: auto 0 0 0; width: 100%; max-width: 100%;
+    max-height: 88dvh;
+  }
+  dialog.dlg[open]       { animation-name: sheet-in; }
+  dialog.dlg.is-closing  { animation-name: sheet-out; }
+  @keyframes sheet-in  { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes sheet-out { from { transform: none; } to { transform: translateY(100%); } }
+}
+
+/* ---- Segmented control / tabs: sliding indicator ---------------------- */
+.seg { position: relative; display: inline-flex; flex-wrap: wrap; max-width: 100%; isolation: isolate; }
+.seg [role="tab"] { position: relative; z-index: 1; min-height: var(--target-min); cursor: pointer; font: inherit; background: none; border: 0; white-space: nowrap; }
+.seg__ind {
+  position: absolute; z-index: 0; left: 0; top: 0;
+  width: var(--seg-w, 0); height: var(--seg-h, 0);
+  transform: translate(var(--seg-x, 0), var(--seg-y, 0));
+  pointer-events: none;
+}
+.seg.is-ready .seg__ind {
+  transition: transform var(--motion-duration-indicator) var(--motion-ease-out),
+              width var(--motion-duration-indicator) var(--motion-ease-out);
+}
+
+/* ---- Cards: hover and press (no lift; border and tone only) ----------- */
+.is-pressable { transition: border-color var(--motion-duration-quick) var(--motion-ease-out),
+                            background-color var(--motion-duration-quick) var(--motion-ease-out),
+                            box-shadow var(--motion-duration-quick) var(--motion-ease-out); }
+button { transition: background-color var(--motion-duration-press) var(--motion-ease-out),
+                           box-shadow var(--motion-duration-press) var(--motion-ease-out),
+                           transform var(--motion-duration-press) var(--motion-ease-out); }
+
+/* ---- Toasts ------------------------------------------------------------ */
+.toasts {
+  position: fixed; z-index: 50; left: 50%; bottom: var(--space-5);
+  transform: translateX(-50%);
+  display: grid; gap: var(--space-3);
+  width: min(34rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: var(--space-4);
+  opacity: 0; transform: translateY(12px);
+  transition: opacity var(--motion-duration-quick) var(--motion-ease-out),
+              transform var(--motion-duration-quick) var(--motion-ease-out);
+}
+.toast.is-in { opacity: 1; transform: none; }
+.toast__msg { margin: 0; flex: 1; }
+.toast__close { min-height: var(--target-min); min-width: var(--target-min); cursor: pointer; font: inherit; }
+
+/* ---- Compare tray (appears after the first "Add to compare") ---------- */
+.tray { transform: translateY(110%); visibility: hidden;
+        transition: transform var(--motion-duration-expand) var(--motion-ease-out), visibility 0s linear var(--motion-duration-expand); }
+.tray.is-shown { transform: none; visibility: visible; transition: transform var(--motion-duration-expand) var(--motion-ease-out), visibility 0s; }
+
+/* ---- Phone "On this page" jump menu ----------------------------------- */
+.jump__menu { opacity: 0; transform: translateY(-6px);
+              transition: opacity var(--motion-duration-quick) var(--motion-ease-out), transform var(--motion-duration-quick) var(--motion-ease-out); }
+.jump__menu.is-open { opacity: 1; transform: none; }
+.jump__menu[hidden] { display: none; }
+
+/* ---- Search split view: list + map side by side on desktop, toggled on phone ---- */
+@media (max-width: 63.99rem) { .view.is-off { display: none; } }
+
+/* ---- Map pins + preview (search) -------------------------------------- */
+.pin {
+  position: absolute; transform: translate(-50%, -100%);
+  min-width: var(--target-min); min-height: var(--target-min);
+  display: grid; place-items: center; cursor: pointer;
+  transition: scale var(--motion-duration-quick) var(--motion-ease-out),
+              background-color var(--motion-duration-quick) var(--motion-ease-out),
+              box-shadow var(--motion-duration-quick) var(--motion-ease-out);
+}
+.pin.is-hot, .pin[aria-pressed="true"] { transform: translate(-50%, -100%) scale(1.15); z-index: 2; }
+.pin.is-hot { scale: 1.12; }
+.map__preview { opacity: 0; transform: translateY(8px);
+  transition: opacity var(--motion-duration-quick) var(--motion-ease-out), transform var(--motion-duration-quick) var(--motion-ease-out); }
+.map__preview.is-open { opacity: 1; transform: none; }
+.map__preview[hidden] { display: none; }
+.map__preview-close { min-width: var(--target-min); min-height: var(--target-min); cursor: pointer; }
+[data-card] { transition: border-color var(--motion-duration-quick) var(--motion-ease-out), box-shadow var(--motion-duration-quick) var(--motion-ease-out), background-color var(--motion-duration-quick) var(--motion-ease-out); }
+
+/* ---- "Show details": opens smoothly where the browser supports it ------ */
+@supports (interpolate-size: allow-keywords) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; overflow: clip; transition: block-size var(--motion-duration-expand) var(--motion-ease-out), content-visibility var(--motion-duration-expand) allow-discrete; }
+  details[open]::details-content { block-size: auto; }
+}
+
+/* ---- Page to page: short rise and fade; the header stays put ----------- */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+.utility { view-transition-name: site-utility; }
+::view-transition-group(site-header), ::view-transition-group(site-utility) { animation: none; }
+::view-transition-old(root) { animation: vt-out var(--motion-duration-page-out) var(--motion-ease-in) both; }
+::view-transition-new(root) { animation: vt-in var(--motion-duration-page) var(--motion-ease-out) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(calc(-1 * var(--motion-page-travel))); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(var(--motion-page-travel)); } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+html[data-motion="reduce"]::view-transition-group(*), html[data-motion="reduce"]::view-transition-old(*), html[data-motion="reduce"]::view-transition-new(*) { animation: none !important; }
