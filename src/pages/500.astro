@@ -1,0 +1,21 @@
+---
+import { PHONES } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/pages/legal.css';
+
+export const prerender = true;
+---
+
+<BaseLayout title="Something went wrong" robots="noindex">
+  <div class="wrap page-top nf">
+    <h1>Something went wrong on our side</h1>
+    <p class="lead">You didn’t do anything wrong. Wait a minute, then load the page again.</p>
+    <p>Need help now? Call the free state help line at <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a>.</p>
+    <p>Or go to:</p>
+    <ul>
+      <li><a class="tap" href="/">The home page</a></li>
+      <li><a class="tap" href="/urgent">Urgent help</a></li>
+      <li><a class="tap" href="/help-lines">Free help lines</a></li>
+    </ul>
+  </div>
+</BaseLayout>

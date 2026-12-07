@@ -1,0 +1,33 @@
+/* Review guidelines, privacy, terms, 404 and 500. Rules from mocks/components.css. */
+
+/* A narrow sticky contents list on desktop, a disclosure on phone */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.toc { font-size: var(--font-size-small); }
+.toc > details > summary { list-style: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); cursor: pointer; color: var(--color-link); font-weight: var(--font-weight-strong); font-size: var(--font-size-body); }
+.toc > details > summary::-webkit-details-marker { display: none; }
+.toc > details[open] .more__chev { transform: rotate(180deg); }
+.toc ul { list-style: none; padding: 0; margin: 0 0 var(--space-2); border-left: 2px solid var(--color-border); }
+.toc li { margin: 0; padding-left: var(--space-4); }
+.toc a { display: inline-flex; align-items: center; min-height: var(--target-min); }
+@media (min-width: 60rem) {
+  .layout { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-8); }
+  .toc { position: sticky; top: var(--space-5); align-self: start; }
+  .toc > details > summary { pointer-events: none; color: var(--color-heading); font-family: var(--font-serif); }
+  .toc > details > summary .more__chev { display: none; }
+}
+.content > :first-child { margin-top: 0; }
+
+/* Panels */
+.panel { background: var(--color-surface-brand); border-radius: var(--radius-lg); padding: var(--space-5) var(--space-6); margin: 0 0 var(--space-6); max-width: 52rem; }
+.page-top .panel > h2 { font-size: var(--font-size-h3); margin: 0 0 var(--space-3); }
+.panel > :last-child { margin-bottom: 0; }
+@media (max-width: 40rem) { .panel { padding: var(--space-4); margin-inline: calc(-1 * var(--space-2)); } }
+
+/* Page not found */
+.nf { max-width: 40rem; }
+.nf__search { display: flex; gap: var(--space-2); margin: var(--space-4) 0 var(--space-5); }
+.nf ul { padding-left: 1.2em; }
+
+/* Not in the mocks: the table in the privacy text */
+.content table { width: 100%; max-width: 46rem; border-collapse: collapse; margin: 0 0 var(--space-5); }
+.content th, .content td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }

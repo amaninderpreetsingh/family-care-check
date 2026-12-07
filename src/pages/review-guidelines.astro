@@ -1,0 +1,81 @@
+---
+import { getEntry } from 'astro:content';
+import Alert from '../components/ui/Alert.astro';
+import BackLink from '../components/ui/BackLink.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/pages/legal.css';
+
+export const prerender = true;
+
+// These rules are part of the terms, so a lawyer reviews both together.
+const terms = await getEntry('legal', 'terms');
+if (!terms) throw new Error('src/content/legal/terms.md is missing');
+
+const toc = [
+  { id: 'negative', label: 'Negative reviews stay up' },
+  { id: 'removed', label: 'What we remove' },
+  { id: 'who', label: 'Who can review' },
+  { id: 'replies', label: 'Facility replies' },
+  { id: 'report', label: 'Report a review' },
+  { id: 'how', label: 'How we check' },
+];
+---
+
+<BaseLayout title="Review guidelines" description="Who can review a care home here, what we remove and why, and how we check. We never remove a review for being negative." canonical="/review-guidelines">
+  <div class="wrap page-top">
+    <BackLink href="/">Home</BackLink>
+    <div class="intro">
+      <h1>Review guidelines</h1>
+      <p class="lead">Families share what they saw so other families can choose. These rules keep reviews honest and safe.</p>
+      <p class="data-date">Last updated 7 December 2026.</p>
+    </div>
+    {terms.data.legal_review === 'pending' && <Alert kind="info" title="Draft"><p>A lawyer hasn’t reviewed this page yet. The wording may change.</p></Alert>}
+    <div class="layout">
+      <nav class="toc" aria-label="On this page">
+        <details data-open-desktop>
+          <summary><svg class="icon more__chev" aria-hidden="true" focusable="false"><use href="#i-chev-down"></use></svg>On this page</summary>
+          <ul>{toc.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+        </details>
+      </nav>
+      <div class="content">
+        <section class="panel" id="negative" aria-labelledby="neg-h">
+          <h2 id="neg-h">We never remove a review for being negative</h2>
+          <p>A bad experience is useful to other families. We don’t hide reviews because a facility doesn’t like them, and we don’t edit reviews to change their tone. Facilities can’t pay us, and can’t remove reviews.</p>
+        </section>
+        <h2 id="removed">What we remove</h2>
+        <p>We hold or remove a review if it has:</p>
+        <ul>
+          <li><strong>Names</strong> of staff, residents or other families</li>
+          <li><strong>Personal information</strong>, like a phone number, address or room number</li>
+          <li><strong>Private health details</strong>, like someone’s diagnosis or medicines. You can say what happened in the home’s care, like a fall or a bedsore.</li>
+          <li><strong>Threats, hate or swearing</strong></li>
+          <li><strong>Spam or ads</strong>, including links to other businesses</li>
+          <li><strong>A review of the wrong place</strong>, or the same review twice</li>
+        </ul>
+        <p>We also take down a review if its writer asks us to. Each facility page shows how many reviews were removed and why, so you know what you’re not seeing.</p>
+        <h2 id="who">Who can review</h2>
+        <ul>
+          <li>People who lived there, their family and friends, and former staff.</li>
+          <li><strong>Current staff and owners can’t review their own place.</strong> If we find one, we remove it.</li>
+          <li>One review per email address for each place, once a year. You confirm your email address first. We never show it.</li>
+          <li>If many reviews arrive at once for one place, we hold them for a closer check and say so on the page.</li>
+        </ul>
+        <h2 id="replies">Facility replies</h2>
+        <p>A facility can post one public reply to each review. Replies follow the same rules: no names and no health details. A reply can’t remove or change the review.</p>
+        <h2 id="report">Report a review</h2>
+        <p>If a review breaks these rules, use “Report this review” under it. Tell us which rule it breaks. A person reads every report, usually within 2 working days.</p>
+        <h2 id="how">How we check</h2>
+        <p>Computer checks look for the problems listed above. A review that passes goes up without a person reading it first. If it fails a check, we hold it and a person decides.</p>
+        <p>In a small home, people may guess who wrote a review. For homes with 6 beds or fewer, we show reviews and prices only after 3 reports.</p>
+        <p>Reviews from family and friends are labelled “Reported by families”. Prices are labelled “verified with a bill” only when a bill was uploaded and checked.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/share">Share your experience</a></div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  if (window.matchMedia('(min-width: 60rem)').matches) {
+    document.querySelectorAll<HTMLDetailsElement>('[data-open-desktop]').forEach((d) => (d.open = true));
+  }
+</script>

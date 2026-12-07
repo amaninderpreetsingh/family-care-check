@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/pages/legal.css';
+
+export const prerender = true;
+---
+
+<BaseLayout title="Page not found" robots="noindex">
+  <div class="wrap page-top nf">
+    <h1>We can’t find that page</h1>
+    <p class="lead">The link may be old, or the address may have a typo. Try looking up the place by name or town.</p>
+    <form class="nf__search" action="/search" role="search">
+      <label class="sr-only" for="nf-q">City, ZIP code or place name</label>
+      <input class="input" id="nf-q" name="q" placeholder="City, ZIP code or place name" />
+      <button class="btn btn--primary" type="submit"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>Search</button>
+    </form>
+    <p>Or go to:</p>
+    <ul>
+      <li><a class="tap" href="/">The home page</a></li>
+      <li><a class="tap" href="/plan">Make a care plan</a></li>
+      <li><a href="/help-lines">Free help lines</a>. A person can help you by phone.</li>
+    </ul>
+  </div>
+</BaseLayout>

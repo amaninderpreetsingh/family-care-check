@@ -1,0 +1,47 @@
+---
+import { getEntry, render } from 'astro:content';
+import Alert from '../components/ui/Alert.astro';
+import BackLink from '../components/ui/BackLink.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate } from '../lib/facility/freshness';
+import '../styles/pages/legal.css';
+
+export const prerender = true;
+
+const entry = await getEntry('legal', 'privacy');
+if (!entry) throw new Error('src/content/legal/privacy.md is missing');
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const toc = [...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text })), { id: 'sources', label: 'Sources' }];
+---
+
+<BaseLayout title={data.title} description={data.description} canonical="/privacy">
+  <div class="wrap page-top">
+    <BackLink href="/">Home</BackLink>
+    <div class="intro">
+      <h1>{data.title}</h1>
+      <p class="lead">{data.description}</p>
+      <p class="data-date">In effect from {formatDate(data.last_reviewed)}.</p>
+    </div>
+    {data.legal_review === 'pending' && <Alert kind="info" title="Draft"><p>A lawyer hasn’t reviewed this page yet. The wording may change.</p></Alert>}
+    <div class="layout">
+      <nav class="toc" aria-label="On this page">
+        <details data-open-desktop>
+          <summary><svg class="icon more__chev" aria-hidden="true" focusable="false"><use href="#i-chev-down"></use></svg>On this page</summary>
+          <ul>{toc.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+        </details>
+      </nav>
+      <div class="content">
+        <Content />
+        <h2 id="sources">Sources</h2>
+        <ul>{data.sources.map((s) => <li><a class="tap" href={s.url}>{s.title}</a></li>)}</ul>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  if (window.matchMedia('(min-width: 60rem)').matches) {
+    document.querySelectorAll<HTMLDetailsElement>('[data-open-desktop]').forEach((d) => (d.open = true));
+  }
+</script>
