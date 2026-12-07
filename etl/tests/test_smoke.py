@@ -16,6 +16,7 @@ def demo_job(tmp_path, monkeypatch):
     (tmp_path / "demo_job.py").write_text(JOB)
     (tmp_path / "_helper.py").write_text("")
     monkeypatch.setattr(jobs, "__path__", [str(tmp_path)])
+    monkeypatch.setenv("FCC_WORKDB_PATH", str(tmp_path / "work.sqlite"))
 
 
 def test_cli_discovers_jobs_and_skips_helpers(demo_job, capsys):

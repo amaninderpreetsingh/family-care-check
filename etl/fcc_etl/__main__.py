@@ -2,8 +2,10 @@
 
 import argparse
 import sys
+from datetime import UTC, datetime
 
-from fcc_etl.jobs import JobContext, job_names, load_job
+from fcc_etl import workdb
+from fcc_etl.jobs import JobContext, JobResult, job_names, load_job
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -23,10 +25,37 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Unknown job: {options.job}. Jobs: {', '.join(names) or 'none yet'}", file=sys.stderr)
         return 2
 
-    result = load_job(options.job).run(JobContext(job=options.job, args=options.args))
+    started = _now()
+    try:
+        result = load_job(options.job).run(JobContext(job=options.job, args=options.args))
+    except Exception as error:
+        _heartbeat(options.job, started, JobResult(ok=False, message=repr(error)))
+        raise
+    _heartbeat(options.job, started, result)
     if result.message:
         print(result.message)
     return 0 if result.ok else 1
+
+
+def _now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _heartbeat(job: str, started: str, result: JobResult) -> None:
+    """Records the run for the freshness job. If that fails, the job's own result still stands."""
+    try:
+        db = workdb.connect()
+        try:
+            with db:
+                db.execute(
+                    "INSERT INTO job_runs (job, started_at, finished_at, status, message)"
+                    " VALUES (?, ?, ?, ?, ?)",
+                    (job, started, _now(), "ok" if result.ok else "failed", result.message),
+                )
+        finally:
+            db.close()
+    except Exception as error:
+        print(f"Heartbeat not recorded: {error!r}", file=sys.stderr)
 
 
 if __name__ == "__main__":
