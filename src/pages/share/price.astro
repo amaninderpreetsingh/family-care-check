@@ -1,0 +1,125 @@
+---
+import PriceFields from '../../components/share/PriceFields.astro';
+import StepShell from '../../components/share/StepShell.astro';
+import Alert from '../../components/ui/Alert.astro';
+import More from '../../components/ui/More.astro';
+
+export const prerender = true;
+---
+
+<StepShell step={4} title="What you paid" heading="What did you pay? (optional)" back="/share/ratings" next="/share/review">
+  <p>Prices for care aren’t public. When families share what they pay, everyone can see what to expect. We show prices only as ranges.</p>
+  <h2>Take a photo of the bill</h2>
+  <p>The quickest way. Your own device reads what it can, then you check it. You can cover names and account numbers first.</p>
+  <div class="btn-row">
+    <button class="btn btn--secondary" type="button" id="take-photo" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg>Take a photo of the bill</button>
+    <button class="link-btn tap" type="button" id="choose-photo" disabled>Choose a saved photo</button>
+  </div>
+  <input type="file" id="photo-camera" accept="image/*" capture="environment" hidden />
+  <input type="file" id="photo-saved" accept="image/*" hidden />
+  <p class="share-status" id="photo-status" role="status"></p>
+  <div id="photo-failed" hidden>
+    <Alert kind="caution" title="We couldn’t use this photo" userTriggered>
+      <p>Try another photo, or type the amounts below.</p>
+    </Alert>
+  </div>
+  <p class="small">The photo is sent to us only when you send your review. We check the price against it, then delete it, within about 30 days. A checked price is marked “verified with a bill”.</p>
+  <More summary="Type the amounts instead" hide="Hide the form"><PriceFields /></More>
+  <button slot="actions" class="link-btn tap" type="button" id="skip" disabled>Skip the price</button>
+</StepShell>
+
+<script>
+  import { resizePhoto } from '../../lib/discharge/resize';
+  import { readPage } from '../../lib/discharge/vision';
+  import { type BillFields, billFrom } from '../../lib/share/bill';
+  import { bill, type BillPhoto, share } from '../../lib/store/session';
+  import { $, form, shareStep, showUnsaved } from '../../scripts/share-draft';
+  import { fillPrice, readPrice } from '../../scripts/share-price';
+
+  const CHECK = '/share/price-check';
+  const typed = form.querySelector('details')!;
+  const status = $('photo-status');
+  const failed = $('photo-failed');
+
+  const dataUrl = (blob: Blob) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+
+  /** {} when the device can't read it: the family types the amounts beside the photo. */
+  async function readBill(photo: Blob): Promise<BillFields> {
+    try {
+      const { blocks } = await readPage(photo);
+      return billFrom((blocks ?? []).flatMap((block) => block.paragraphs.flatMap((p) => p.lines)));
+    } catch {
+      return {};
+    }
+  }
+
+  /** A rate the family typed wins over the photo. What an earlier photo said goes. */
+  function save(jpeg: string, found: BillFields): boolean {
+    const { price } = readPrice();
+    if (bill.get().read?.includes('rate')) delete price.rate;
+    delete price.bill_month;
+    const read = (Object.keys(found) as BillPhoto['read']).filter((field) => price[field] === undefined);
+    return bill.update({ jpeg, read }) && share.update({ price: { ...found, ...price } });
+  }
+
+  const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+  let reading = false;
+  /** Continue waits for the photo, or it would be lost. "Skip the price" is the way out. */
+  function setReading(on: boolean) {
+    reading = on;
+    submit.disabled = on;
+    status.textContent = on ? 'Reading the photo. This can take a minute.' : '';
+  }
+
+  async function add(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    if (!file || reading) return;
+    setReading(true);
+    failed.hidden = true;
+    try {
+      const photo = await resizePhoto(file);
+      const [jpeg, found] = await Promise.all([dataUrl(photo), readBill(photo)]);
+      if (save(jpeg, found)) location.assign(CHECK);
+      else showUnsaved();
+    } catch {
+      failed.hidden = false;
+      typed.open = true;
+      failed.scrollIntoView({ block: 'nearest' });
+    }
+    setReading(false);
+    input.value = ''; // so the same photo can be chosen again
+  }
+
+  for (const [button, id] of [['take-photo', 'photo-camera'], ['choose-photo', 'photo-saved']] as const) {
+    const input = $(id);
+    $(button).addEventListener('click', () => {
+      if (!reading) input.click();
+    });
+    input.addEventListener('change', () => void add(input));
+  }
+
+  $('skip').addEventListener('click', () => {
+    bill.clear();
+    if (share.update({ price: null })) location.assign(form.dataset.next!);
+    else showUnsaved();
+  });
+
+  shareStep({
+    fill(draft) {
+      fillPrice(draft);
+      if (draft.price) typed.open = true;
+    },
+    read() {
+      const { price, problems } = readPrice();
+      const none = Object.keys(price).length === 0 && !bill.get().jpeg;
+      return { fields: { price: none ? null : price }, problems };
+    },
+    next: () => (bill.get().jpeg ? CHECK : form.dataset.next!),
+  });
+</script>

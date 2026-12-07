@@ -1,0 +1,53 @@
+---
+// One step of "Share your experience". The page's script calls shareStep() from share-draft.ts.
+// Slots: default (the fields), "actions" (beside Continue).
+import { PHONES } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/share.css';
+import Alert from '../ui/Alert.astro';
+import BackLink from '../ui/BackLink.astro';
+
+interface Props {
+  step: number;
+  title: string;
+  heading: string;
+  lead?: string;
+  back: string;
+  next: string;
+  button?: string;
+}
+
+const { step, title, heading, lead, back, next, button = 'Continue' } = Astro.props;
+const STEPS = 8;
+---
+
+<BaseLayout title={title} robots="noindex" nav="/share">
+  <div class="wrap page-top">
+    <BackLink href={back} />
+    <div class="question">
+      <p class="step-indicator">Share your experience. Step {step} of {STEPS}</p>
+      <div class="progress" aria-hidden="true"><span style={`width:${Math.round((step / STEPS) * 100)}%`}></span></div>
+      <h1>{heading}</h1>
+      {lead && <p class="lead">{lead}</p>}
+      <noscript>
+        <Alert kind="info" title="This form needs JavaScript">
+          <p>Turn it on in your browser to share your experience. For free help by phone, call HICAP: <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a>.</p>
+        </Alert>
+      </noscript>
+      <div role="alert" tabindex="-1" data-share-problems hidden>
+        <Alert kind="serious" title="There’s a problem"><ul></ul></Alert>
+      </div>
+      <div role="alert" tabindex="-1" data-share-unsaved hidden>
+        <Alert kind="serious" title="Your browser didn’t save this">
+          <p>Turn off private browsing, or allow this site to store data. Then try again.</p>
+        </Alert>
+      </div>
+      {/* The buttons work only once the script runs: a plain submit would put the answers in the address. */}
+      <form data-share-form={step} data-next={next} novalidate>
+        <slot />
+        <div class="form-actions"><button class="btn btn--primary" type="submit" disabled>{button}</button><slot name="actions" /></div>
+      </form>
+      <p class="small">Read our <a href="/review-guidelines">review guidelines</a>. Not paid by facilities: they can’t remove or edit reviews.</p>
+    </div>
+  </div>
+</BaseLayout>

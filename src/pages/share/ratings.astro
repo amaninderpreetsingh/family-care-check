@@ -1,0 +1,54 @@
+---
+import RatingRow from '../../components/share/RatingRow.astro';
+import StepShell from '../../components/share/StepShell.astro';
+import More from '../../components/ui/More.astro';
+
+export const prerender = true;
+---
+
+<StepShell step={3} title="Your ratings" heading="How was it?" back="/share/about" next="/share/price">
+  <p>1 is very poor. 5 is very good. Skip anything you didn’t see.</p>
+  <RatingRow topic="care" label="Care" hint="Help with daily needs and medical care" />
+  <RatingRow topic="staff" label="Staff" hint="Kind, respectful, enough of them" />
+  <RatingRow topic="communication" label="Communication" hint="Kept you informed, answered calls" />
+  <More summary="Rate 3 more: cleanliness, food, safety" hide="Hide these ratings">
+    <RatingRow topic="cleanliness" label="Cleanliness" />
+    <RatingRow topic="food" label="Food" />
+    <RatingRow topic="safety" label="Safety" hint="Falls, security, emergencies" />
+  </More>
+  <fieldset class="field" aria-describedby="again-error">
+    <legend class="label legend-big">Would you choose it again?</legend>
+    <p class="field-error" id="again-error" hidden></p>
+    <div class="choices">
+      <label class="choice"><input type="radio" id="again" name="choose_again" value="yes" /> Yes</label>
+      <label class="choice"><input type="radio" name="choose_again" value="not_sure" /> Not sure</label>
+      <label class="choice"><input type="radio" name="choose_again" value="no" /> No</label>
+    </div>
+  </fieldset>
+</StepShell>
+
+<script>
+  import type { ShareDraft } from '../../lib/store/session';
+  import { pick, picked, shareStep } from '../../scripts/share-draft';
+
+  const TOPICS = ['care', 'staff', 'communication', 'cleanliness', 'food', 'safety'] as const;
+
+  shareStep({
+    fill({ ratings = {}, choose_again }) {
+      for (const topic of TOPICS) pick(topic, ratings[topic] === null ? 'unknown' : ratings[topic]);
+      pick('choose_again', choose_again);
+    },
+    read() {
+      const ratings: ShareDraft['ratings'] = {};
+      for (const topic of TOPICS) {
+        const value = picked(topic);
+        if (value) ratings[topic] = value === 'unknown' ? null : (Number(value) as 1 | 2 | 3 | 4 | 5);
+      }
+      const choose_again = picked('choose_again') as ShareDraft['choose_again'] | undefined;
+      return {
+        fields: { ratings, choose_again },
+        problems: choose_again ? [] : [{ field: 'again', message: 'Choose whether you would pick this place again' }],
+      };
+    },
+  });
+</script>

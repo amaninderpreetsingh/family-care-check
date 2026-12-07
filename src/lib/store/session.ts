@@ -1,5 +1,5 @@
 // What a family has typed so far, kept in this browser tab only (sessionStorage).
-// Never put an email address or a photo in here.
+// Never put an email address or the photo of a hospital list in here.
 import type { PlanAnswers } from '../plan/types';
 
 type Rating = 1 | 2 | 3 | 4 | 5 | null; // null: don't know
@@ -15,7 +15,8 @@ export interface ShareDraft {
   choose_again: 'yes' | 'not_sure' | 'no';
   /** null: skipped. Amounts are in dollars. */
   price: {
-    stay?: 'long_term' | 'rehab';
+    /** The last two are for assisted living (kind 'rcfe') only. */
+    stay?: 'long_term' | 'rehab' | 'assisted_living' | 'memory_care';
     rate?: { amount: number; per: 'day' | 'month' };
     extra_charges?: number;
     who_paid?: 'own_money' | 'medi_cal' | 'medicare' | 'insurance' | 'mix';
@@ -31,6 +32,14 @@ export interface ShareDraft {
   first_name: string;
   relation: string;
   publish: 'when_checked' | 'after_move_out';
+}
+
+/** The photo of a bill, until the review is sent. Kept in the tab like the draft, so closing the tab deletes it. */
+export interface BillPhoto {
+  /** A JPEG data URL. The CSP blocks fetch() on it, so use atob to make a Blob. */
+  jpeg: string;
+  /** Price fields filled in from the photo. */
+  read: ('rate' | 'bill_month')[];
 }
 
 export interface DischargeName {
@@ -81,11 +90,13 @@ function slot<T extends object>(name: string) {
 
 export const plan = slot<PlanAnswers>('plan');
 export const share = slot<ShareDraft>('share');
+export const bill = slot<BillPhoto>('share-bill');
 export const discharge = slot<DischargeList>('discharge');
 
-/** Sends the share draft, then clears it. `send` must throw unless the server accepted it: a failed submit keeps the draft. */
+/** Sends the share draft, then clears it and the bill photo. `send` must throw unless the server accepted it: a failed submit keeps the draft. */
 export async function submitShare<R>(send: (draft: Partial<ShareDraft>) => Promise<R>): Promise<R> {
   const result = await send(share.get());
   share.clear();
+  bill.clear();
   return result;
 }

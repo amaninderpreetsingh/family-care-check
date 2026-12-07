@@ -1,0 +1,27 @@
+---
+// Step 1, at /share and /share/facility. ?f={slug} fills in the place.
+import StepShell from './StepShell.astro';
+---
+
+<StepShell
+  step={1}
+  title="Share your experience"
+  heading="Share your experience"
+  lead="Help other families choose. It takes about 5 minutes. You can leave a review, a price, or both."
+  back="/"
+  next="/share/about"
+>
+  <div class="field">
+    <label class="label" for="fac">Name of the nursing home or assisted living</label>
+    <span class="hint" id="fac-hint">Start typing, then pick it from the list.</span>
+    <p class="field-error" id="fac-error" hidden></p>
+    <input class="input" id="fac" autocomplete="off" spellcheck="false" aria-describedby="fac-hint fac-error" />
+  </div>
+  <p class="share-status" id="fac-status" role="status"></p>
+  <fieldset id="fac-results" hidden><legend class="label">Pick the place</legend><div class="choices"></div></fieldset>
+  <div class="inset" id="fac-chosen" hidden><p><strong></strong><br /><span></span></p></div>
+</StepShell>
+
+<script>
+  import '../../scripts/share-facility.ts';
+</script>

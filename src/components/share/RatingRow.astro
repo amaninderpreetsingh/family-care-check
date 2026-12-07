@@ -1,0 +1,18 @@
+---
+interface Props {
+  topic: string;
+  label: string;
+  hint?: string;
+}
+
+const { topic, label, hint } = Astro.props;
+---
+
+<fieldset class="field rating-row" aria-describedby={hint && `${topic}-hint`}>
+  <legend class="label">{label}</legend>
+  {hint && <span class="hint" id={`${topic}-hint`}>{hint}</span>}
+  <div class="choices choices--scale">
+    {[1, 2, 3, 4, 5].map((n) => <label class="choice"><input type="radio" name={topic} value={n} /> {n}<span class="sr-only"> out of 5</span></label>)}
+    <label class="choice"><input type="radio" name={topic} value="unknown" /> Don’t know</label>
+  </div>
+</fieldset>

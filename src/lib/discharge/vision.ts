@@ -54,7 +54,8 @@ export function namesFrom(lines: TextLine[]): string[] {
   });
 }
 
-async function readPage(photo: Blob) {
+/** The text in a photo, read on this device only. Throws if that fails. */
+export async function readPage(photo: Blob) {
   const { createWorker } = await import('tesseract.js');
   let fail!: (reason: unknown) => void;
   // createWorker itself never settles if the language file doesn't load.

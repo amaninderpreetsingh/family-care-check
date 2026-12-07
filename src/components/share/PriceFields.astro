@@ -1,0 +1,74 @@
+---
+// The amounts, typed in step 4 or checked against the bill in step 4b. share-price.ts reads them.
+interface Props {
+  /** On the bill check: adds the bill's date and the "Check this" notes. */
+  bill?: boolean;
+}
+
+const { bill = false } = Astro.props;
+// Values from ShareDraft.price. The script shows the choices for this kind of place.
+const STAYS = [
+  { kind: 'snf', value: 'long_term', label: 'Long-term care' },
+  { kind: 'snf', value: 'rehab', label: 'Short-term rehab' },
+  { kind: 'rcfe', value: 'assisted_living', label: 'Assisted living' },
+  { kind: 'rcfe', value: 'memory_care', label: 'Memory care' },
+];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+---
+
+<fieldset class="field">
+  <legend class="label">Type of stay</legend>
+  <div class="choices">
+    {STAYS.map(({ kind, value, label }) => <label class="choice" data-kind={kind}><input type="radio" name="stay" value={value} /> {label}</label>)}
+  </div>
+</fieldset>
+<fieldset class="field" aria-describedby="rate-hint">
+  <legend class="label">Daily or monthly rate</legend>
+  <span class="hint" id="rate-hint">Leave blank if you don’t know.</span>
+  {bill && <p class="share-check" data-read="rate" hidden><strong>Check this.</strong> We read it from your photo.</p>}
+  <p class="field-error" id="rate-error" hidden></p>
+  <p class="field-error" id="per-error" hidden></p>
+  <div class="search-row">
+    <div><label class="label" for="rate">Dollars</label><input class="input input--money" id="rate" inputmode="decimal" autocomplete="off" aria-describedby="rate-error" /></div>
+    <div><label class="label" for="per">For each</label><select class="select" id="per" aria-describedby="per-error"><option value="">Choose</option><option value="day">Day</option><option value="month">Month</option></select></div>
+  </div>
+</fieldset>
+<div class="field">
+  <label class="label" for="extra">Extra charges, in dollars</label>
+  <span class="hint" id="extra-hint">For example, a private room or supplies.</span>
+  <p class="field-error" id="extra-error" hidden></p>
+  <input class="input input--money" id="extra" inputmode="decimal" autocomplete="off" aria-describedby="extra-hint extra-error" />
+</div>
+<div class="field">
+  <label class="label" for="payer">Who paid</label>
+  <select class="select" id="payer">
+    <option value="">Choose</option>
+    <option value="own_money">Our own money</option>
+    <option value="medi_cal">Medi-Cal</option>
+    <option value="medicare">Medicare</option>
+    <option value="insurance">Insurance</option>
+    <option value="mix">A mix</option>
+  </select>
+</div>
+<fieldset class="field">
+  <legend class="label">Last yearly increase</legend>
+  <p class="field-error" id="increase-error" hidden></p>
+  <p class="field-error" id="unit-error" hidden></p>
+  <div class="search-row">
+    <div><label class="label" for="increase">Amount</label><input class="input input--money" id="increase" inputmode="decimal" autocomplete="off" aria-describedby="increase-error" /></div>
+    <div><label class="label" for="unit">Percent or dollars</label><select class="select" id="unit" aria-describedby="unit-error"><option value="">Choose</option><option value="percent">Percent</option><option value="dollars">Dollars</option></select></div>
+  </div>
+</fieldset>
+{
+  bill && (
+    <fieldset class="field">
+      <legend class="label">Bill date</legend>
+      <p class="share-check" data-read="bill_month" hidden><strong>Check this.</strong> We read it from your photo.</p>
+      <p class="field-error" id="month-error" hidden></p>
+      <div class="search-row">
+        <div><label class="label" for="month">Month</label><select class="select" id="month" aria-describedby="month-error"><option value="">Choose</option>{MONTHS.map((name, i) => <option value={String(i + 1).padStart(2, '0')}>{name}</option>)}</select></div>
+        <div><label class="label" for="year">Year</label><select class="select" id="year" aria-describedby="month-error"><option value="">Choose</option></select></div>
+      </div>
+    </fieldset>
+  )
+}

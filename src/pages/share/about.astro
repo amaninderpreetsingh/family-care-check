@@ -1,0 +1,79 @@
+---
+import StepShell from '../../components/share/StepShell.astro';
+
+export const prerender = true;
+
+const RELATIONSHIPS = [
+  { value: 'resident', label: 'I live or lived there' },
+  { value: 'family', label: 'A family member or friend lives or lived there' },
+  { value: 'former_staff', label: 'I worked there in the past', hint: 'Current staff and owners can’t review their own place.' },
+  { value: 'other', label: 'Other' },
+];
+---
+
+<StepShell step={2} title="About your experience" heading="About you and this place" back="/share/facility" next="/share/ratings">
+  <fieldset class="field" aria-describedby="rel-error">
+    <legend class="label legend-big">How do you know this place?</legend>
+    <p class="field-error" id="rel-error" hidden></p>
+    <div class="choices">
+      {
+        RELATIONSHIPS.map(({ value, label, hint }, i) => (
+          <label class="choice">
+            <input type="radio" id={i === 0 ? 'rel' : undefined} name="relationship" value={value} />
+            <span>{label}{hint && <span class="choice__hint">{hint}</span>}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <fieldset class="field" aria-describedby="years-hint">
+    <legend class="label legend-big">When were you there?</legend>
+    <span class="hint" id="years-hint">A rough range is fine.</span>
+    <p class="field-error" id="from-error" hidden></p>
+    <p class="field-error" id="to-error" hidden></p>
+    <div class="search-row">
+      <div><label class="label" for="from">From</label><select class="select" id="from" aria-describedby="from-error"><option value="">Year</option></select></div>
+      <div><label class="label" for="to">To</label><select class="select" id="to" aria-describedby="to-error"><option value="">Year</option><option value="now">Still there</option></select></div>
+    </div>
+  </fieldset>
+  <p class="field-error" id="insider-error" hidden></p>
+  <label class="check"><input type="checkbox" id="insider" aria-describedby="insider-hint insider-error" /> I work for this place or own part of it</label>
+  <p class="hint" id="insider-hint">If you tick this, we can’t publish your review. Staff and owners may not review their own place.</p>
+</StepShell>
+
+<script>
+  import type { ShareDraft } from '../../lib/store/session';
+  import { $, addYears, pick, picked, type Problem, shareStep } from '../../scripts/share-draft';
+
+  const from = $<HTMLSelectElement>('from');
+  const to = $<HTMLSelectElement>('to');
+  const insider = $('insider');
+  addYears(from);
+  addYears(to);
+
+  shareStep({
+    fill(draft) {
+      pick('relationship', draft.relationship);
+      from.value = String(draft.from_year ?? '');
+      to.value = String(draft.to_year ?? '');
+      insider.checked = draft.insider ?? false;
+    },
+    read() {
+      const relationship = picked('relationship') as ShareDraft['relationship'] | undefined;
+      const from_year = Number(from.value) || undefined;
+      const to_year = to.value === 'now' ? 'now' : Number(to.value) || undefined;
+      const problems: Problem[] = [];
+      if (!relationship) problems.push({ field: 'rel', message: 'Choose how you know this place' });
+      if (!from_year) problems.push({ field: 'from', message: 'Choose the year it started' });
+      if (!to_year) problems.push({ field: 'to', message: 'Choose the year it ended, or “Still there”' });
+      else if (from_year && to_year !== 'now' && to_year < from_year) {
+        problems.push({ field: 'to', message: 'The “To” year can’t be before the “From” year' });
+      }
+      if (relationship === 'former_staff' && to_year === 'now') {
+        problems.push({ field: 'to', message: 'Current staff can’t review their own place. Choose the year you left' });
+      }
+      if (insider.checked) problems.push({ field: 'insider', message: 'Staff and owners can’t review their own place' });
+      return { fields: { relationship, from_year, to_year, insider: insider.checked }, problems };
+    },
+  });
+</script>

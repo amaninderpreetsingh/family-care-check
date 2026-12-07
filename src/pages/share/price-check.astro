@@ -1,0 +1,52 @@
+---
+import PriceFields from '../../components/share/PriceFields.astro';
+import StepShell from '../../components/share/StepShell.astro';
+import Alert from '../../components/ui/Alert.astro';
+
+export const prerender = true;
+---
+
+<StepShell step={4} title="Check the price" heading="Check the price on your bill" back="/share/price" next="/share/review">
+  <p id="read-some" hidden>Your device filled in what’s marked “Check this”. Compare it with your bill, then add the rest.</p>
+  <div id="read-none" hidden>
+    <Alert kind="caution" title="We couldn’t read the price">
+      <p>Type the amounts from your bill. Leave out any you don’t know.</p>
+    </Alert>
+  </div>
+  <img class="share-bill" id="bill-photo" alt="Your photo of the bill" hidden />
+  <div class="btn-row"><button class="link-btn tap" type="button" id="remove-photo" disabled>Remove the photo</button></div>
+  <PriceFields bill />
+  <div class="inset"><p>The photo goes with your review when you send it. Once we’ve checked the price against it, the price is marked “verified with a bill”. We delete the photo within about 30 days.</p></div>
+</StepShell>
+
+<script>
+  import { bill, share } from '../../lib/store/session';
+  import { $, form, shareStep } from '../../scripts/share-draft';
+  import { fillPrice, readPrice } from '../../scripts/share-price';
+
+  $('remove-photo').addEventListener('click', () => {
+    bill.clear();
+    const { price } = readPrice();
+    delete price.bill_month;
+    share.update({ price: Object.keys(price).length > 0 ? price : null });
+    location.assign('/share/price');
+  });
+
+  shareStep({
+    fill(draft) {
+      const { jpeg, read = [] } = bill.get();
+      if (!jpeg) {
+        location.replace('/share/price');
+        return;
+      }
+      const photo = $<HTMLImageElement>('bill-photo');
+      photo.src = jpeg;
+      photo.hidden = false;
+      $('read-some').hidden = read.length === 0;
+      $('read-none').hidden = read.length > 0 || draft.price?.rate !== undefined;
+      for (const note of form.querySelectorAll<HTMLElement>('[data-read]')) note.hidden = !read.some((field) => field === note.dataset.read);
+      fillPrice(draft);
+    },
+    read: readPrice,
+  });
+</script>
