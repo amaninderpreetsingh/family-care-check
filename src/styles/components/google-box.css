@@ -1,0 +1,10 @@
+/* The Google box. .source-box comes from facility-families.css. */
+.google-box .btn[hidden] { display: none; }
+.google-box [role='status'] { margin: var(--space-3) 0; }
+.google-box [role='status']:empty { margin: 0; }
+.google-box__result { margin: 0 0 var(--space-3); }
+.google-box__result:focus { outline: none; }
+/* Google's own setting for its text. Our CSP blocks its web fonts. */
+.google-box gmp-place-details { --gmp-mat-font-family: var(--font-sans); width: 100%; }
+.google-box__links { list-style: none; margin: 0; padding: 0; }
+.google-box__links a { display: inline-flex; align-items: center; min-height: var(--target-min); }

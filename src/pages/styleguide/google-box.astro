@@ -1,0 +1,19 @@
+---
+import GoogleBox from '../../components/facility/GoogleBox.astro';
+import StyleguideLayout from '../../layouts/StyleguideLayout.astro';
+import '../../styles/pages/facility-families.css';
+
+const facility = (name: string, google_place_id: string | null) => ({
+  name,
+  state: 'CA',
+  address: { city: 'Foster City' },
+  ids: { google_place_id },
+});
+---
+
+<StyleguideLayout title="Google box">
+  <div class="wrap">
+    <div data-testid="with-id"><GoogleBox facility={facility('Example Square', 'ChIJ-example-place-id')} browserKey="styleguide-key" /></div>
+    <div data-testid="without-id"><GoogleBox facility={facility('Example Harbor Residence', null)} browserKey="styleguide-key" /></div>
+  </div>
+</StyleguideLayout>

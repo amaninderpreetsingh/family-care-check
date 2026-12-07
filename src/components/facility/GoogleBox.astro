@@ -1,0 +1,51 @@
+---
+// Google's rating and review summary, loaded from Google on a click and never stored.
+// Google's own element draws the rating, count, "Review summary" heading, disclosure,
+// report and review links, and attribution. Its terms: never hide, change or copy them.
+import { env } from '../../lib/env';
+import type { FacilityPage } from '../../lib/models/pages';
+import '../../styles/components/google-box.css';
+
+interface Props {
+  facility: Pick<FacilityPage, 'name' | 'state'> & {
+    address: Pick<FacilityPage['address'], 'city'>;
+    ids: Pick<FacilityPage['ids'], 'google_place_id'>;
+  };
+  /** For the styleguide. Without a key there are links but no button. */
+  browserKey?: string | undefined;
+}
+
+const { facility, browserKey = env.PUBLIC_GOOGLE_MAPS_BROWSER_KEY } = Astro.props;
+const { name, state, address: { city }, ids: { google_place_id: placeId } } = facility;
+
+const yelpUrl = `https://www.yelp.com/search?${new URLSearchParams({ find_desc: name, find_loc: `${city}, ${state}` })}`;
+const mapsUrl =
+  placeId &&
+  `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${name}, ${city}, ${state}`, query_place_id: placeId })}`;
+---
+
+{
+  mapsUrl ? (
+    <div class="source-box google-box" data-google-box data-place-id={placeId} data-key={browserKey}>
+      <h3>What families say on Google</h3>
+      {browserKey && (
+        <>
+          <button class="btn btn--secondary" type="button" data-google-show hidden>Show Google rating and review summary</button>
+          <p role="status" data-google-status></p>
+          <div class="google-box__result" data-google-result tabindex="-1"></div>
+          <p class="small">Shown live from Google, unchanged. Google ratings are often from visitors, not residents, and can be gamed. Not every place has a summary.</p>
+        </>
+      )}
+      <ul class="google-box__links">
+        <li><a href={mapsUrl}>See reviews on Google Maps</a></li>
+        <li><a href={yelpUrl}>Read reviews on Yelp</a></li>
+      </ul>
+    </div>
+  ) : (
+    <p><a href={yelpUrl}>Read reviews on Yelp</a></p>
+  )
+}
+
+<script>
+  import '../../scripts/google-box.ts';
+</script>
