@@ -2,7 +2,7 @@
 // The photo is read on this device. It is never uploaded or saved.
 import { resizePhoto } from '../lib/discharge/resize';
 import { readNames } from '../lib/discharge/vision';
-import { discharge } from '../lib/store/session';
+import { discharge, type DischargeName } from '../lib/store/session';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const camera = $<HTMLInputElement>('photo-camera');
@@ -15,9 +15,12 @@ const names = $<HTMLTextAreaElement>('names');
 
 const typedNames = () => names.value.split('\n');
 
-/** A name already on the saved list keeps the place the family confirmed. */
+/** The saved list when the page was shown. */
+let shown: DischargeName[] = [];
+
+/** A name already on the list keeps the place the family confirmed, even if it was edited and changed back. */
 function save(list: string[]): boolean {
-  const before = discharge.get().names ?? [];
+  const before = [...(discharge.get().names ?? []), ...shown];
   const unique = [...new Set(list.map((name) => name.trim()).filter(Boolean))];
   return discharge.update({
     names: unique.map((raw_name) => before.find((n) => n.raw_name === raw_name) ?? { raw_name, slug: null }),
@@ -81,10 +84,14 @@ form.addEventListener('submit', (event) => {
   }
 });
 
-// Also runs when the Back button brings this page back.
-addEventListener('pageshow', () => {
+function fill() {
   const list = discharge.get().names;
+  shown = list ?? [];
   if (!list) return;
   names.value = list.map((n) => n.raw_name).join('\n');
   if (list.length) typed.open = true;
-});
+}
+// Also runs when the Back button brings this page back.
+addEventListener('pageshow', fill);
+// A page the browser loaded ahead of time may show an older list.
+document.addEventListener('prerenderingchange', fill);
