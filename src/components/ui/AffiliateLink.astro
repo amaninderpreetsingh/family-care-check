@@ -1,0 +1,16 @@
+---
+// A link that can pay us, always with its disclosure.
+// Only for /discharge/going-home and the fall-safety guide: e2e/discharge/going-home.spec.ts checks.
+import { AFFILIATES, type AffiliateId } from '../../data/affiliates';
+
+interface Props {
+  id: AffiliateId;
+}
+
+const { label, href } = AFFILIATES[Astro.props.id];
+---
+
+<p class="no-print">
+  <a class="tap" href={href} target="_blank" rel="sponsored noopener">{label} (opens a new tab)</a>
+  <span class="small">Paid link: we may earn money if you buy.</span>
+</p>

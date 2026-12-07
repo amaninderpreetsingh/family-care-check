@@ -1,0 +1,141 @@
+---
+import AffiliateLink from '../../components/ui/AffiliateLink.astro';
+import Alert from '../../components/ui/Alert.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import { AMAZON_NOTICE, type AffiliateId } from '../../data/affiliates';
+import { PHONES } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pages/going-home.css';
+
+export const prerender = true;
+
+interface Section {
+  id: string;
+  title: string;
+  intro?: string;
+  items: { task: string; hint?: string; buy?: AffiliateId }[];
+}
+
+const sections: Section[] = [
+  {
+    id: 'hospital',
+    title: 'Before they leave the hospital',
+    items: [
+      { task: 'Ask staff to record who the family caregiver is', hint: 'California hospitals must let an admitted patient name one, tell that person about the discharge, and let them ask questions.' },
+      { task: 'Get the discharge instructions in writing', hint: 'Read them before you go. Ask about anything that isn’t clear.' },
+      { task: 'Go over the full medicine list with the staff', hint: 'Ask what is new, what changed and what to stop.' },
+      { task: 'Ask what problems to watch for, and who to call', hint: 'Get a number for the daytime and one for nights and weekends.' },
+      { task: 'Have staff show you each care task, then try it yourself', hint: 'For example, changing a bandage or helping them out of bed.' },
+      { task: 'Ask if they need home health care', hint: 'Medicare can pay for part-time nursing or therapy at home if they are homebound and qualify. It doesn’t pay for 24-hour care, meal delivery, or personal care when that is the only care they need.' },
+      { task: 'Pick up medicines and food before they get home' },
+    ],
+  },
+  {
+    id: 'equipment',
+    title: 'Ask about Medicare before you buy these',
+    intro: 'Medicare Part B can help pay if a doctor orders them for use at home and the supplier is enrolled in Medicare. After the deductible, the patient pays 20% of the Medicare-approved amount if the supplier accepts assignment.',
+    items: [
+      { task: 'Walker' },
+      { task: 'Commode chair', hint: 'A toilet chair that can sit beside the bed.' },
+      { task: 'Hospital bed' },
+    ],
+  },
+  {
+    id: 'home',
+    title: 'Make the home safer',
+    items: [
+      { task: 'Clear the floors and stairs', hint: 'Move shoes, papers, cords and any furniture in the way.' },
+      { task: 'Take up throw rugs' },
+      { task: 'Put a lamp within reach of the bed' },
+      { task: 'Move everyday things to waist height' },
+      { task: 'Fix loose stair handrails' },
+    ],
+  },
+  {
+    id: 'buy',
+    title: 'Things you may need to buy',
+    intro: 'Original Medicare doesn’t pay for grab bars, shower chairs or raised toilet seats. Ask the hospital’s therapist which of these would help.',
+    items: [
+      { task: 'Grab bars by the toilet and tub', hint: 'Look for bars that screw into the wall studs, not suction cups. A towel bar won’t hold a person.', buy: 'grab-bars' },
+      { task: 'Non-slip mat for the tub or shower', hint: 'Look for rubber that grips the whole area where they stand.', buy: 'bath-mat' },
+      { task: 'Night-lights from the bed to the bathroom', hint: 'Look for ones that turn on by themselves in the dark.', buy: 'night-light' },
+      { task: 'Shower chair', hint: 'Look for rubber feet, a back, arms, and a weight limit above their weight.', buy: 'shower-chair' },
+      { task: 'Raised toilet seat', hint: 'Look for one that locks onto the bowl, with arms, and a weight limit above their weight.', buy: 'toilet-seat' },
+    ],
+  },
+  {
+    id: 'week',
+    title: 'In the first week',
+    items: [
+      { task: 'Go to the follow-up visit', hint: 'Bring the discharge instructions and the medicine list.' },
+      { task: 'Call the number you wrote down if something seems wrong', hint: 'In an emergency, call 911.' },
+      { task: 'Plan breaks for the caregiver', hint: 'Ask family and friends to each take a day or a task.' },
+    ],
+  },
+];
+
+const sources = [
+  { title: 'Medicare: Your discharge planning checklist', url: 'https://www.medicare.gov/publications/11376-your-discharge-planning-checklist.pdf' },
+  { title: 'Medicare: Home health services', url: 'https://www.medicare.gov/coverage/home-health-services' },
+  { title: 'Medicare: Walkers', url: 'https://www.medicare.gov/coverage/walkers' },
+  { title: 'Medicare: Commode chairs', url: 'https://www.medicare.gov/coverage/commode-chairs' },
+  { title: 'Medicare: Hospital beds', url: 'https://www.medicare.gov/coverage/hospital-beds' },
+  { title: 'Medicare: Equipment it does and doesn’t cover', url: 'https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=190' },
+  { title: 'CDC: Check for Safety, a home fall prevention checklist', url: 'https://stacks.cdc.gov/view/cdc/59197' },
+  { title: 'California Department of Public Health: Hospital discharge and family caregivers', url: 'https://www.cdph.ca.gov/Programs/CHCQ/LCP/Pages/AFL-15-25.aspx' },
+];
+---
+
+<BaseLayout title="Going-home checklist" description="What to ask before leaving the hospital, what Medicare may pay for, and how to make the home safer." canonical="/discharge/going-home" nav="/urgent">
+  <div class="wrap page-top">
+    <BackLink href="/discharge">Leaving the hospital</BackLink>
+    <div class="intro">
+      <h1>Going-home checklist</h1>
+      <p class="lead">For when someone is going home from the hospital, not to a nursing home. Skip anything that doesn’t apply.</p>
+    </div>
+    <Alert kind="info" title="Some links on this page can pay us">
+      <p>If you buy through a link marked “Paid link”, we may earn money. No brand pays to be here. We haven’t tested these products: each link opens an Amazon search, and we tell you what to look for. {AMAZON_NOTICE}</p>
+    </Alert>
+    <div class="btn-row"><button class="btn btn--secondary" type="button" data-print><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print" /></svg>Print this list</button></div>
+
+    {sections.map(({ id, title, intro, items }) => (
+      <section aria-labelledby={id}>
+        <h2 id={id}>{title}</h2>
+        {intro && <p>{intro}</p>}
+        <ul class="check-list" role="list">
+          {items.map(({ task, hint, buy }) => (
+            <li>
+              <label class="choice"><input type="checkbox" autocomplete="off" /><span>{task}{hint && <span class="choice__hint">{hint}</span>}</span></label>
+              {buy && <AffiliateLink id={buy} />}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <section class="panel" aria-labelledby="alert-h">
+      <h2 id="alert-h">Thinking about a medical alert button?</h2>
+      <p>It lets them call for help after a fall. Original Medicare doesn’t pay for one. If they have a Medicare Advantage plan, ask if it does. Before you sign up, ask the company:</p>
+      <ul>
+        <li>Can we cancel any month, with no fee?</li>
+        <li>What is the full monthly price, with fall detection?</li>
+        <li>Does it work in the shower, and away from home?</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="unsafe">
+      <h2 id="unsafe">If going home doesn’t feel safe</h2>
+      <p>Tell the case manager before they leave. If it’s too soon, ask for the notice called “An Important Message from Medicare.” It tells you how to ask for a fast appeal. For free Medicare help, call HICAP at <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a>. You can also <a href="/discharge">check the nursing homes on the hospital’s list</a>.</p>
+    </section>
+
+    <section aria-labelledby="sources">
+      <h2 id="sources">Sources</h2>
+      <ul>{sources.map(({ title, url }) => <li><a href={url}>{title}</a></li>)}</ul>
+      <p class="small">Checked 7 December 2026. These are Original Medicare rules. Medicare Advantage plans can differ. General information, not medical advice.</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>
