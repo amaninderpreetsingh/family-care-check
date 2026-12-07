@@ -19,10 +19,10 @@ test('urgent help shows the 911 line and the options, and leads to the discharge
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Leaving the hospital');
 });
 
-test('a photo that can’t be read is never sent, and the names can be typed instead', async ({ page }, testInfo) => {
+test('a photo that can’t be read is never sent, and the names can be typed instead', async ({ page, baseURL }, testInfo) => {
   const sent: string[] = [];
   page.on('request', (request) => {
-    if (request.method() !== 'GET') sent.push(`${request.method()} ${request.url()}`);
+    if (request.method() !== 'GET') sent.push(`${request.method()} ${request.url()} ${request.postData()}`);
   });
   await page.goto('/discharge');
   const main = page.getByRole('main');
@@ -60,7 +60,9 @@ test('a photo that can’t be read is never sent, and the names can be typed ins
       { raw_name: 'Sky1ine Hlth', slug: null },
     ],
   });
-  expect(sent).toEqual([]);
+  // Only the typed names leave the device.
+  await expect(main.getByRole('heading', { level: 1, name: 'We found 2 names.' })).toBeVisible();
+  expect(sent).toEqual([`POST ${baseURL}/api/discharge/match {"names":["Westwood Post Acute","Sky1ine Hlth"]}`]);
 
   // Coming back to add one more keeps the list.
   await page.goto('/discharge');

@@ -1,0 +1,102 @@
+---
+// The family confirms, fixes or skips every name before anything is ranked. discharge-check.ts fills this in.
+import Alert from '../../components/ui/Alert.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import Badge from '../../components/ui/Badge.astro';
+import { PHONES } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { MAX_NAMES } from '../../lib/discharge/match';
+import '../../styles/pages/discharge.css';
+
+export const prerender = true;
+---
+
+<BaseLayout title="Check the names" robots="noindex" nav="/urgent">
+  <div class="wrap page-top" id="check" data-batch={MAX_NAMES}>
+    <BackLink href="/discharge" />
+    <div class="intro">
+      <h1 id="check-h" tabindex="-1">Check the names</h1>
+      <p class="lead" id="check-lead" hidden>Names can be hard to read or spell, so check each one before we rank them.</p>
+    </div>
+    <noscript>
+      <Alert kind="info" title="This page needs JavaScript">
+        <p>Turn it on in your browser, or call HICAP for free help: <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a>.</p>
+      </Alert>
+    </noscript>
+    <p id="check-status" role="status"></p>
+
+    <div id="check-empty" hidden>
+      <Alert kind="info" title="There are no names to check yet">
+        <div class="btn-row"><a class="btn btn--secondary" href="/discharge">Add the hospital’s list</a></div>
+      </Alert>
+    </div>
+    <div id="check-unreadable" hidden>
+      <Alert kind="caution" title="We couldn’t read the names on this list">
+        <p>If you took a photo: lay the page flat, use bright light, and fill the screen with the list.</p>
+        <div class="btn-row">
+          <a class="btn btn--secondary" href="/discharge">Take the photo again</a>
+          <a href="/discharge#names">Type the names instead</a>
+        </div>
+      </Alert>
+    </div>
+    <div id="check-failed" hidden>
+      <Alert kind="serious" title="We couldn’t look up the names" userTriggered>
+        <p>Your list is still here. Check your internet connection, then try again.</p>
+        <div class="btn-row"><button class="btn btn--secondary" type="button" id="check-retry">Try again</button></div>
+      </Alert>
+    </div>
+
+    <div id="check-list" hidden>
+      <ul class="match-check" id="check-rows"></ul>
+      <p id="check-all" hidden><button class="btn btn--secondary" type="button"></button></p>
+      <p><a class="tap" href="/discharge#names">Add another name</a></p>
+
+      <form id="check-form">
+        <fieldset class="question">
+          <legend class="label legend-big">What kind of stay is this?</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="stay" value="rehab" checked /><span>Short-term rehab<span class="choice__hint">For example, after a hip replacement. Hoping to go home after.</span></span></label>
+            <label class="choice"><input type="radio" name="stay" value="long_term" /><span>Long-term care<span class="choice__hint">Living there for months or longer.</span></span></label>
+          </div>
+        </fieldset>
+        <div id="check-problem" role="alert" tabindex="-1" hidden>
+          <Alert kind="serious" title="There’s a problem">
+            <p id="check-problem-text"></p>
+            <button class="link-btn tap" type="button" id="check-next">Go to the next name to check</button>
+          </Alert>
+        </div>
+        <div class="form-actions"><button class="btn btn--primary" type="submit" id="check-rank"></button></div>
+      </form>
+    </div>
+
+    <template id="check-row">
+      <li tabindex="-1">
+        <span class="read-as" data-read></span>
+        <div data-view="ask">
+          <p><strong data-question></strong></p>
+          <ul class="match-picks" data-picks></ul>
+          <div class="btn-row">
+            <button class="link-btn" type="button" data-do="search">No, search for it</button>
+            <button class="link-btn" type="button" data-do="skip">Skip this one</button>
+          </div>
+        </div>
+        <form data-view="search">
+          <p data-message role="status"></p>
+          <div class="field">
+            <label class="label">Name of the place, and the city if you know it <input class="input" autocomplete="off" spellcheck="false" maxlength="200" required /></label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn--secondary" type="submit">Search</button>
+            <button class="link-btn" type="button" data-do="skip">Skip this one</button>
+          </div>
+        </form>
+        <p class="match-done" data-view="done" tabindex="-1"><Badge kind="good">Added</Badge> <span><strong data-name></strong><span data-city></span></span> <button class="link-btn" type="button" data-do="change">Change<span class="sr-only" data-change></span></button></p>
+        <p class="match-done" data-view="skipped" tabindex="-1"><span>Skipped. We won’t rank this one.</span> <button class="link-btn" type="button" data-do="change">Undo</button></p>
+      </li>
+    </template>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/discharge-check.ts';
+</script>

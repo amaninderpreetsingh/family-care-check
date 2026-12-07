@@ -26,7 +26,7 @@ test('a photo of the list is read on the device and never sent', async ({ page, 
   page.context().on('request', (request) => {
     const { origin, protocol } = new URL(request.url());
     const local = origin === baseURL || protocol === 'blob:' || protocol === 'data:';
-    if (!local || request.method() !== 'GET') sent.push(`${request.method()} ${request.url()}`);
+    if (!local || request.method() !== 'GET') sent.push(`${request.method()} ${request.url()} ${request.postData()}`);
   });
   const ocr = page.waitForRequest(/\/vendor\/tesseract\/worker\.min\.js$/);
   await page.goto('/discharge');
@@ -56,7 +56,9 @@ test('a photo of the list is read on the device and never sent', async ({ page, 
     ],
   });
 
-  expect(sent).toEqual([]);
+  // Only the names of the places leave the device: no photo, no patient name, nothing else on the page.
+  await expect(page.getByRole('heading', { level: 1, name: 'We found 2 names.' })).toBeVisible();
+  expect(sent).toEqual([`POST ${baseURL}/api/discharge/match {"names":["Westwood Post Acute","Devonshire Oaks Nursing Center"]}`]);
   expect((await page.request.post('/api/discharge/read', { headers: { origin: baseURL! } })).status()).toBe(404);
 });
 

@@ -1,0 +1,18 @@
+/* /discharge/check. The form styles are in 10-base.css. */
+.match-check { list-style: none; padding: 0; margin: 0 0 var(--space-5); max-width: 46rem; }
+.page-top .match-check > li { border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); padding: var(--space-3) var(--space-4); margin: 0 0 var(--space-2); max-width: none; }
+.match-check .read-as { display: block; font-size: var(--font-size-small); color: var(--color-text-muted); font-weight: 400; overflow-wrap: anywhere; }
+.page-top .match-check .is-unsure { border: var(--border-width-control) solid var(--color-caution-border); background: var(--color-caution-bg); color: var(--color-caution-text); }
+.match-check .is-unsure .read-as { color: var(--color-caution-text); }
+.match-check p { margin: var(--space-2) 0; }
+
+/* Not in the mock: several matches to pick from, searching, and what was done. */
+.page-top .match-check .btn-row { margin: 0; }
+.match-check .is-unsure .link-btn { color: inherit; }
+.match-check .field { margin-bottom: var(--space-3); }
+.match-check .label .input { margin-top: var(--space-2); }
+.match-picks { display: grid; justify-items: start; gap: var(--space-2); list-style: none; padding: 0; margin: 0 0 var(--space-2); }
+.page-top .match-picks li { margin: 0; max-width: 100%; }
+.match-check .match-done { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; }
+.match-check .match-done[hidden] { display: none; }
+.legend-big + .choices { margin-top: var(--space-2); }
