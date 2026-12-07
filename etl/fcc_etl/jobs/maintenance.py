@@ -5,7 +5,7 @@
 Every night: deletes expired web-review summaries and saved plans, used or expired email links, and
 bill photos from 30 or more days ago, and backs up the work database. Every 7 days: refreshes the
 disposable email domains and exports moderation_log. If one step fails, the others still run, and it
-is tried again the next night.
+is tried again the next night. Last, it counts the bytes in R2, for the site's photo cap.
 
 To restore the work database, unzip a `backups/fcc-{date}.sqlite.gz` from PRIVATE to data/work/fcc.sqlite,
 with no job running and no fcc.sqlite-wal or -shm file left beside it.
@@ -21,7 +21,7 @@ from contextlib import closing
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
-from fcc_etl import config, d1, modlog_export, snapshot, workdb
+from fcc_etl import alerts, config, d1, modlog_export, snapshot, workdb
 from fcc_etl.http import Fetcher
 from fcc_etl.jobs import JobContext, JobResult
 
@@ -72,6 +72,8 @@ def maintain(
         "Disposable domains": lambda: with_work(lambda work: refresh_domains(work, db, r2, fetcher, now)),
         "Work database backup": lambda: with_work(lambda work: back_up(work, r2, private_bucket, now.date())),
         "Moderation log": lambda: modlog_export.export(db, r2, now.date()),
+        # Last, so it counts what the other steps added and deleted.
+        "Stored total": lambda: count_stored(db, r2, private_bucket),
     }
     messages, ok = [], True
     for name, step in steps.items():
@@ -126,6 +128,20 @@ def back_up(work: sqlite3.Connection, r2, bucket: str, today: date) -> str:
     for old in keys[:-KEEP_BACKUPS]:
         r2.delete_object(Bucket=bucket, Key=old)
     return f"Backed up the work database to {key}."
+
+
+def count_stored(db: d1.D1, r2, private_bucket: str) -> str:
+    """The site refuses new photos above cap.stored_bytes. R2's free 10 GB is for all buckets together."""
+    buckets = (private_bucket, snapshot.raw_bucket())
+    total = sum(item["Size"] for bucket in buckets for item in _objects(r2, bucket, ""))
+    db.execute("UPDATE stored_bytes SET bytes = ?", [total])
+    message = f"R2 holds {total / 1e9:.2f} GB."
+    cap = int(db.select("SELECT value_json FROM config WHERE key = 'cap.stored_bytes'")[0]["value_json"])
+    if total > cap:
+        text = f"{message} The limit is {cap / 1e9:.2f} GB, so the site refuses new photos. 10 GB is free."
+        if problems := alerts.send("Family Care Check: file storage is almost full", text):
+            raise RuntimeError(" ".join([text, *problems]))
+    return message
 
 
 def _objects(r2, bucket: str, prefix: str) -> list[dict]:

@@ -8,18 +8,26 @@ import Alert from '../../components/ui/Alert.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { LINK_EXPIRED, type MagicLink, peekMagicLink } from '../../lib/auth/magic';
 import { env } from '../../lib/env';
+import { formatDate } from '../../lib/facility/freshness';
 import type { PriceReportRow, Ratings, ReviewRow } from '../../lib/models/app';
 import '../../styles/pages/facility-families.css';
 import '../../styles/pages/share.css';
 import { CONTACT_EMAIL } from '../about/data.astro';
 
-type Price = Pick<PriceReportRow, 'rate_cents' | 'rate_period' | 'extra_cents' | 'last_increase' | 'bill_r2_key'>;
-type Review = Pick<ReviewRow, 'facility_slug' | 'ratings_json' | 'would_choose_again' | 'body' | 'tip' | 'display_name' | 'show_after'>;
+type Price = Pick<
+  PriceReportRow,
+  'stay_type' | 'rate_cents' | 'rate_period' | 'extra_cents' | 'payer' | 'last_increase' | 'bill_month' | 'bill_r2_key'
+>;
+type Review = Pick<
+  ReviewRow,
+  'facility_slug' | 'status' | 'relationship' | 'from_year' | 'to_year' | 'ratings_json' | 'would_choose_again' | 'body' | 'tip' | 'display_name' | 'show_after'
+>;
 
 const load = ({ email_id, subject_id }: MagicLink) =>
   env.DB.prepare(
-    `SELECT r.facility_slug, r.ratings_json, r.would_choose_again, r.body, r.tip, r.display_name, r.show_after,
-       p.rate_cents, p.rate_period, p.extra_cents, p.last_increase, p.bill_r2_key
+    `SELECT r.facility_slug, r.status, r.relationship, r.from_year, r.to_year, r.ratings_json, r.would_choose_again,
+       r.body, r.tip, r.display_name, r.show_after,
+       p.stay_type, p.rate_cents, p.rate_period, p.extra_cents, p.payer, p.last_increase, p.bill_month, p.bill_r2_key
      FROM reviews r LEFT JOIN price_reports p ON p.submission_id = r.submission_id
      WHERE r.submission_id = ? AND r.email_id = ?`,
   )
@@ -29,11 +37,29 @@ const load = ({ email_id, subject_id }: MagicLink) =>
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const dollars = (cents: number) => usd.format(cents / 100);
 
-function priceLines({ rate_cents, rate_period, extra_cents, last_increase, bill_r2_key }: Price): string[] {
+const WHO: Record<ReviewRow['relationship'], string> = {
+  resident: 'A resident',
+  family_friend: 'A family member or friend',
+  former_staff: 'A former staff member',
+  other: 'Someone who knows this place',
+};
+const STAYS = { long_term: 'Long-term care', short_term_rehab: 'Short-term rehab', assisted_living: 'Assisted living', memory_care: 'Memory care' };
+const PAYERS = { own_money: 'Our own money', medi_cal: 'Medi-Cal', medicare: 'Medicare', insurance: 'Insurance', mix: 'A mix' };
+
+function yearsThere({ from_year: from, to_year: to }: Review): string | null {
+  if (from === null) return to === null ? null : `Until ${to}`;
+  if (to === null) return `Since ${from}`;
+  return from === to ? `${from}` : `${from} to ${to}`;
+}
+
+function priceLines({ stay_type, rate_cents, rate_period, extra_cents, payer, last_increase, bill_month, bill_r2_key }: Price): string[] {
   return [
+    stay_type !== null && `Type of stay: ${STAYS[stay_type]}`,
     rate_cents !== null && `${dollars(rate_cents)} a ${rate_period}`,
     extra_cents !== null && `Extra charges: ${dollars(extra_cents)}`,
+    payer !== null && `Who paid: ${PAYERS[payer]}`,
     last_increase !== null && `Last increase: ${last_increase}`,
+    bill_month !== null && `Bill date: ${formatDate(`${bill_month}-01`).replace(/^\d+ /, '')}`,
     bill_r2_key !== null && 'A photo of a bill. We never show it on the site.',
   ].filter((line) => line !== false);
 }
@@ -42,11 +68,14 @@ const token = Astro.url.searchParams.get('t');
 const done = Astro.url.searchParams.get('done');
 const link = token ? await peekMagicLink(token, 'share') : null;
 const review = link && (await load(link));
+// "Send again" makes a second link. Once one is confirmed, the other has nothing left to confirm.
+if (review && review.status !== 'pending') return Astro.redirect('/share/verified?done=confirmed');
 const place =
   review &&
   (await env.PAGES.prepare('SELECT name, city FROM facility_pages WHERE slug = ?')
     .bind(review.facility_slug)
     .first<{ name: string; city: string }>());
+const years = review && yearsThere(review);
 const prices = review ? priceLines(review) : [];
 const ratings = Object.entries(JSON.parse(review?.ratings_json ?? '{}') as Ratings).map(([topic, value]) => `${topic} ${value} of 5`);
 const AGAIN = { yes: 'Yes', not_sure: 'Not sure', no: 'No' };
@@ -61,6 +90,8 @@ const title = review
 ---
 
 <BaseLayout title={title} robots="noindex" analytics={false}>
+  {/* Keeps ?t= from the next page. Not no-referrer: that breaks the form's Origin check. */}
+  <meta name="referrer" content="strict-origin" slot="head" />
   <div class="wrap page-top">
     <div class="question">
       <h1>{title}</h1>
@@ -70,6 +101,8 @@ const title = review
             <p class="lead">Check it, then press Confirm. Nothing is sent until you do.</p>
             <div class="inset">
               {place && <p><strong>{place.name}</strong><br />{place.city}</p>}
+              <p><strong>Written by:</strong> {WHO[review.relationship]}</p>
+              {years && <p><strong>Years there:</strong> {years}</p>}
               {ratings.length > 0 && <p><strong>Ratings:</strong> {ratings.join(', ')}</p>}
               {review.would_choose_again && <p><strong>Would choose it again:</strong> {AGAIN[review.would_choose_again]}</p>}
               <p class="review__text">{review.body}</p>
@@ -94,7 +127,7 @@ const title = review
             <div style="margin-top:var(--space-4)">
               <Alert kind="good" title="Your review is confirmed">
                 <p>We check it against our <a href="/review-guidelines">review guidelines</a> before it is published. The check usually takes up to 2 days.</p>
-                <p>If you chose to wait until after the move-out, we won’t show it before then.</p>
+                <p>If you chose to wait until after the move-out, we won’t show it before then. After the move-out, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to tell us.</p>
                 <p>If many reviews of one place arrive at once, we hold them for a closer check. That can take longer.</p>
               </Alert>
             </div>

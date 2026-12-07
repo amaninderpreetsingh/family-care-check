@@ -9,6 +9,8 @@ export const configSchemas = {
   'cap.web_reviews': count,
   'cap.discharge': count,
   'cap.bills': count,
+  'cap.emails': count,
+  'cap.stored_bytes': count,
   'limit.web_reviews.ip': limit,
   'limit.discharge.ip': limit,
   'limit.share.ip': limit,

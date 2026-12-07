@@ -74,6 +74,40 @@ export async function recordCost(feature: BudgetFeature, microUsd: number, now =
     .run();
 }
 
+/** False when today's emails are used up. Check it before storing anything that needs an email. */
+export async function canSendEmail(now = new Date()): Promise<boolean> {
+  const cap = await getConfig('cap.emails');
+  const sent = await env.DB.prepare("SELECT count FROM budget_counters WHERE day = ? AND feature = 'emails'")
+    .bind(utcDay(now))
+    .first<number>('count');
+  return (sent ?? 0) < cap - 1;
+}
+
+/**
+ * Takes one of today's emails. Only takeEmail() calls this. The last one in the cap is kept for
+ * the alert to the owner: 'last' takes it too, so the caller must send the alert.
+ */
+export async function reserveEmail(now = new Date()): Promise<'ok' | 'last' | 'refused'> {
+  const cap = await getConfig('cap.emails');
+  const count = await env.DB.prepare(
+    `INSERT INTO budget_counters (day, feature, count) SELECT ?1, 'emails', iif(?2 = 2, 2, 1) WHERE ?2 > 1
+     ON CONFLICT (day, feature) DO UPDATE SET count = count + iif(count = ?2 - 2, 2, 1) WHERE count < ?2 - 1
+     RETURNING count`,
+  )
+    .bind(utcDay(now), cap)
+    .first<number>('count');
+  if (count === null) return 'refused';
+  return count === cap ? 'last' : 'ok';
+}
+
+/** Makes room for a new photo in R2. False when it would pass the cap. Only the nightly job gives space back. */
+export async function reserveStorage(bytes: number): Promise<boolean> {
+  const room = await env.DB.prepare('UPDATE stored_bytes SET bytes = bytes + ?1 WHERE bytes + ?1 <= ?2 RETURNING bytes')
+    .bind(bytes, await getConfig('cap.stored_bytes'))
+    .first();
+  return room !== null;
+}
+
 /**
  * HMAC of the visitor's IP with a key that changes every UTC day, so visits on
  * different days can't be linked. The IP itself is never stored or logged.

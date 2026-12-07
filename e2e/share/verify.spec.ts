@@ -64,6 +64,12 @@ test('the emailed link shows the review, Confirm sends it once, and then the lin
   await expect(main.getByRole('textbox')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   await shot('confirm');
+
+  // Leaving without confirming must not pass the token on.
+  await page.getByRole('banner').getByRole('link').first().click();
+  await expect(page).not.toHaveURL(/verified/);
+  expect(await page.evaluate(() => document.referrer)).toBe(new URL('/', page.url()).href);
+  await page.goto(link);
   await page.getByRole('button', { name: 'Confirm' }).click();
   await title('Thank you');
   await expect(page).toHaveURL('/share/verified?done=confirmed');

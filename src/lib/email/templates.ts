@@ -67,6 +67,15 @@ export const planEmail = (link: URL) =>
     ],
   });
 
+/** To the owner, when the site has used up the day's emails. */
+export const emailCapAlert = (admin: URL) =>
+  message(admin, {
+    subject: 'The site reached its daily email limit',
+    intro: 'The site can’t send more emails until midnight UTC. Until then, people can’t send reviews. This can be a busy day or someone abusing a form.',
+    button: 'Open the admin page',
+    notes: ['The limit is cap.emails in the config table. Resend’s free plan allows 100 emails a day.'],
+  });
+
 /** Goes out instead of shareEmail. The page shows the same text for both, so only the inbox's owner learns this. */
 export const alreadyReviewedEmail = (guidelines: URL) =>
   message(guidelines, {

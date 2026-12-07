@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { emailSchema } from '../../../src/lib/crypto/email';
+import { sendEmail } from '../../../src/lib/email/resend';
 import { env } from '../../../src/lib/env';
 import type { DevOutboxRow, PriceReportRow, ReviewRow } from '../../../src/lib/models/app';
 import type { ShareDraft } from '../../../src/lib/store/session';
@@ -54,11 +56,13 @@ const submit = (fields: Fields = {}, changes: Partial<ShareDraft> = {}, ip?: str
 const rows = async <T>(table: string) => (await env.DB.prepare(`SELECT * FROM ${table}`).all<T>()).results;
 const outbox = () => rows<DevOutboxRow>('dev_outbox');
 const photos = async () => (await env.PRIVATE.list()).objects.map((object) => object.key);
+const setConfig = (key: string, value: unknown) =>
+  env.DB.prepare('UPDATE config SET value_json = ? WHERE key = ?').bind(JSON.stringify(value), key).run();
 const confirm = (id: string | undefined, at: Date) =>
   env.DB.prepare("UPDATE reviews SET status = 'awaiting_checks', verified_at = ? WHERE submission_id = ?").bind(at.toISOString(), id).run();
 
 beforeEach(async () => {
-  const tables = ['rate_limits', 'magic_tokens', 'price_reports', 'reviews', 'users_emails', 'dev_outbox', 'disposable_domains'];
+  const tables = ['rate_limits', 'magic_tokens', 'price_reports', 'reviews', 'users_emails', 'dev_outbox', 'disposable_domains', 'budget_counters'];
   await env.DB.batch(tables.map((table) => env.DB.prepare(`DELETE FROM ${table}`)));
   await env.DB.prepare("INSERT INTO disposable_domains VALUES ('mailinator.com')").run();
   await env.PAGES.prepare(
@@ -177,9 +181,62 @@ test('the link is sent again only to the address that wrote the review, with the
   // Give a wrong send time to show up.
   await new Promise((resolve) => setTimeout(resolve, 200));
   expect((await outbox()).map((email) => email.to_email)).toEqual([MARY, MARY]);
+  // All four requests used one email of the daily cap, or the cap would show who has a review.
+  expect(await env.DB.prepare("SELECT count FROM budget_counters WHERE feature = 'emails'").first('count')).toBe(4);
 });
 
 test('when the email can’t be sent, the reply says so', async () => {
   Object.assign(env, { FAKE_EXTERNALS: undefined, RESEND_API_KEY: 'test-key' });
   expect(await submit()).toEqual({ status: 502, error: 'email_failed', message: 'We couldn’t send the email. Try again later.' });
+});
+
+test('past the daily email cap nothing is stored or sent, and the owner gets one alert, which counts', async () => {
+  await setConfig('cap.emails', 5);
+  const { submission_id } = await submit();
+  const message = { subject: 'Hello', text: 'Hello', html: 'Hello' };
+  const sends = await Promise.allSettled(Array.from({ length: 6 }, () => sendEmail(emailSchema.parse('p@example.com'), message)));
+  expect(sends.filter((send) => send.status === 'fulfilled')).toHaveLength(3);
+
+  const refused = { status: 503, error: 'email_cap', message: 'We can’t send emails right now. Please try again tomorrow.' };
+  expect(await submit({ bill: new Blob([JPEG]) })).toEqual(refused);
+  expect(await post({ submission_id: submission_id! })).toEqual(refused);
+  expect(await rows('reviews')).toHaveLength(1);
+  expect(await photos()).toEqual([]);
+  await vi.waitFor(async () => expect(await outbox()).toHaveLength(5));
+  expect((await outbox()).filter((email) => email.to_email === 'data@familycarecheck.com')).toHaveLength(1);
+  await setConfig('cap.emails', 80);
+});
+
+test('a photo that would pass the storage cap is refused, and the space left never shows who has a review', async () => {
+  const bill = new Blob([JPEG], { type: 'image/jpeg' });
+  const stored = () => env.DB.prepare('SELECT bytes FROM stored_bytes').first('bytes');
+  await env.DB.prepare('UPDATE stored_bytes SET bytes = ?').bind(8_000_000_000 - 2 * JPEG.length).run();
+  const { submission_id } = await submit({ bill });
+  await confirm(submission_id, new Date());
+  // A second review within 12 months: its photo is deleted, but the space stays taken until the nightly count.
+  await submit({ bill });
+  await vi.waitFor(async () => expect(await photos()).toHaveLength(1));
+  expect(await submit({ bill, email: 'p2@example.com' })).toEqual({
+    status: 503,
+    error: 'photo_storage',
+    message: 'We can’t take photos right now. You can send your review without it.',
+  });
+  expect(await stored()).toBe(8_000_000_000);
+  expect(await submit({ email: 'p2@example.com' })).toMatchObject({ status: 200 });
+  await env.DB.prepare('UPDATE stored_bytes SET bytes = 0').run();
+});
+
+test('a slow photo upload does not use up the minimum reply time', async () => {
+  Object.assign(env, { FAKE_EXTERNALS: undefined, RESEND_API_KEY: 'test-key' });
+  let uploaded = 0;
+  const put = env.PRIVATE.put.bind(env.PRIVATE);
+  const slow = vi.spyOn(env.PRIVATE, 'put').mockImplementation((async (...args: Parameters<typeof put>) => {
+    const object = await put(...args);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    uploaded = Date.now();
+    return object;
+  }) as typeof put);
+  await submit({ bill: new Blob([JPEG]) });
+  expect(Date.now() - uploaded).toBeGreaterThanOrEqual(1490);
+  slow.mockRestore();
 });

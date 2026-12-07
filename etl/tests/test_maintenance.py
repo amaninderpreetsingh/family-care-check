@@ -155,6 +155,28 @@ def test_deletes_bill_photos_after_30_days_and_keeps_the_price_report(site):
     assert [tuple(row) for row in reports] == [("old", 500000, None), ("new", 500000, "bills/new.jpg")]
 
 
+def test_counts_both_buckets_and_alerts_the_owner_only_over_the_cap(site, monkeypatch):
+    sent = []
+    monkeypatch.setattr(maintenance.alerts, "send", lambda title, text: sent.append(title) or [])
+    old = NOW - timedelta(days=30)
+    site.r2.objects["fcc-private-local", "bills/old.jpg"] = (b"x" * 1_000_000, old)
+    site.r2.objects["fcc-private-local", "bills/new.jpg"] = (b"x" * 3000, NOW)
+    site.r2.objects["fcc-raw-local", "cms/a.zip"] = (b"x" * 5000, old)
+    site.app.db.execute("UPDATE stored_bytes SET bytes = 7000000000")
+
+    assert site.run().ok
+    assert ("fcc-private-local", "bills/old.jpg") not in site.r2.objects
+    # Includes tonight's backup and disposable-domains file.
+    assert site.app.column("SELECT bytes FROM stored_bytes") == [
+        sum(len(body) for body, _ in site.r2.objects.values())
+    ]
+    assert sent == []
+
+    site.app.db.execute("UPDATE config SET value_json = '7999' WHERE key = 'cap.stored_bytes'")
+    assert site.run().ok
+    assert len(sent) == 1
+
+
 def test_backs_up_the_work_database_nightly_and_keeps_the_last_14(site, tmp_path):
     for night in range(16):
         with site.work:
