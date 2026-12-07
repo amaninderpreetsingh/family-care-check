@@ -1,0 +1,86 @@
+---
+// Everything inside <main> for care near one place. /search and /places/{state}/{city} share it.
+import '../../styles/pages/places.css';
+import { formatDate, lateSources } from '../../lib/facility/freshness';
+import type { Faq, SearchIndexEntry, Source } from '../../lib/models/pages';
+import { STATE_NAMES } from '../../lib/search/geo';
+import { filterEntries, type Place, START } from '../../lib/search/list';
+import Accordion from '../ui/Accordion.astro';
+import AccordionGroup from '../ui/AccordionGroup.astro';
+import Alert from '../ui/Alert.astro';
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+import CompareTray from '../ui/CompareTray.astro';
+import HowWeScoreDialog from '../ui/HowWeScoreDialog.astro';
+import Filters from './Filters.astro';
+import MapPanel from './MapPanel.astro';
+import ResultsList from './ResultsList.astro';
+
+interface Props {
+  heading: string;
+  place: Place;
+  /** Text in the "Change" dialog's place field. */
+  q: string;
+  city: string;
+  county: string;
+  state: string;
+  /** SearchChunk key. The browser gets the rest of the places from it. */
+  chunk: string;
+  items: SearchIndexEntry[];
+  sources: Source[];
+  faq?: Faq[];
+}
+
+const { heading, place, q, city, county, state, chunk, items, sources, faq = [] } = Astro.props;
+const outsideState = state === 'ca' ? undefined : STATE_NAMES[state];
+// Only these go in the HTML. A big city has hundreds more.
+const near = filterEntries(items, place, START);
+const dated = (list: Source[]) => list.map((s) => `${s.name}, ${formatDate(s.as_of)}`).join('; ');
+const late = lateSources(sources);
+const area = outsideState
+  ? { label: outsideState, href: `/places/${state}` }
+  : { label: `${county} County`, href: `/places/ca#${county.toLowerCase().replaceAll(' ', '-')}` };
+---
+
+<div class="wrap page-results">
+  <header class="shead">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, area, { label: city }]} />
+    <div class="shead__title">
+      <h1>{heading}</h1>
+      <button class="btn btn--secondary" type="button" data-dialog="dlg-filters"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin" /></svg>Change</button>
+    </div>
+    <Filters place={place} items={near} q={q} outsideCa={Boolean(outsideState)} />
+  </header>
+  {
+    late.length > 0 && (
+      <Alert kind="caution" title="Some of this may be out of date">
+        <p>More than 90 days later than expected: {dated(late)}. Call the home to check anything important.</p>
+      </Alert>
+    )
+  }
+  <ResultsList place={place} items={near} chunk={chunk} outsideState={outsideState}>
+    <MapPanel slot="map" place={place} />
+    <p slot="sources" class="small source">
+      {!outsideState && 'Scores are our own draft, built from state records, not official ratings. '}Stars are Medicare’s ratings, not ours. <a href="/how-we-score">How we score</a><br />
+      {sources.length > 0 && `Sources: ${dated(sources)}. `}<a href="/data-we-use">What we can and can’t tell you</a>
+    </p>
+  </ResultsList>
+</div>
+{
+  faq.length > 0 && (
+    <section class="section section--brand" aria-labelledby="sfaq-h">
+      <div class="wrap place-faq">
+        <h2 id="sfaq-h">Common questions about care near {city}</h2>
+        <AccordionGroup>
+          {faq.map(({ q: question, a, source_ids }, i) => (
+            <Accordion id={`sf-${i + 1}`} title={question} faq>
+              <p>{a}</p>
+              <p class="small">Source: {dated(sources.filter((s) => source_ids.includes(s.id)))}</p>
+            </Accordion>
+          ))}
+        </AccordionGroup>
+      </div>
+    </section>
+  )
+}
+<HowWeScoreDialog />
+<CompareTray />

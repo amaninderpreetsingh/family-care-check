@@ -1,0 +1,81 @@
+---
+// /search?q=: care near a city or ZIP code, or facilities with that name. What was typed is never put in the page.
+import PlaceResults from '../components/search/PlaceResults.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCityPage, getSearchChunk } from '../lib/db/pages';
+import type { Need } from '../lib/search/list';
+import { resolveSearch } from '../lib/search/resolve';
+import '../styles/pages/places.css';
+
+const params = Astro.url.searchParams;
+const q = (params.get('q') ?? '').trim();
+const found = q ? await resolveSearch(q) : null;
+// Only the state is known. Its page says what we have there.
+if (found?.kind === 'state') return Astro.redirect(`/places/${found.state}`);
+
+async function nearby(place: { state: string; city_slug: string | null; chunk_key: string }) {
+  // The city's page is far smaller than its county's index: Los Angeles County has thousands of places.
+  const data = (place.city_slug && (await getCityPage(place.state, place.city_slug))) || (await getSearchChunk(place.chunk_key));
+  // The list says it couldn't load. Don't keep that for 6 hours.
+  if (!data) Astro.response.headers.set('Cache-Control', 'no-store');
+  return { items: data?.items ?? [], sources: data?.sources ?? [] };
+}
+
+const here = found?.kind === 'city' || found?.kind === 'zip' ? { ...found, ...(await nearby(found)) } : null;
+const zip = here?.kind === 'zip' ? here.label.slice(0, 5) : '';
+
+function heading(): string {
+  if (here) return `${here.outside_ca ? 'Nursing homes' : 'Care'} near ${here.city}, ${here.state_name}${zip && ` ${zip}`}`;
+  if (!found) return 'Where are you looking?';
+  return found.kind === 'facility' ? 'Places that match your search' : 'We couldn’t find that place';
+}
+const title = heading();
+
+// The home page's starting points (?type=rcfe, ?f=memory) are kept for the results.
+const NEEDS: Need[] = ['memory', 'hospice', 'medi_cal', 'medicare', 'small'];
+const asked = params.getAll('f').flatMap((f) => f.split(','));
+const keepType = ['rcfe', 'snf'].find((type) => type === params.get('type'));
+const keepNeeds = NEEDS.filter((need) => asked.includes(need)).join(',');
+---
+
+<BaseLayout title={title} robots="noindex" nav="/search">
+  {
+    here ? (
+      <PlaceResults
+        heading={title}
+        place={{ name: zip || here.city, lat: here.lat, lng: here.lng }}
+        q={zip || here.label}
+        city={here.city}
+        county={here.county}
+        state={here.state}
+        chunk={here.chunk_key}
+        items={here.items}
+        sources={here.sources}
+      />
+    ) : (
+      <div class="wrap page-top">
+        <div class="intro">
+          <h1>{title}</h1>
+          {!found && <p class="lead">Enter a city or ZIP code to see the places nearby, or the name of a facility.</p>}
+          {found?.kind === 'none' && <p class="lead">Check the spelling, or try a city nearby or a 5-digit ZIP code.</p>}
+        </div>
+        {found?.kind === 'facility' && (
+          <ul class="name-list">
+            {found.items.map(({ label, href }) => <li><a class="tap" href={href}>{label}</a></li>)}
+          </ul>
+        )}
+        <form class="where" action="/search" role="search" aria-label="Find care">
+          <label class="label" for="where-q">City, ZIP code or facility name</label>
+          <div class="where__row">
+            <input class="input" id="where-q" name="q" required autocomplete="off" enterkeyhint="search" />
+            <button class="btn btn--primary" type="submit"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search" /></svg>Search</button>
+          </div>
+          {keepType && <input type="hidden" name="type" value={keepType} />}
+          {keepNeeds && <input type="hidden" name="f" value={keepNeeds} />}
+        </form>
+        <p><a class="tap" href="/places/ca">See all California counties and cities</a></p>
+        <p>Not sure where to start? <a href="/plan">Make a care plan</a> or <a href="/help-lines">talk to a free counselor</a>.</p>
+      </div>
+    )
+  }
+</BaseLayout>

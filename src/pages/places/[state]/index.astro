@@ -1,0 +1,72 @@
+---
+// /places/ca: every county and city. Other states: their nursing homes, from Medicare's records only.
+import ResultsList from '../../../components/search/ResultsList.astro';
+import Breadcrumbs from '../../../components/ui/Breadcrumbs.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getSearchChunk, listCities } from '../../../lib/db/pages';
+import { formatDate } from '../../../lib/facility/freshness';
+import { STATE_NAMES } from '../../../lib/search/geo';
+import { breadcrumbs } from '../../../lib/seo/jsonld';
+import '../../../styles/pages/places.css';
+
+const state = Astro.params.state!;
+if (!Object.hasOwn(STATE_NAMES, state)) return new Response(null, { status: 404 });
+
+const stateName = STATE_NAMES[state]!;
+const inCa = state === 'ca';
+const counties = Map.groupBy(inCa ? await listCities(state) : [], (c) => c.county);
+const chunk = inCa ? null : await getSearchChunk(state);
+const homes = (chunk?.items ?? [])
+  .filter((e) => e.kind === 'snf')
+  .sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
+const cities = Map.groupBy(homes, (e) => e.city);
+
+const path = `/places/${state}`;
+const heading = inCa ? 'Find care in California' : `Nursing homes in ${stateName}`;
+// Other states open to search engines later, in batches.
+const seo = inCa
+  ? { canonical: path, description: 'Assisted living and nursing homes by California county and city, with inspections, complaints and fines from public records.' }
+  : { robots: 'noindex' };
+---
+
+<BaseLayout title={heading} {...seo} nav="/search" jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: stateName, path }])]}>
+  <div class="wrap page-top">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: stateName }]} />
+    <div class="intro">
+      <h1>{heading}</h1>
+      {inCa && <p class="lead">Choose a city to see its assisted living and nursing homes, or <a href="/search">search by ZIP code or name</a>.</p>}
+    </div>
+    {!inCa && <ResultsList place={null} outsideState={stateName} />}
+    <div class="areas">
+      {
+        [...counties].map(([county, list]) => (
+          <section class="area" id={county.toLowerCase().replaceAll(' ', '-')}>
+            <h2>{county} County</h2>
+            <ul>
+              {list.map((c) => (
+                <li><a class="tap" href={`${path}/${c.slug}`}>{c.name}</a> <span class="small">{c.facility_count} {c.facility_count === 1 ? 'place' : 'places'}</span></li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+      {
+        [...cities].map(([city, list]) => (
+          <section class="area">
+            <h2>{city}</h2>
+            <ul>
+              {list.map((e) => (
+                <li>
+                  <a class="tap" href={`/facility/${e.slug}`}>{e.name}</a>
+                  <span class="small area__facts">{e.stars === null ? 'No Medicare stars' : `${e.stars} of 5 Medicare stars`}. {e.headline}.</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+    {!inCa && homes.length === 0 && <p>We don’t have any nursing homes for {stateName} yet.</p>}
+    {chunk && <p class="small">Stars are Medicare’s ratings, not ours. Source: {chunk.sources.map((s) => `${s.name}, ${formatDate(s.as_of)}`).join('; ')}.</p>}
+  </div>
+</BaseLayout>

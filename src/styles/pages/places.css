@@ -1,0 +1,32 @@
+/* /search and /places. The title and source rules are from mocks/components.css. The rest of the results are in search.css. */
+
+/* ---------- Results page ---------- */
+.page-results { padding-top: var(--space-3); }
+.shead { padding-bottom: var(--space-2); }
+.shead__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.shead__title h1 { min-width: 0; margin: 0; font-size: var(--font-size-h1); overflow-wrap: anywhere; }
+@media (max-width: 40rem) {
+  .shead__title h1 { flex: 1 1 100%; }
+  .shead__title .btn { flex: none; padding: 0 var(--space-3); }
+}
+/* Without JavaScript the button does nothing. */
+@media (scripting: none) { .shead__title .btn { display: none; } }
+.source { font-size: var(--font-size-small); color: var(--color-text-muted); border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin-top: var(--space-5); }
+.place-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-8); }
+@media (max-width: 52rem) { .place-faq { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); } }
+
+/* ---------- Asking for a place ---------- */
+.where { max-width: 36rem; margin: 0 0 var(--space-5); }
+.where__row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.where__row .input { flex: 1 1 12rem; min-width: 0; }
+@media (max-width: 40rem) { .where__row .btn { width: 100%; } }
+.name-list { list-style: none; padding: 0; margin: 0 0 var(--space-6); border-top: 1px solid var(--color-border); }
+.name-list li { margin: 0; border-bottom: 1px solid var(--color-border); }
+
+/* ---------- Counties and cities, or a state's nursing homes ---------- */
+.areas { columns: 18rem 3; column-gap: var(--space-8); margin-bottom: var(--space-5); }
+.area { break-inside: avoid-column; padding-bottom: var(--space-5); }
+.page-top .area h2 { margin: 0 0 var(--space-1); font-size: var(--font-size-h3); }
+.area ul { list-style: none; padding: 0; margin: 0; }
+.area li { margin: 0; }
+.area__facts { display: block; margin-bottom: var(--space-2); }

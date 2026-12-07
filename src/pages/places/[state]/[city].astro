@@ -1,0 +1,40 @@
+---
+// /places/ca/foster-city: care near one city.
+import PlaceResults from '../../../components/search/PlaceResults.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCityPage } from '../../../lib/db/pages';
+import { STATE_NAMES } from '../../../lib/search/geo';
+import { breadcrumbs } from '../../../lib/seo/jsonld';
+
+const { state, city: slug } = Astro.params as { state: string; city: string };
+const page = await getCityPage(state, slug);
+if (!page) return new Response(null, { status: 404 });
+
+const { name, facility_count: count } = page;
+const inCa = state === 'ca';
+const stateName = STATE_NAMES[state]!;
+const heading = `${inCa ? 'Care' : 'Nursing homes'} near ${name}, ${stateName}`;
+const path = `/places/${state}/${slug}`;
+const kinds = inCa ? (count === 1 ? 'care home' : 'care homes') : count === 1 ? 'nursing home' : 'nursing homes';
+---
+
+<BaseLayout
+  title={heading}
+  description={`${count} ${kinds} in ${name}, ${stateName}, and more nearby. Compare records from public sources. Free, no sign-up.`}
+  {...page.robots === 'index' ? { canonical: path } : { robots: 'noindex' }}
+  nav="/search"
+  jsonLd={[breadcrumbs([{ name: 'Home', path: '/' }, { name: stateName, path: `/places/${state}` }, { name, path }])]}
+>
+  <PlaceResults
+    heading={heading}
+    place={{ name, lat: page.lat, lng: page.lng }}
+    q={`${name}, ${state.toUpperCase()}`}
+    city={name}
+    county={page.county}
+    state={state}
+    chunk={page.chunk_key}
+    items={page.items}
+    sources={page.sources}
+    faq={page.faq}
+  />
+</BaseLayout>
