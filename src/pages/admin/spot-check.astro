@@ -1,0 +1,209 @@
+---
+// A day's sample of the AI summaries and reviews that went live by themselves, plus the
+// reported ones. The spot_check job on the Mac picks them.
+import Alert from '../../components/ui/Alert.astro';
+import Badge from '../../components/ui/Badge.astro';
+import More from '../../components/ui/More.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { env } from '../../lib/env';
+import { formatDate } from '../../lib/facility/freshness';
+import type { ReviewRow, SuppressionRow } from '../../lib/models/app';
+import type { FacilityKind, SpotCheckItem } from '../../lib/models/pages';
+import '../../styles/components/ui-a.css';
+import '../../styles/pages/facility-families.css';
+import { HIDE_REASONS } from './api/suppress';
+
+const PER_PAGE = 25;
+const CHECKS: Record<string, string> = {
+  cited: 'Has a quote',
+  verbatim: 'Quotes are word for word',
+  numbers: 'Numbers and dates match',
+  placement: 'Quotes are from the right part',
+  outcome: 'Result matches the state’s',
+  no_names: 'No names',
+  no_diagnoses: 'No diagnoses',
+};
+
+const params = Astro.url.searchParams;
+const today = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit',
+}).format(new Date());
+const asked = params.get('day') ?? '';
+const day = /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(Date.parse(asked)) ? asked : today;
+const pageNumber = /^[1-9]\d{0,3}$/.test(params.get('page') ?? '') ? Number(params.get('page')) : 1;
+
+interface Row {
+  n: number;
+  json: string;
+  facility_id: string | null;
+  facility_kind: FacilityKind | null;
+  name: string | null;
+}
+const [{ results: days }, { results: rows }] = await Promise.all([
+  env.PAGES.prepare(
+    'SELECT sample_date AS day, count(*) AS items FROM spot_check_items GROUP BY sample_date ORDER BY sample_date DESC LIMIT 30',
+  ).all<{ day: string; items: number }>(),
+  env.PAGES.prepare(
+    `SELECT s.rowid AS n, s.json, f.facility_id, f.kind AS facility_kind, f.name
+     FROM spot_check_items s
+       LEFT JOIN facility_aliases a ON a.alias = s.json ->> 'facility_slug'
+       LEFT JOIN facility_pages f ON f.slug = coalesce(a.slug, s.json ->> 'facility_slug')
+     WHERE s.sample_date = ? ORDER BY s.json ->> 'reason' = 'reported' DESC, s.id LIMIT ? OFFSET ?`,
+  )
+    .bind(day, PER_PAGE + 1, (pageNumber - 1) * PER_PAGE)
+    .all<Row>(),
+]);
+const more = rows.length > PER_PAGE;
+const sample = rows.slice(0, PER_PAGE).map((row) => ({ ...row, item: JSON.parse(row.json) as SpotCheckItem }));
+
+// A review's text is only ever in APP, so a deleted review is gone from here too.
+const [{ results: reviews }, { results: hidden }] = await Promise.all([
+  env.DB.prepare(
+    `SELECT id, facility_id, body, tip, display_name, status, show_after, checks_json FROM reviews
+     WHERE id IN (SELECT value FROM json_each(?))`,
+  )
+    .bind(JSON.stringify(sample.flatMap(({ item }) => (item.kind === 'review' ? [Number(item.item_id)] : []))))
+    .all<Pick<ReviewRow, 'id' | 'facility_id' | 'body' | 'tip' | 'display_name' | 'status' | 'show_after' | 'checks_json'>>(),
+  env.DB.prepare(
+    `SELECT facility_id, object_type, object_id, reason FROM suppressions
+     WHERE object_type IN ('ai_item', 'review') AND lifted_at IS NULL AND object_id IN (SELECT value FROM json_each(?))`,
+  )
+    .bind(JSON.stringify(sample.map(({ item }) => item.item_id)))
+    .all<Pick<SuppressionRow, 'facility_id' | 'object_type' | 'object_id' | 'reason'>>(),
+]);
+
+/** The word rules, then the AI model on the Mac. Each lists what it found. */
+function reviewChecks(json: string | null) {
+  const { rules, screen } = JSON.parse(json ?? '{}') as { rules?: string[]; screen?: string[] | null };
+  const result = (found: string[] | null | undefined) =>
+    !found ? 'not run' : found.length > 0 ? `found ${found.join(', ')}` : 'passed';
+  return [{ label: 'Word rules', result: result(rules) }, { label: 'AI screen', result: result(screen) }];
+}
+
+const items = sample.map(({ n, item, facility_id, facility_kind, name }) => {
+  const isReview = item.kind === 'review';
+  const review = isReview ? reviews.find(({ id }) => String(id) === item.item_id) : undefined;
+  const suppression = hidden.find(
+    (h) =>
+      h.object_id === item.item_id &&
+      (isReview
+        ? h.object_type === 'review'
+        : // An assisted living item can be hidden under either license. No other home has its id.
+          h.object_type === 'ai_item' && (facility_kind === 'rcfe' || h.facility_id === facility_id)),
+  );
+  const reasons: Record<string, string> = HIDE_REASONS[item.kind];
+  // Set by /admin/api/suppress.
+  const result = params.get('item') === String(n) ? params.get('result') : null;
+  return {
+    n,
+    item,
+    isReview,
+    review,
+    name: name ?? item.facility_slug,
+    reasons: Object.entries(reasons),
+    hiddenReason: suppression?.reason,
+    hiddenFor: suppression && (reasons[suppression.reason] ?? suppression.reason),
+    published: !isReview || review?.status === 'published',
+    checks: isReview
+      ? review ? reviewChecks(review.checks_json) : []
+      : item.checks.map((check) => ({ label: CHECKS[check.name] ?? check.name, result: check.passed ? 'passed' : 'failed' })),
+    result,
+    notPurged: result === 'failed' || result === 'not configured',
+  };
+});
+
+const total = days.find((d) => d.day === day)?.items ?? 0;
+const otherDays = days.filter((d) => d.day !== day);
+const link = (toDay: string, toPage = 1) => `/admin/spot-check?day=${toDay}&page=${toPage}`;
+const plural = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
+---
+
+<AdminLayout title="Spot-check" current="/admin/spot-check">
+  <p>About 2% of new AI summaries and reviews, plus every one that someone reported. They went live by themselves after the automatic checks.</p>
+
+  <section aria-labelledby="sample">
+    <h2 id="sample">{day === today ? 'Today' : formatDate(day)}{total > 0 && `: ${plural(total)}`}</h2>
+    {total === 0 && <p>Nothing to check. The Mac picks the sample after each day’s publish.</p>}
+    {
+      items.map(({ n, item, isReview, review, name, reasons, hiddenReason, hiddenFor, published, checks, result, notPurged }) => (
+        <article class="sourced" id={`item-${n}`} aria-labelledby={`item-${n}-h`}>
+          <h3 id={`item-${n}-h`}>{isReview ? 'Review' : 'AI summary'}: <a href={`/facility/${item.facility_slug}`}>{name}</a></h3>
+          {item.reason === 'reported' && <p><Badge kind="caution">Someone reported this</Badge></p>}
+          {!isReview && (
+            <>
+              <p class="sourced__plain">{item.text}</p>
+              {item.quotes.map((quote) => <blockquote class="sourced__quote">“{quote.text}”</blockquote>)}
+              {item.source_sentences.length > 0 && (
+                <More summary="Show the full sentences" hide="Hide the full sentences">
+                  {item.source_sentences.map((sentence) => <p>{sentence.text}</p>)}
+                </More>
+              )}
+              {item.source_url && <p class="sourced__links"><a href={item.source_url}>Read the original</a></p>}
+            </>
+          )}
+          {review && (
+            <>
+              <blockquote class="sourced__quote review__text">{review.body}</blockquote>
+              {review.tip && <p class="review__text"><strong>Tip:</strong> {review.tip}</p>}
+              <p>Name shown: {review.display_name ?? 'none'}</p>
+              {review.show_after && review.show_after > today && (
+                <p>Not on the site yet. {review.show_after === '9999-12-31' ? 'It waits until the resident has moved out.' : `It shows from ${formatDate(review.show_after)}.`}</p>
+              )}
+            </>
+          )}
+          {isReview && !review && <p>This review was deleted.</p>}
+          {checks.length > 0 && <ul aria-label="Check results">{checks.map((check) => <li>{check.label}: <strong>{check.result}</strong></li>)}</ul>}
+
+          {hiddenFor && (
+            <Alert kind={notPurged ? 'caution' : 'good'} title="Unpublished" heading="h3" userTriggered={result !== null}>
+              <p>Reason: {hiddenFor}.</p>
+              {notPurged && (
+                <form method="post" action="/admin/api/suppress">
+                  <p>We couldn’t clear the saved copy of the page. Visitors may still see this for up to 1 hour.</p>
+                  <input type="hidden" name="id" value={item.id} />
+                  <input type="hidden" name="page" value={pageNumber} />
+                  <input type="hidden" name="reason" value={hiddenReason} />
+                  <button class="btn btn--secondary" type="submit">Try again</button>
+                </form>
+              )}
+            </Alert>
+          )}
+          {!hiddenFor && published && (
+            <form class="field" method="post" action="/admin/api/suppress">
+              <input type="hidden" name="id" value={item.id} />
+              <input type="hidden" name="page" value={pageNumber} />
+              <label class="label" for={`reason-${n}`}>Reason to unpublish</label>
+              {result === 'no reason' && <p class="field-error" id={`error-${n}`} role="alert">Not unpublished. Choose a reason.</p>}
+              {result === 'gone' && <p class="field-error" id={`error-${n}`} role="alert">Not unpublished. We couldn’t find its page.</p>}
+              <div class="btn-row">
+                <select class="select" id={`reason-${n}`} name="reason" required aria-describedby={result ? `error-${n}` : undefined}>
+                  <option value="">Choose a reason</option>
+                  {reasons.map(([value, label]) => <option value={value}>{label}</option>)}
+                </select>
+                <button class="btn btn--secondary" type="submit" aria-describedby={`item-${n}-h`}>Unpublish</button>
+              </div>
+            </form>
+          )}
+          {!hiddenFor && review && !published && <p><strong>Not on the site.</strong></p>}
+        </article>
+      ))
+    }
+    {
+      (pageNumber > 1 || more) && (
+        <nav class="btn-row" aria-label="More from this day">
+          {pageNumber > 1 && <a href={link(day, pageNumber - 1)}>Previous {PER_PAGE}</a>}
+          {more && <a href={link(day, pageNumber + 1)}>Next {PER_PAGE}</a>}
+        </nav>
+      )
+    }
+  </section>
+
+  {
+    otherDays.length > 0 && (
+      <section aria-labelledby="days">
+        <h2 id="days">Other days</h2>
+        <ul>{otherDays.map((d) => <li><a href={link(d.day)}>{formatDate(d.day)}</a>: {plural(d.items)}</li>)}</ul>
+      </section>
+    )
+  }
+</AdminLayout>

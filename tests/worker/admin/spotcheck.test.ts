@@ -1,0 +1,131 @@
+import type { APIContext } from 'astro';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import newLicense from '../../../fixtures/pages/facilities/atria-foster-square-new.json';
+import oldLicense from '../../../fixtures/pages/facilities/atria-foster-square-old.json';
+import { getFacilityReviews } from '../../../src/lib/db/reviews-read';
+import { env } from '../../../src/lib/env';
+import { loadFacility } from '../../../src/lib/facility/load';
+import { POST } from '../../../src/pages/admin/api/suppress';
+
+const NEW = 'atria-at-foster-square-foster-city-ca';
+const OLD = 'atria-at-foster-square-foster-city-ca-license-415600980';
+const SECOND = 'second-new-license';
+const DAY = '2026-12-07';
+const { FAKE_EXTERNALS, CF_ZONE_ID, CF_PURGE_TOKEN } = env;
+const cloudflare = vi.fn<typeof fetch>();
+
+async function savePage(page: typeof newLicense | typeof oldLicense) {
+  const { slug, facility_id, kind, scope, state, status, robots, name, data_changed_at } = page;
+  const model = await new Response(new Blob([JSON.stringify(page)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  await env.PAGES.prepare(
+    `INSERT OR IGNORE INTO facility_pages (slug, facility_id, kind, scope, state, status, robots, name, city, data_changed_at, hash, card, model)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Foster City', ?, 'h', '{}', ?)`,
+  )
+    .bind(slug, facility_id, kind, scope, state, status, robots, name, data_changed_at, model)
+    .run();
+}
+async function sample(kind: 'summary' | 'review', slug: string, itemId: string) {
+  const id = `${kind}-${slug}-${itemId}`;
+  const json = JSON.stringify({ id, sample_date: DAY, kind, facility_slug: slug, item_id: itemId });
+  await env.PAGES.prepare('INSERT OR IGNORE INTO spot_check_items (id, sample_date, json) VALUES (?, ?, ?)').bind(id, DAY, json).run();
+  return id;
+}
+/** Presses Unpublish. Returns the result the owner is shown. */
+async function unpublish(id: string, reason: string) {
+  const request = new Request('https://example.test/admin/api/suppress', { method: 'POST', body: new URLSearchParams({ id, reason }) });
+  const redirect = (location: string, status: number) => new Response(null, { status, headers: { Location: location } });
+  const response = await POST({ request, redirect } as unknown as APIContext);
+  const location = response.headers.get('Location');
+  return location ? new URL(location, request.url).searchParams.get('result') : response.status;
+}
+const rows = async (sql: string) => (await env.DB.prepare(sql).all()).results;
+const suppressions = () => rows('SELECT facility_id, object_type, object_id, reason FROM suppressions ORDER BY id');
+const logged = (type: string, id: string) =>
+  rows(`SELECT actor, facility_id, action, reason FROM moderation_log WHERE object_type = '${type}' AND object_id = '${id}'`);
+const hiddenOn = async (slug: string) => {
+  const loaded = await loadFacility(slug);
+  return loaded?.found === 'page' ? loaded.suppressed : null;
+};
+const purged = () =>
+  cloudflare.mock.calls.flatMap(([, init]) => (JSON.parse(String(init?.body)) as { files: string[] }).files.map((url) => new URL(url).pathname));
+
+async function addReview(facility: string) {
+  const values = `'${facility}-1', '${facility}', '${facility}', 'published', '2026-12-01T10:00:00.000Z'`;
+  const [review, price] = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO reviews (submission_id, facility_id, facility_slug, status, published_at, relationship, body)
+       VALUES (${values}, 'family_friend', 'Awful. Nobody came.')`,
+    ),
+    env.DB.prepare(
+      `INSERT INTO price_reports (submission_id, facility_id, facility_slug, status, published_at, rate_cents, rate_period)
+       VALUES (${values}, 612300, 'month')`,
+    ),
+    env.DB.prepare(
+      `INSERT INTO review_summaries (facility_id, summary_json, review_count, model, generated_at)
+       VALUES ('${facility}', '{"text":"Nobody came."}', 1, 'm', '2026-12-02T00:00:00.000Z')`,
+    ),
+  ]);
+  return { review: String(review!.meta.last_row_id), price: String(price!.meta.last_row_id) };
+}
+
+beforeEach(async () => {
+  await env.DB.prepare('DELETE FROM suppressions').run();
+  await savePage(newLicense);
+  await savePage(oldLicense);
+  await savePage({ ...newLicense, slug: SECOND, facility_id: 'f-second' });
+  cloudflare.mockReset().mockImplementation(async () => Response.json({ success: true }));
+  vi.stubGlobal('fetch', cloudflare);
+  Object.assign(env, { FAKE_EXTERNALS: undefined, CF_ZONE_ID: 'zone', CF_PURGE_TOKEN: 'token' });
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  Object.assign(env, { FAKE_EXTERNALS, CF_ZONE_ID, CF_PURGE_TOKEN });
+});
+
+test('an old license’s item is hidden on every license page that shows it, and both linked pages are purged', async () => {
+  // Sampled from a new license's page. The old license links to another new one.
+  const id = await sample('summary', SECOND, '415600980-18-1');
+  expect(await unpublish(id, 'summary_wrong')).toBe('purged');
+
+  const row = { facility_id: 'fcc-atria-foster-square-2016', reason: 'summary_wrong' };
+  expect(await suppressions()).toEqual([{ ...row, object_type: 'ai_item', object_id: '415600980-18-1' }]);
+  const log = [{ ...row, actor: 'owner', action: 'suppressed' }];
+  expect(await logged('ai_item', '415600980-18-1')).toEqual(log);
+  for (const slug of [SECOND, OLD, NEW]) expect(await hiddenOn(slug)).toEqual(['415600980-18-1']);
+  expect(purged().sort()).toEqual([`/facility/${NEW}`, `/facility/${OLD}`, `/facility/${SECOND}`]);
+
+  // Pressed again after a failed purge: purges again, without a second row.
+  cloudflare.mockImplementationOnce(async () => Response.json({ success: false }, { status: 500 }));
+  expect(await unpublish(id, 'other')).toBe('failed');
+  expect(await suppressions()).toHaveLength(1);
+  expect(await logged('ai_item', '415600980-18-1')).toEqual(log);
+});
+
+test('the new license’s own item is saved under the new license', async () => {
+  expect(await unpublish(await sample('summary', NEW, '415601223-2-1'), 'personal_info')).toBe('purged');
+  expect(await suppressions()).toMatchObject([{ facility_id: 'fcc-atria-foster-square-2026', object_id: '415601223-2-1' }]);
+});
+
+test('a review can’t be hidden without a guideline reason, so never for being negative', async () => {
+  const { review } = await addReview('f-negative');
+  const id = await sample('review', 'f-negative', review);
+  for (const reason of ['', 'other', 'negative', 'summary_wrong', 'toString']) expect(await unpublish(id, reason)).toBe('no reason');
+  expect(await unpublish('review-unknown', 'names')).toBe(404);
+  expect(await suppressions()).toEqual([]);
+  expect(await logged('review', review)).toEqual([]);
+  expect(cloudflare).not.toHaveBeenCalled();
+});
+
+test('hiding a review also drops the summary, and its price only when the whole submission is bad', async () => {
+  const named = await addReview('f-named');
+  expect(await unpublish(await sample('review', 'f-named', named.review), 'names')).toBe('purged');
+  const spam = await addReview('f-spam');
+  expect(await unpublish(await sample('review', 'f-spam', spam.review), 'spam_ads')).toBe('purged');
+
+  expect(await getFacilityReviews('f-named', 99)).toMatchObject({ reviews: [], prices: [{ families: 1 }], summary: null, removed: { names: 1 } });
+  expect(await getFacilityReviews('f-spam', 99)).toMatchObject({ reviews: [], prices: [], summary: null, removed: { spam_ads: 1 } });
+  expect(await rows("SELECT 1 FROM review_summaries WHERE facility_id IN ('f-named', 'f-spam')")).toEqual([]);
+  expect(await logged('review', named.review)).toEqual([{ actor: 'owner', facility_id: 'f-named', action: 'suppressed', reason: 'names' }]);
+  expect(await logged('price_report', spam.price)).toEqual([{ actor: 'owner', facility_id: 'f-spam', action: 'suppressed', reason: 'spam_ads' }]);
+  expect(purged()).toEqual(['/facility/f-named', '/facility/f-spam']);
+});
