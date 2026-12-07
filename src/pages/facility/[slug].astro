@@ -1,0 +1,133 @@
+---
+// /facility/{slug}: one home's public record. Takes no query, so each home has a single cached copy.
+import Banners from '../../components/facility/Banners.astro';
+import CantTell from '../../components/facility/CantTell.astro';
+import ConcernBand from '../../components/facility/ConcernBand.astro';
+import Cost from '../../components/facility/Cost.astro';
+import Families from '../../components/facility/Families.astro';
+import Faq from '../../components/facility/Faq.astro';
+import GoogleBox from '../../components/facility/GoogleBox.astro';
+import Hero from '../../components/facility/Hero.astro';
+import Nearby from '../../components/facility/Nearby.astro';
+import RcfeComplaints from '../../components/facility/record/RcfeComplaints.astro';
+import RcfeLicense from '../../components/facility/record/RcfeLicense.astro';
+import RcfeReports from '../../components/facility/record/RcfeReports.astro';
+import SnfComplaints from '../../components/facility/record/SnfComplaints.astro';
+import SnfFines from '../../components/facility/record/SnfFines.astro';
+import SnfInspections from '../../components/facility/record/SnfInspections.astro';
+import SnfMoney from '../../components/facility/record/SnfMoney.astro';
+import SnfOwners from '../../components/facility/record/SnfOwners.astro';
+import SnfRehab from '../../components/facility/record/SnfRehab.astro';
+import SnfStaffing from '../../components/facility/record/SnfStaffing.astro';
+import ReportCard from '../../components/facility/ReportCard.astro';
+import SectionNav from '../../components/facility/SectionNav.astro';
+import ShareDialog from '../../components/facility/ShareDialog.astro';
+import Sources from '../../components/facility/Sources.astro';
+import ThingsToKnow from '../../components/facility/ThingsToKnow.astro';
+import AccordionGroup from '../../components/ui/AccordionGroup.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import CompareTray from '../../components/ui/CompareTray.astro';
+import HowWeScoreDialog from '../../components/ui/HowWeScoreDialog.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadFacility } from '../../lib/facility/load';
+import { linesForCounty } from '../../lib/helplines';
+import { STATE_NAMES } from '../../lib/search/geo';
+import { breadcrumbs, facilityPlace } from '../../lib/seo/jsonld';
+
+const loaded = await loadFacility(Astro.params.slug!);
+if (!loaded) return new Response(null, { status: 404 });
+if (loaded.found === 'alias') return Astro.redirect(`/facility/${loaded.slug}`, 301);
+
+const { page, reviews, suppressed } = loaded;
+const { slug, kind, scope, state, name, address } = page;
+const { city } = address;
+const snf = kind === 'snf';
+const california = scope === 'ca_full';
+const path = `/facility/${slug}`;
+const stateName = STATE_NAMES[state] ?? state.toUpperCase();
+const near = `${california ? 'Care' : 'Nursing homes'} near ${city}`;
+// Two licenses of one building share a name.
+const title = `${name}, ${city}${page.owner_change?.role === 'previous' ? ' (previous license)' : ''}`;
+const about = snf ? 'Inspections, staffing, fines and rehab results' : 'State inspections, complaints and citations';
+
+const sections = [
+  { id: 'questions', label: 'Things to know' },
+  { id: 'report-card', label: 'Report card' },
+  { id: 'price', label: 'Price' },
+  { id: 'record', label: 'Full record' },
+  { id: 'families', label: 'What families say' },
+  ...(page.nearby.length > 0 ? [{ id: 'nearby', label: 'Nearby homes' }] : []),
+  { id: 'concern', label: 'If you have a concern' },
+  ...(page.faq.length > 0 ? [{ id: 'faq', label: 'Common questions' }] : []),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={`${about} for ${name} in ${city}, ${stateName}. From public records. Free, no sign-up.`}
+  {...page.robots === 'index' ? { canonical: path } : { robots: 'noindex' }}
+  nav="/search"
+  jsonLd={[
+    breadcrumbs([{ name: 'Home', path: '/' }, { name: stateName, path: `/places/${state}` }, { name: near }, { name, path }]),
+    // Without reviews: the page shows no average rating, so it can't mark one up.
+    facilityPlace(page),
+  ]}
+>
+  <div class="wrap">
+    <Breadcrumbs
+      items={[
+        { label: 'Home', href: '/' },
+        { label: stateName, href: `/places/${state}` },
+        { label: near, href: `/search?${new URLSearchParams({ q: `${city}, ${state.toUpperCase()}` })}` },
+        { label: name },
+      ]}
+    />
+    <Banners facility={page} />
+    <Hero facility={page} />
+  </div>
+  <SectionNav items={sections} />
+  <ThingsToKnow facility={page} />
+  <ReportCard facility={page} />
+  <Cost facility={page} prices={reviews.prices} />
+  <section class="section" id="record" aria-labelledby="rec-h">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <h2 id="rec-h">The full record</h2>
+          <p>Every section shows where the facts come from and when.{!california && ' We have state records for California only, so this page shows Medicare’s records.'}</p>
+        </div>
+        <button class="btn btn--secondary" type="button" data-acc-all="#record" aria-pressed="false">Open all sections</button>
+      </div>
+      <AccordionGroup>
+        {
+          snf ? (
+            <>
+              <SnfInspections facility={page} suppressed={suppressed} />
+              <SnfFines facility={page} />
+              <SnfComplaints facility={page} />
+              <SnfStaffing facility={page} />
+              <SnfRehab facility={page} />
+              {california && <SnfMoney facility={page} />}
+              <SnfOwners facility={page} />
+            </>
+          ) : (
+            <>
+              <RcfeComplaints facility={page} suppressed={suppressed} />
+              <RcfeReports facility={page} suppressed={suppressed} />
+              <RcfeLicense facility={page} />
+            </>
+          )
+        }
+        <CantTell facility={page} />
+      </AccordionGroup>
+    </div>
+  </section>
+  <Families facility={page} reviews={reviews} google={page.ids.google_place_id !== null}><GoogleBox slot="google" facility={page} /></Families>
+  <Nearby facility={page} />
+  <ConcernBand concern={page.concern} lines={linesForCounty(page.concern.county)} />
+  <Faq facility={page} />
+  <Sources facility={page} />
+  <ShareDialog name={name} slug={slug} />
+  <HowWeScoreDialog />
+  <CompareTray />
+</BaseLayout>

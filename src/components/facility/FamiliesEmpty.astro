@@ -3,9 +3,11 @@
 interface Props {
   /** FacilityReviews.too_few_reports. There may be 0, 1 or 2 reports, so this never says "be the first". */
   tooFew: boolean;
+  /** Reviews were removed or are on hold, so the next one wouldn't be the first. */
+  hidden: boolean;
 }
 
-const { tooFew } = Astro.props;
+const { tooFew, hidden } = Astro.props;
 ---
 
 {
@@ -16,7 +18,7 @@ const { tooFew } = Astro.props;
     </>
   ) : (
     <>
-      <p><strong>No family reviews yet. Be the first.</strong></p>
+      <p><strong>{hidden ? 'No reviews to show right now.' : 'No family reviews yet. Be the first.'}</strong></p>
       <p>If someone you know lives or lived here, your experience can help another family choose. Prices families pay are welcome too.</p>
     </>
   )

@@ -8,10 +8,10 @@ import '../../styles/pages/facility-reportcard.css';
 import ReportTile from './ReportTile.astro';
 
 interface Props {
-  facility: Pick<FacilityPage, 'kind' | 'stars' | 'tiles' | 'sources'>;
+  facility: Pick<FacilityPage, 'kind' | 'score' | 'stars' | 'tiles' | 'sources'>;
 }
 
-const { kind, stars, tiles, sources } = Astro.props.facility;
+const { kind, score, stars, tiles, sources } = Astro.props.facility;
 const starParts = [
   ['overall', stars?.overall],
   ['inspections', stars?.inspection],
@@ -32,7 +32,7 @@ const starParts = [
       {
         kind === 'snf' ? (
           <p>We don’t score nursing homes yet.{stars && starParts && ` Medicare’s own stars: ${starParts} (as of ${formatDate(stars.as_of)}).`}</p>
-        ) : (
+        ) : score.status === 'scored' && (
           <p>Our draft score uses the state record only. It doesn’t adjust for size yet: a large home gets far more state visits than a 6-bed home, so it can look worse. The final score will.</p>
         )
       }

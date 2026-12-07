@@ -88,3 +88,21 @@ test('prices are ranges, and former staff are never labelled as family', async (
   expect(html).toContain('$9,500 to $11,000 a month for long-term care, from 3 families, 1 verified with a bill');
   expect(html).toContain('Sam, 2025 to 2026 Reported by former staff');
 });
+
+test('"Be the first" never shows beside held or removed reviews', async () => {
+  for (const over of [{ held: true }, { removed: { names: 1 } }]) {
+    const html = text(await render(over));
+    expect(html).toContain('No reviews to show right now.');
+    expect(html).not.toContain(FIRST);
+  }
+});
+
+test('without a Google place ID, nothing promises Google reviews and the Yelp link is in plain view', async () => {
+  const html = await container.renderToString(Families, {
+    props: { facility: { slug: 'devonshire-oaks' }, reviews: none, google: false },
+    slots: { google: '<a href="https://www.yelp.com/">Read reviews on Yelp</a>' },
+  });
+  expect(text(html)).not.toContain('Google');
+  expect(html).not.toContain('<details');
+  expect(html.match(/Read reviews on Yelp/g)).toHaveLength(1);
+});

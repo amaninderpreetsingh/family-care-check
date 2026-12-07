@@ -3,7 +3,7 @@ import { beforeAll, expect, test } from 'vitest';
 import ReportCard from '../../../src/components/facility/ReportCard.astro';
 import type { FacilityPage, Tile } from '../../../src/lib/models/pages';
 
-type Model = Pick<FacilityPage, 'kind' | 'stars' | 'tiles' | 'sources'>;
+type Model = Pick<FacilityPage, 'kind' | 'score' | 'stars' | 'tiles' | 'sources'>;
 
 const source = (id: string, name: string) => ({
   id, name, url: 'https://example.gov', as_of: '2026-11-01', agency_date: null, fetched_at: '2026-11-02T00:00:00Z', expected_days: 30,
@@ -30,6 +30,7 @@ const rehab: Tile = {
 };
 const devonshire: Model = {
   kind: 'snf',
+  score: { status: 'not_scored', quality: null, reasons: [], source_ids: ['cms'], as_of: '2026-11-01' },
   stars: { overall: 5, inspection: 5, staffing: 4, qm: 4, source_id: 'cms', as_of: '2026-11-01' },
   tiles: [inspections, rehab],
   sources: [source('cms', 'Medicare (CMS)'), source('cms_archive', 'Medicare (CMS) archived release')],
@@ -84,4 +85,11 @@ test('a nursing home gets Medicare’s stars, assisted living never does, and no
   expect(text(await render())).toContain('Medicare’s own stars: overall 5, inspections 5, quality 4, staffing 4');
   expect(text(await render({ kind: 'rcfe', stars: null }))).not.toContain('stars');
   expect(text(await render({ tiles: [] }))).toContain('We don’t have enough public records to make a report card for this home.');
+});
+
+test('the draft-score note shows only when the home has a score', async () => {
+  const { score } = devonshire;
+  const note = 'Our draft score uses the state record only.';
+  expect(text(await render({ kind: 'rcfe', score: { ...score, status: 'scored', quality: 59 } }))).toContain(note);
+  expect(text(await render({ kind: 'rcfe', score: { ...score, status: 'not_enough_data', quality: null } }))).not.toContain(note);
 });

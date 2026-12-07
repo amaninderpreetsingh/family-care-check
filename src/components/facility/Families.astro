@@ -16,9 +16,11 @@ interface Props {
   facility: Pick<FacilityPage, 'slug'>;
   /** From getFacilityReviews, which applies the small-home rule. */
   reviews: FacilityReviews;
+  /** false: no Google place ID, so GoogleBox is only a Yelp link and needs no disclosure. */
+  google?: boolean | undefined;
 }
 
-const { facility: { slug }, reviews: data } = Astro.props;
+const { facility: { slug }, reviews: data, google = true } = Astro.props;
 const { reviews, prices, summary } = data;
 
 const REMOVED: Record<RemovalReason, string> = {
@@ -51,7 +53,7 @@ const removedTotal = removed.reduce((sum, [, n]) => sum + n, 0);
 const content = summary?.content as { text?: unknown } | null | undefined;
 const summaryText = typeof content?.text === 'string' ? content.text : null;
 
-const hasGoogle = Astro.slots.has('google');
+const hasGoogle = google && Astro.slots.has('google');
 const show = [reviews.length > 0 && 'every review', hasGoogle && 'Google reviews'].filter(Boolean).join(' and ');
 ---
 
@@ -63,7 +65,7 @@ const show = [reviews.length > 0 && 'every review', hasGoogle && 'Google reviews
         <div>
           <dt>On Family Care Check</dt>
           <dd>
-            {reviews.length > 0 ? <p>{plural(reviews.length, 'review', 'reviews')}</p> : <FamiliesEmpty tooFew={data.too_few_reports} />}
+            {reviews.length > 0 ? <p>{plural(reviews.length, 'review', 'reviews')}</p> : <FamiliesEmpty tooFew={data.too_few_reports} hidden={data.held || removedTotal > 0} />}
             {
               summary && summaryText && (
                 <>
@@ -102,10 +104,11 @@ const show = [reviews.length > 0 && 'every review', hasGoogle && 'Google reviews
                 <ul class="review-list">{reviews.map((review) => <ReviewItem review={review} slug={slug} />)}</ul>
               </div>
             )}
-            <slot name="google" />
+            {hasGoogle && <slot name="google" />}
           </More>
         )
       }
+      {!hasGoogle && <slot name="google" />}
     </div>
   </div>
 </section>
