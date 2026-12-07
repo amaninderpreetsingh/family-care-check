@@ -1,0 +1,147 @@
+---
+// The people who may reply for a facility. ?contact={id} opens one. src/lib/replies.ts has the steps.
+import Alert from '../../components/ui/Alert.astro';
+import PhoneLink from '../../components/ui/PhoneLink.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { env } from '../../lib/env';
+import { formatDate } from '../../lib/facility/freshness';
+import type { FacilityContactRow } from '../../lib/models/app';
+import { CODE_DAYS, findPage, getContact, isCode, openReviews } from '../../lib/replies';
+import { CONTACT_EMAIL } from '../about/data.astro';
+import { CODE_COOKIE } from './api/contacts';
+
+const MAX_LISTED = 200;
+
+// Set by /admin/api/contacts.
+const RESULTS: Record<string, { kind: 'good' | 'serious'; title: string; text: string }> = {
+  sent: { kind: 'good', title: 'Link sent', text: 'It works once, for 30 minutes.' },
+  verified: { kind: 'good', title: 'Contact verified', text: 'There is no review to reply to now, so no link was sent.' },
+  revoked: { kind: 'good', title: 'Access removed', text: 'Links already sent to this person no longer work.' },
+  invalid: { kind: 'serious', title: 'Not added', text: 'Enter the facility page and the person’s name.' },
+  no_facility: { kind: 'serious', title: 'Not added', text: 'We couldn’t find that facility page. Copy its full web address.' },
+  not_waiting: { kind: 'serious', title: 'No new code', text: 'This person is already verified, or their access was removed.' },
+  wrong_code: { kind: 'serious', title: 'Not verified', text: 'The code is wrong or too old. Check it, or make a new code and call again.' },
+  bad_email: { kind: 'serious', title: 'Not verified', text: 'Enter one email address, like name@example.com.' },
+  not_verified: { kind: 'serious', title: 'Link not sent', text: 'This person isn’t verified, or their email address was deleted. Add them again.' },
+  no_review: { kind: 'serious', title: 'Link not sent', text: 'Choose a review that is on the page and has no reply yet.' },
+  email_cap: { kind: 'serious', title: 'Link not sent', text: 'We can’t send emails right now. Please try again tomorrow.' },
+  email_failed: { kind: 'serious', title: 'Link not sent', text: 'We couldn’t send the email. Try again later.' },
+};
+
+const params = Astro.url.searchParams;
+const result = RESULTS[params.get('result') ?? ''];
+const contact = await getContact(Number(params.get('contact')));
+const page = contact && (await findPage(contact.facility_slug));
+const reviews = contact ? await openReviews(page, contact) : [];
+const waiting = contact && !contact.verified_at && !contact.revoked_at;
+
+const [codeFor, savedCode = ''] = (Astro.cookies.get(CODE_COOKIE)?.value ?? '').split('.');
+const code = contact && codeFor === String(contact.id) && (await isCode(contact, savedCode)) ? savedCode : null;
+
+const { results: contacts } = await env.DB.prepare(
+  `SELECT * FROM facility_contacts ORDER BY revoked_at IS NOT NULL, verified_at IS NOT NULL, id DESC LIMIT ${MAX_LISTED}`,
+).all<FacilityContactRow>();
+
+const status = ({ verified_at, revoked_at }: FacilityContactRow) =>
+  revoked_at ? `Access removed ${formatDate(revoked_at)}` : verified_at ? `Verified ${formatDate(verified_at)}` : 'Waiting for the code';
+const short = (text: string) => (text.length > 80 ? `${text.slice(0, 80)}…` : text);
+---
+
+<AdminLayout title="Facility contacts" current="/admin/facility-contacts">
+  <p>People who may reply to reviews for a facility. A facility gets one reply to each review. It can’t change or remove a review.</p>
+  {result && <Alert kind={result.kind} title={result.title} userTriggered><p>{result.text}</p></Alert>}
+
+  {
+    contact && (
+      <section aria-labelledby="contact">
+        <h2 id="contact">{contact.contact_name}{contact.contact_role && `, ${contact.contact_role}`}</h2>
+        <p><a href={`/facility/${contact.facility_slug}`}>{page?.name ?? contact.facility_slug}</a>. {status(contact)}.</p>
+
+        {waiting && (
+          <>
+            <h3>1. Call the facility</h3>
+            <p>
+              {page?.phone ? <>Call <PhoneLink number={page.phone} />, the number on the state record.</> : 'We have no phone number for this place. Use the one on the state record.'}
+              {' '}Never use a number the person gave you. Ask for {contact.contact_name} and read out the code.
+            </p>
+            {code ? <p>Code: <strong>{code.slice(0, 3)} {code.slice(3)}</strong>. It works for {CODE_DAYS} days.</p> : <p>The code isn’t shown again after you close the browser. A new code replaces the old one.</p>}
+            <form class="field" method="post" action="/admin/api/contacts">
+              <input type="hidden" name="id" value={contact.id} />
+              <button class="btn btn--secondary" type="submit" name="action" value="code">Make a new code</button>
+            </form>
+            <h3>2. Enter the code they email back</h3>
+            <p>Ask them to email the code to {CONTACT_EMAIL} while you’re on the phone. The link we send works for only 30 minutes.</p>
+          </>
+        )}
+
+        {(waiting || (contact.verified_at && !contact.revoked_at)) && (
+          <form method="post" action="/admin/api/contacts">
+            <input type="hidden" name="id" value={contact.id} />
+            {waiting && (
+              <>
+                <div class="field">
+                  <label class="label" for="code">Code from their email</label>
+                  <input class="input input--short" id="code" name="code" inputmode="numeric" autocomplete="off" required />
+                </div>
+                <div class="field">
+                  <label class="label" for="email">Address the code came from</label>
+                  <span class="hint" id="email-hint">Links go to this address. We don’t show it again.</span>
+                  <input class="input" id="email" name="email" type="email" autocomplete="off" required aria-describedby="email-hint" />
+                </div>
+              </>
+            )}
+            {reviews.length > 0 ? (
+              <div class="field">
+                <label class="label" for="review">Review to reply to</label>
+                <select class="select" id="review" name="review" required>
+                  <option value="">Choose a review</option>
+                  {reviews.map(({ id, body }) => <option value={id}>{short(body)}</option>)}
+                </select>
+              </div>
+            ) : (
+              <p>There is no review to reply to now.</p>
+            )}
+            {waiting && <button class="btn btn--primary" type="submit" name="action" value="verify">{reviews.length > 0 ? 'Verify and send the link' : 'Verify'}</button>}
+            {!waiting && reviews.length > 0 && <button class="btn btn--primary" type="submit" name="action" value="send">Send a link</button>}
+          </form>
+        )}
+
+        {!contact.revoked_at && (
+          <form class="field" style="margin-top:var(--space-5)" method="post" action="/admin/api/contacts">
+            <input type="hidden" name="id" value={contact.id} />
+            <button class="btn btn--secondary" type="submit" name="action" value="revoke">Remove access</button>
+          </form>
+        )}
+      </section>
+    )
+  }
+
+  <section aria-labelledby="add">
+    <h2 id="add">Add a contact</h2>
+    <form method="post" action="/admin/api/contacts">
+      <div class="field">
+        <label class="label" for="facility">Facility page</label>
+        <span class="hint" id="facility-hint">Copy the web address of its page on our site.</span>
+        <input class="input" id="facility" name="facility" autocomplete="off" required aria-describedby="facility-hint" />
+      </div>
+      <div class="field">
+        <label class="label" for="name">Person’s name</label>
+        <input class="input" id="name" name="name" maxlength="100" autocomplete="off" required />
+      </div>
+      <div class="field">
+        <label class="label" for="role">Role (optional)</label>
+        <input class="input" id="role" name="role" maxlength="100" autocomplete="off" />
+      </div>
+      <div class="btn-row"><button class="btn btn--secondary" type="submit" name="action" value="add">Add and make a code</button></div>
+    </form>
+  </section>
+
+  <section aria-labelledby="all">
+    <h2 id="all">All contacts</h2>
+    {contacts.length === 0 && <p>No contacts yet.</p>}
+    <ul>
+      {contacts.map((row) => <li><a href={`/admin/facility-contacts?contact=${row.id}`}>{row.contact_name}</a>, {row.facility_slug}. {status(row)}.</li>)}
+    </ul>
+    {contacts.length === MAX_LISTED && <p>Only the first {MAX_LISTED} are listed.</p>}
+  </section>
+</AdminLayout>
