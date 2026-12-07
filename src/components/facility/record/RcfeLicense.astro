@@ -1,0 +1,69 @@
+---
+// Full record: an assisted-living home's license, size and who it may care for.
+import { formatDate } from '../../../lib/facility/freshness';
+import type { FacilityPage } from '../../../lib/models/pages';
+import Accordion from '../../ui/Accordion.astro';
+import '../../../styles/pages/facility-rcfe.css';
+
+interface Props {
+  facility: Pick<FacilityPage, 'ids' | 'status' | 'capacity' | 'identity' | 'care' | 'license' | 'owner_change' | 'closed_on' | 'sources'>;
+}
+
+const { ids, status, capacity, identity, care, license, owner_change: change, closed_on, sources } = Astro.props.facility;
+
+const STATUS = { open: 'Licensed', closed: 'Closed', pending: 'Pending: not licensed yet', probation: 'On probation with the state' };
+const people = (n: number) => `${n} ${n === 1 ? 'resident' : 'residents'}`;
+const monthYear = (date: string) => formatDate(date).replace(/^\d+ /, '');
+const size = capacity === null ? null : `Licensed for ${people(capacity)}`;
+
+/** A number is the most people allowed. null is unknown, which is never the same as no. */
+function allowed(value: number | boolean | null): string {
+  if (value === null) return 'not known. Ask the home';
+  if (typeof value === 'boolean') return value ? 'yes' : 'no';
+  return value === 0 ? 'no' : `up to ${value} ${value === 1 ? 'person' : 'people'}`;
+}
+const serves = care && [
+  ['Memory care (dementia)', care.dementia === false ? 'not listed on its license' : allowed(care.dementia)],
+  ['Hospice care', allowed(care.hospice)],
+  ['People who can’t walk out on their own', allowed(care.nonambulatory)],
+  ['People who can’t get out of bed', allowed(care.bedridden)],
+];
+
+const summary =
+  status === 'closed' ? `License closed${closed_on ? ` ${monthYear(closed_on)}` : ''}`
+  : status !== 'open' ? STATUS[status]
+  : change?.role === 'new' ? `New license ${monthYear(change.date)}`
+  : (size ?? undefined);
+
+const from = [identity, care, license, change].flatMap((fact) => fact?.source_id ?? []);
+const used = sources.filter((s) => from.includes(s.id));
+---
+
+<Accordion id="r-license" title="License, size and who it can care for" icon="key" summary={summary}>
+  <dl class="summary-list">
+    <div><dt>License</dt><dd>{ids.cdss_license && `#${ids.cdss_license}. `}{STATUS[status]}{status === 'closed' && closed_on && ` on ${formatDate(closed_on)}`}.</dd></div>
+    <div><dt>Size</dt><dd>{size ?? 'Not known. Ask the home'}.</dd></div>
+    <div>
+      <dt>Who it may care for</dt>
+      <dd>
+        {serves ? <ul>{serves.map(([who, answer]) => <li>{who}: {answer}</li>)}</ul> : 'Not known. Ask the home.'}
+        {care?.note && <p>{care.note}</p>}
+      </dd>
+    </div>
+    {license && <div><dt>Licensee</dt><dd>{license.licensee}{license.licensed_on && ` (since ${formatDate(license.licensed_on)})`}</dd></div>}
+    {license?.manager && <div><dt>Run by</dt><dd>{license.manager}</dd></div>}
+    {license?.note && <div><dt>Also on record</dt><dd>{license.note}</dd></div>}
+    {
+      change && (
+        <div>
+          <dt>{change.role === 'new' ? 'Previous license' : 'New license'}</dt>
+          <dd>
+            <p>#{change.other_license}. The license changed on {formatDate(change.date)}. <a href={`/facility/${change.other_slug}`}>See the {change.role === 'new' ? 'previous' : 'new'} license’s record</a></p>
+            {change.note && <p>{change.note}</p>}
+          </dd>
+        </div>
+      )
+    }
+  </dl>
+  {used.length > 0 && <p class="source">Source: {used.map((s) => `${s.name}, data as of ${formatDate(s.as_of)}`).join('; ')}.</p>}
+</Accordion>

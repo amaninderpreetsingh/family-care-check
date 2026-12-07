@@ -1,0 +1,100 @@
+---
+// Full record: assisted-living complaints and the state's decision on each allegation.
+// The quotes and full summaries are in RcfeReports, which this links to.
+import { formatDate } from '../../../lib/facility/freshness';
+import type { FacilityPage, RcfeReport } from '../../../lib/models/pages';
+import Accordion from '../../ui/Accordion.astro';
+import More from '../../ui/More.astro';
+import ResponsiveTable from '../../ui/ResponsiveTable.astro';
+import '../../../styles/pages/facility-rcfe.css';
+
+interface Props {
+  facility: Pick<FacilityPage, 'ids' | 'owner_change' | 'record' | 'coverage' | 'sources'>;
+  /** Report item ids with an active ai_item suppression. Their AI text is never shown. */
+  suppressed: string[];
+}
+
+const { facility, suppressed } = Astro.props;
+const { ids, owner_change: change, record, coverage, sources } = facility;
+const own = ids.cdss_license ?? record.citations?.license;
+const previous = change && (change.role === 'new' ? change.other_license : own);
+
+type Item = RcfeReport['items'][number];
+const DECISION = { upheld: 'Upheld', not_proven: 'Not proven', false: 'Found false' };
+const CITATION = { type_a: 'Serious (Type A) citation', type_b: 'Type B citation' };
+
+const showsAi = (item: Item) => item.check === 'passed' && !suppressed.includes(item.id);
+const alleged = (item: Item) => {
+  if (item.check === 'passed' && showsAi(item)) return item.plain;
+  return item.source_sentences.length ? `“${item.source_sentences.map((s) => s.text).join(' ')}”` : 'Not summarized. Read the report.';
+};
+const decision = ({ outcome, citation }: Item) =>
+  [outcome && DECISION[outcome], citation && CITATION[citation]].filter(Boolean).join('. ');
+
+const reports = record.rcfe_reports.toSorted((a, b) => b.date.localeCompare(a.date));
+// Grouped by the license on each report, not by date: the old license can get visits after the change.
+const licenses = [...new Set([own, change?.role === 'new' ? change.other_license : own, ...reports.map((r) => r.license)])].flatMap((license) => {
+  if (!license) return [];
+  const counts = [record.citations, change?.other_citations].find((c) => c?.license === license);
+  const allegations = reports
+    .filter((r) => r.license === license)
+    .flatMap((report) => report.items.filter((item) => item.outcome !== null).map((item) => ({ report, item })));
+  const upheld = allegations.filter(({ item }) => item.outcome === 'upheld');
+  // The higher number, so a home never looks cleaner than either source says.
+  const known = allegations.length > 0 || typeof counts?.allegations === 'number';
+  const total = Math.max(counts?.allegations ?? 0, allegations.length);
+  const totalUpheld = Math.max(counts?.upheld ?? 0, upheld.length);
+  const upheldKnown = totalUpheld > 0 || typeof counts?.upheld === 'number' || allegations.length === total;
+  return [{
+    name: !change ? `License #${license}` : `${license === previous ? 'Previous' : 'Current'} license (#${license})`,
+    short: license === previous ? 'Previous license' : 'Current license',
+    listed: allegations.length,
+    upheld,
+    others: allegations.filter(({ item }) => item.outcome !== 'upheld'),
+    known,
+    total,
+    result: !known ? 'Not available here yet' : total === 0 ? 'None listed' : `${total} ${total === 1 ? 'allegation' : 'allegations'}${upheldKnown ? `, ${totalUpheld} upheld` : ''}`,
+  }];
+});
+const summary = licenses.length > 1 ? licenses.map((l) => `${l.short}: ${l.result}`).join('. ') : (licenses[0]?.result ?? 'Not available here yet');
+
+const columns = [{ label: 'Visit', kind: 'date' as const }, { label: 'What was alleged', short: 'Alleged' }, { label: 'What the state decided', short: 'Decision' }];
+const rows = (list: { report: RcfeReport; item: Item }[]) =>
+  list.map(({ report, item }) => [
+    { text: formatDate(report.date), href: report.source_url },
+    alleged(item),
+    { text: decision(item), strong: item.outcome === 'upheld' || item.citation !== null },
+  ]);
+
+const shown = coverage.find((c) => c.source === 'cdss');
+const anyAi = reports.some((r) => r.items.some((item) => item.outcome !== null && showsAi(item)));
+const used = sources.filter((s) => s.id === 'cdss' || s.id === 'cdss_reports');
+---
+
+<Accordion id="r-complaints" title="Complaints and what the state decided" icon="chat" summary={summary}>
+  <p>“Not proven” means there wasn’t enough evidence either way. It doesn’t mean it didn’t happen.</p>
+  {shown && <p class="window"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar" /></svg><span>Complaints shown: <strong>since {formatDate(shown.since)}</strong>. {shown.note}</span></p>}
+  {licenses.length === 0 && <p>We don’t have the state’s complaint record for this home.</p>}
+  {
+    licenses.map((l) => (
+      <>
+        <h4 class="rcfe-license">{l.name}</h4>
+        {!l.known && <p><strong>Not available here yet.</strong> We don’t have the state’s complaint record for this license. That doesn’t mean there were none.</p>}
+        {l.known && l.total === 0 && <p>The state’s file lists no complaint allegations under this license.</p>}
+        {l.total > 0 && <p><strong>{l.result}.</strong>{l.total > l.listed && ` The published reports we show cover ${l.listed} of them.`}</p>}
+        {l.upheld.length > 0 && <ResponsiveTable caption="Upheld by the state, newest first" columns={columns} rows={rows(l.upheld)} />}
+        {l.others.length > 0 && (
+          <More summary={`Show ${l.others.length} not proven or found false`} hide="Hide these">
+            <ResponsiveTable caption="Not proven or found false, newest first" columns={columns} rows={rows(l.others)} />
+          </More>
+        )}
+      </>
+    ))
+  }
+  {
+    licenses.some((l) => l.listed > 0) && (
+      <p>Each date opens the state’s report. {anyAi && 'AI wrote the summaries. '}Text in quotes is the state’s own words. <a href="#r-reports" data-acc-open="#r-reports">See what the state wrote</a></p>
+    )
+  }
+  {used.length > 0 && <p class="source">Source: {used.map((s) => `${s.name}, data as of ${formatDate(s.as_of)}`).join('; ')}.</p>}
+</Accordion>

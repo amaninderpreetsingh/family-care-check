@@ -1,0 +1,140 @@
+---
+// Full record: citation counts and every published state report for an assisted-living home.
+import { formatDate } from '../../../lib/facility/freshness';
+import type { FacilityPage, RcfeReport } from '../../../lib/models/pages';
+import Accordion from '../../ui/Accordion.astro';
+import Badge from '../../ui/Badge.astro';
+import More from '../../ui/More.astro';
+import SourcedItem from '../../ui/SourcedItem.astro';
+import '../../../styles/components/ui-a.css';
+import '../../../styles/pages/facility-rcfe.css';
+
+interface Props {
+  facility: Pick<FacilityPage, 'slug' | 'ids' | 'owner_change' | 'record' | 'coverage' | 'sources'>;
+  /** Report item ids with an active ai_item suppression. Their AI text is never shown. */
+  suppressed: string[];
+}
+
+const { facility, suppressed } = Astro.props;
+const { slug, ids, owner_change: change, record, coverage, sources } = facility;
+const own = ids.cdss_license ?? record.citations?.license;
+const previous = change && (change.role === 'new' ? change.other_license : own);
+
+type Item = RcfeReport['items'][number];
+const KIND = { complaint: 'complaint visit', annual: 'yearly inspection', incident: 'incident visit', other: 'other visit' };
+const DECISION = { upheld: 'Upheld', not_proven: 'Not proven', false: 'Found false' };
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', trailingZeroDisplay: 'stripIfInteger' });
+const cited = (items: Item[], type: Item['citation']) => items.filter((i) => i.citation === type).length;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const showsAi = (item: Item) => item.check === 'passed' && !suppressed.includes(item.id);
+
+function heading(r: RcfeReport): string {
+  const decided = r.items.filter((i) => i.outcome !== null);
+  const upheld = decided.filter((i) => i.outcome === 'upheld').length;
+  const a = cited(r.items, 'type_a');
+  const b = cited(r.items, 'type_b');
+  const results = [
+    decided.length > 0 && `${upheld} of ${plural(decided.length, 'allegation')} upheld`,
+    a > 0 && plural(a, 'serious (Type A) citation'),
+    b > 0 && plural(b, 'Type B citation'),
+    a + b === 0 && (r.items.length > 0 ? 'no citations listed' : 'not summarized yet'),
+    r.fine_amount && `${usd.format(r.fine_amount)} fine`,
+  ];
+  return `${formatDate(r.date)}, ${KIND[r.type]}: ${results.filter(Boolean).join(', ')}`;
+}
+
+const reports = record.rcfe_reports.toSorted((a, b) => b.date.localeCompare(a.date));
+// Grouped by the license on each report, not by date: the old license can get visits after the change.
+const licenses = [...new Set([own, change?.role === 'new' ? change.other_license : own, ...reports.map((r) => r.license)])].flatMap((license) => {
+  if (!license) return [];
+  const counts = [record.citations, change?.other_citations].find((c) => c?.license === license);
+  const list = reports.filter((r) => r.license === license);
+  const items = list.flatMap((r) => r.items);
+  const a = cited(items, 'type_a');
+  const b = cited(items, 'type_b');
+  const known = !!counts || list.length > 0;
+  // The higher number, so a home never looks cleaner than either source says.
+  const most = { a: Math.max(counts?.type_a ?? 0, a), b: Math.max(counts?.type_b ?? 0, b) };
+  // A report we haven't read can't show there were no citations. Only the state's count or read reports can.
+  const none = counts || (list.length > 0 && list.every((r) => r.items.length > 0)) ? 'No citations listed' : 'Not available here yet';
+  const result = most.a + most.b === 0 ? none : `${most.a} Type A (serious), ${most.b} Type B`;
+  return [{
+    name: !change ? `License #${license}` : `${license === previous ? 'Previous' : 'Current'} license (#${license})`,
+    short: license === previous ? 'Previous license' : 'Current license',
+    counts,
+    list,
+    a,
+    b,
+    known,
+    unexplained: !!counts && (counts.type_a > a || counts.type_b > b),
+    result,
+  }];
+});
+const summary = licenses.length > 1 ? licenses.map((l) => `${l.short}: ${l.result}`).join('. ') : (licenses[0]?.result ?? 'Not available here yet');
+
+const shown = coverage.find((c) => c.source === 'cdss_reports');
+const used = sources.filter((s) => s.id === 'cdss' || s.id === 'cdss_reports');
+---
+
+<Accordion id="r-reports" title="State reports and citations" icon="doc" summary={summary}>
+  <More summary="What “Type A”, “Type B” and “not proven” mean" hide="Hide meanings">
+    <p><strong>Type A:</strong> a direct and immediate risk to residents’ health, safety or rights. <strong>Type B:</strong> could become a risk if not fixed.</p>
+    <p><strong>Upheld</strong> (the state says “substantiated”): the state found it happened. <strong>Not proven</strong> (“unsubstantiated”): there wasn’t enough evidence either way. <strong>False</strong> (“unfounded”): the state found it didn’t happen.</p>
+  </More>
+  {shown && <p class="window"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar" /></svg><span>Reports shown: <strong>since {formatDate(shown.since)}</strong>. {shown.note}</span></p>}
+  {licenses.length === 0 && <p>We don’t have the state’s reports for this home.</p>}
+  {
+    licenses.map((l) => (
+      <>
+        <h4 class="rcfe-license">{l.name}</h4>
+        {!l.known && <p><strong>Not available here yet.</strong> We don’t have the state’s reports or counts for this license. That doesn’t mean it had no problems.</p>}
+        {l.counts && (
+          <p>The state’s count: <strong>{l.counts.type_a} serious (Type A) and {plural(l.counts.type_b, 'Type B citation')}</strong>, and {plural(l.counts.published_reports, 'published report')}.{l.list.length < l.counts.published_reports && ` We show ${l.list.length} of the reports.`}</p>
+        )}
+        {l.unexplained && (
+          <p class="rcfe-note"><strong>The state counts more citations than the reports here show.</strong> These reports list {l.a} Type A and {l.b} Type B. The rest may be in reports the state hasn’t published, or in parts we don’t show. Ask the home about them.</p>
+        )}
+        {l.list.map((r) => (
+          <>
+            <h5 class="rcfe-visit">{heading(r)}</h5>
+            {!r.in_current_source && <p><strong>Dropped from the state’s current list. We keep the history.</strong></p>}
+            {r.items.length === 0 ? (
+              <p>We haven’t summarized this report. <a href={r.source_url}>Read the original</a></p>
+            ) : (
+              <More summary="Show what the state wrote" hide="Hide what the state wrote">
+                <ul class="rcfe-items">
+                  {r.items.map((item) => (
+                    <li>
+                      {(item.outcome || item.citation) && (
+                        <p class="rcfe-items__head">
+                          {item.outcome && <strong>{DECISION[item.outcome]}.</strong>}
+                          {item.citation === 'type_a' && <Badge kind="serious">Serious (Type A) citation</Badge>}
+                          {item.citation === 'type_b' && <Badge kind="caution">Type B citation</Badge>}
+                        </p>
+                      )}
+                      {item.check === 'passed' && showsAi(item) ? (
+                        <SourcedItem plain={item.plain} quotes={item.quotes} sourceUrl={r.source_url} facility={slug} item={item.id} />
+                      ) : (
+                        <div class="sourced">
+                          <p class="sourced__plain">{item.source_sentences.length > 0 ? 'From the state’s report:' : 'We haven’t summarized this part.'}</p>
+                          {item.source_sentences.map((s) => <blockquote class="sourced__quote">“{s.text}”</blockquote>)}
+                          <p class="sourced__links">
+                            <a href={r.source_url}>Read the original</a>
+                            <a href={`/correction?${new URLSearchParams({ f: slug, item: item.id })}`}>Report an error</a>
+                          </p>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </More>
+            )}
+          </>
+        ))}
+      </>
+    ))
+  }
+  {reports.some((r) => r.items.some(showsAi)) && <p>AI wrote the plain-English summaries from the state’s reports. The state’s own words are in quotes under each one.</p>}
+  {record.complaints.url && <p><a href={record.complaints.url}>Look up this home on the state’s website</a></p>}
+  {used.length > 0 && <p class="source">Source: {used.map((s) => `${s.name}, data as of ${formatDate(s.as_of)}`).join('; ')}.</p>}
+</Accordion>

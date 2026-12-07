@@ -1,0 +1,20 @@
+/* Assisted-living record. The .window, .source and .summary-list rules are from mocks/components.css. */
+.window { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--font-size-small); color: var(--color-text-muted); }
+.source { font-size: var(--font-size-small); color: var(--color-text-muted); border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin-top: var(--space-5); }
+.summary-list { margin: 0 0 var(--space-5); max-width: 52rem; }
+.summary-list > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+.summary-list > div:first-child { border-top: 1px solid var(--color-border); }
+.summary-list dt { font-weight: var(--font-weight-strong); }
+.summary-list dd { margin: 0; }
+.summary-list dd p:last-child { margin-bottom: 0; }
+@media (min-width: 40rem) {
+  .summary-list > div { grid-template-columns: 13rem minmax(0, 1fr); gap: var(--space-5); }
+}
+
+.rcfe-license { margin: var(--space-6) 0 var(--space-2); }
+.rcfe-note { border-left: var(--status-rule-width) solid var(--color-caution-border); background: var(--color-caution-bg); color: var(--color-caution-text); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); }
+.rcfe-visit { margin: var(--space-4) 0 0; font-size: var(--font-size-body); font-weight: var(--font-weight-strong); }
+.rcfe-items { list-style: none; margin: 0; padding: 0; }
+.rcfe-items > li { margin: 0; padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+.rcfe-items .sourced { margin: 0; }
+.rcfe-items__head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0 0 var(--space-2); }
