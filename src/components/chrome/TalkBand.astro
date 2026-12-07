@@ -1,0 +1,12 @@
+---
+import { PHONES } from '../../data/site';
+import './chrome.css';
+---
+
+<section class="talk" id="talk" aria-labelledby="talk-h">
+  <div class="wrap talk__grid">
+    <div><h2 id="talk-h">Prefer to talk?</h2><p>Free help. Nobody here sells care.</p></div>
+    <div class="talk__line"><a href={PHONES.hicap.tel}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>{PHONES.hicap.number}</a><p>HICAP: free Medicare counseling</p><a class="talk__all" href="/help-lines">All free help lines</a></div>
+    <div class="talk__line"><a href={PHONES.ombudsman.tel}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>{PHONES.ombudsman.number}</a><p>Ombudsman CRISISline, 24 hours</p></div>
+  </div>
+</section>

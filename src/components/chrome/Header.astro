@@ -1,0 +1,53 @@
+---
+import { NAV, PHONES, SITE_NAME } from '../../data/site';
+import './chrome.css';
+
+interface Props {
+  /** Path of the menu item for this page, if it has one. */
+  current?: string;
+}
+
+const { current } = Astro.props;
+---
+
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap site-header__row">
+    <a class="wordmark" href="/">{SITE_NAME}</a>
+    <p class="site-header__talk"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg><span>Free state help line: <a href={PHONES.hicap.tel}>{PHONES.hicap.number}</a></span></p>
+    <a class="btn btn--on-dark site-header__urgent" href="/urgent"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hospital"></use></svg>Urgent help</a>
+    <div class="disp">
+      <button class="btn btn--on-dark disp-btn" type="button" data-disp-toggle aria-expanded="false" aria-controls="disp-panel"><span class="disp-btn__aa" aria-hidden="true">Aa</span><span class="disp-btn__t">Text size</span></button>
+      <div class="disp__panel" id="disp-panel" hidden>
+        <p class="disp__h" id="disp-size">Text size</p>
+        <div class="textsize" role="group" aria-labelledby="disp-size">
+          <button type="button" data-text-size="100" aria-pressed="true" aria-label="Normal text">A</button>
+          <button type="button" data-text-size="125" aria-pressed="false" aria-label="Larger text">A</button>
+          <button type="button" data-text-size="150" aria-pressed="false" aria-label="Largest text">A</button>
+        </div>
+        <p class="disp__h" id="disp-theme">Colors</p>
+        <div class="themes" role="group" aria-labelledby="disp-theme">
+          <button type="button" data-theme-set="auto" aria-pressed="true">Match device</button>
+          <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+        </div>
+        <p class="disp__h" id="disp-motion">Motion</p>
+        <div class="themes themes--2" role="group" aria-labelledby="disp-motion">
+          <button type="button" data-motion-set="on" aria-pressed="true">On</button>
+          <button type="button" data-motion-set="reduce" aria-pressed="false">Reduced</button>
+        </div>
+        <p class="disp__note" data-motion-note hidden>Your device is set to reduce motion, so it stays reduced here too.</p>
+        <button class="btn btn--ghost" type="button" data-read-aloud aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-speaker"></use></svg><span data-read-label>Read aloud</span></button>
+        <p class="read-status" data-read-status role="status"></p>
+      </div>
+    </div>
+    <button class="btn btn--on-dark menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-menu"><span class="menu-btn__ic"><svg class="icon menu-btn__open" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg><svg class="icon menu-btn__close" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></span>Menu</button>
+  </div>
+  <nav class="site-menu" id="site-menu" aria-label="Main" hidden>
+    <div class="site-menu__in"><ul class="wrap">{NAV.map(({ href, label }) => <li><a href={href} aria-current={href === current ? 'page' : undefined}>{label}</a></li>)}</ul></div>
+  </nav>
+</header>
+
+<script>
+  import '../../scripts/chrome.ts';
+</script>

@@ -1,0 +1,108 @@
+/* Header, talk band and footer, ported from mocks/components.css. The mocks' later
+   passes (compact, polish, premium) are merged into the rule they change.
+   Buttons, .wrap and .skip are in src/styles/global/10-base.css. */
+
+/* ---------- Header: dark teal bar on every page (owner pick) ------------- */
+.site-header { background: var(--color-surface-inverse); color: var(--color-text-inverse); position: relative; z-index: 20; }
+/* Wraps at large text instead of pushing the page sideways; media queries don't see text size */
+.site-header__row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); min-height: 4rem; padding-block: var(--space-1); }
+.wordmark, .wordmark:visited, .wordmark:hover { display: inline-flex; align-items: center; min-height: var(--target-min); font-family: var(--font-serif); font-weight: 700; font-size: 1.375rem; color: var(--color-text-inverse); text-decoration: none; font-variation-settings: "opsz" 32; }
+.site-header__talk { margin: 0 0 0 auto; display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-small); color: var(--color-text-inverse-muted); }
+.site-header__talk .icon { color: var(--color-step-bg); }
+.site-header__talk a, .site-header__talk a:visited, .site-header__talk a:hover { color: var(--color-link-inverse); font-weight: var(--font-weight-strong); white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--target-min); }
+/* Focus colours must also beat the :visited and :hover rules, or pale text stays on the yellow */
+.site-header .wordmark:focus-visible, .site-header__talk a:focus-visible { color: var(--color-text); }
+.site-header .btn:focus-visible, .site-header a:focus-visible { box-shadow: var(--focus-ring); }
+
+/* ---------- Menu: the panel grows open, links drift in one after another --- */
+.site-menu { display: grid; grid-template-rows: 0fr; background: var(--color-surface-inverse-deep); transition: grid-template-rows var(--motion-duration-menu) var(--motion-ease-out); }
+.site-menu[hidden] { display: none; }
+.site-menu.is-open { grid-template-rows: 1fr; }
+.site-menu__in { min-height: 0; overflow: hidden; }
+.site-menu ul { list-style: none; padding: var(--space-3) var(--space-6); margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: 0 var(--space-6); }
+.site-menu li { margin: 0; opacity: 0; transform: translateY(-6px); transition: opacity var(--motion-duration-quick) var(--motion-ease-in), transform var(--motion-duration-quick) var(--motion-ease-in); }
+.site-menu.is-open li { opacity: 1; transform: none; transition: opacity var(--motion-duration-menu) var(--motion-ease-out), transform var(--motion-duration-menu) var(--motion-ease-out); }
+.site-menu.is-open li:nth-child(2) { transition-delay: 25ms; }
+.site-menu.is-open li:nth-child(3) { transition-delay: 50ms; }
+.site-menu.is-open li:nth-child(4) { transition-delay: 75ms; }
+.site-menu.is-open li:nth-child(5) { transition-delay: 100ms; }
+.site-menu.is-open li:nth-child(6) { transition-delay: 125ms; }
+.site-menu.is-open li:nth-child(7) { transition-delay: 150ms; }
+.site-menu.is-open li:nth-child(n+8) { transition-delay: 175ms; }
+html[data-motion="reduce"] .site-menu li { transition-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { .site-menu li { transition-delay: 0s !important; } }
+.site-menu a, .site-menu a:visited { display: flex; align-items: center; min-height: var(--target-min); color: var(--color-link-inverse); }
+.site-menu a:focus-visible { color: var(--color-text); }
+.site-menu a[aria-current] { font-weight: var(--font-weight-strong); }
+.menu-btn__ic { display: inline-grid; }
+.menu-btn__ic > .icon { grid-area: 1 / 1; transition: opacity var(--motion-duration-quick) var(--motion-ease-out), transform var(--motion-duration-menu) var(--motion-ease-out); }
+.menu-btn__close { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+.menu-btn[aria-expanded="true"] .menu-btn__open { opacity: 0; transform: rotate(90deg) scale(0.6); }
+.menu-btn[aria-expanded="true"] .menu-btn__close { opacity: 1; transform: none; }
+
+/* ---------- "Aa Text size" panel ------------------------------------------ */
+/* Not the mocks' place under its button: on phones and at large text that ran off the left edge.
+   It hangs from the header row, in line with the page's right margin. */
+.disp-btn__aa { font-family: var(--font-serif); font-weight: 700; font-size: 1.125rem; line-height: 1; letter-spacing: -0.01em; }
+.disp__panel { position: absolute; right: var(--space-6); top: calc(100% + var(--space-2)); z-index: 40; width: min(21rem, calc(100% - 2 * var(--space-5))); padding: var(--space-4); background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-tray); opacity: 0; transform: translateY(-6px) scale(0.98); transform-origin: top right; transition: opacity var(--motion-duration-quick) var(--motion-ease-in), transform var(--motion-duration-quick) var(--motion-ease-in); }
+.disp__panel.is-open { opacity: 1; transform: none; transition-duration: var(--motion-duration-dialog-in); transition-timing-function: var(--motion-ease-out); }
+.disp__panel[hidden] { display: none; }
+.disp__h { margin: 0 0 var(--space-2); font-size: var(--font-size-small); font-weight: var(--font-weight-strong); color: var(--color-text-muted); }
+.textsize { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin: 0 0 var(--space-4); }
+.textsize button { height: var(--target-min); border: 1px solid var(--color-border-strong); background: var(--color-surface); border-radius: var(--radius-sm); font-family: var(--font-serif); font-weight: 700; color: var(--color-text); cursor: pointer; transition: background-color var(--motion-duration-quick) var(--motion-ease-out), border-color var(--motion-duration-quick) var(--motion-ease-out), color var(--motion-duration-quick) var(--motion-ease-out); }
+.textsize button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+.textsize button:nth-of-type(1) { font-size: 1rem; }
+.textsize button:nth-of-type(2) { font-size: 1.25rem; }
+.textsize button:nth-of-type(3) { font-size: 1.5rem; }
+.themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; margin: 0 0 var(--space-4); background: var(--color-bg-sunken); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); }
+.themes--2 { grid-template-columns: repeat(2, 1fr); }
+.themes button { min-height: var(--target-min); padding: 0 var(--space-1); border: 0; border-radius: var(--radius-sm); background: transparent; font: inherit; font-size: var(--font-size-small); font-weight: var(--font-weight-strong); line-height: 1.2; color: var(--color-text); cursor: pointer; transition: background-color var(--motion-duration-quick) var(--motion-ease-out); }
+.themes button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
+.disp__note { margin: calc(-1 * var(--space-2)) 0 var(--space-4); font-size: var(--font-size-small); color: var(--color-text-muted); }
+.disp__note[hidden] { display: none; }
+.disp__panel > .btn { width: 100%; justify-content: center; border: 1px solid var(--color-border-strong); }
+.read-status { margin: var(--space-2) 0 0; font-size: var(--font-size-small); }
+.read-status:empty { margin: 0; }
+
+/* ---------- Header on smaller screens: one row, then the phone line -------- */
+@media (max-width: 52rem) {
+  .site-header__row { column-gap: var(--space-3); }
+  .site-header__talk { order: 3; width: 100%; margin: 0; }
+  .site-header__urgent { display: none; }
+  .disp { margin-left: auto; }
+  .disp-btn { padding-inline: var(--space-3); }
+  .disp-btn__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 40rem) {
+  .site-header__row { min-height: 3.5rem; }
+  .disp__panel { right: var(--space-5); }
+  .site-header__talk { padding-bottom: var(--space-1); }
+  /* Keep "Family Care Check", Aa and Menu on one row */
+  .wordmark, .wordmark:visited, .wordmark:hover { font-size: 1.1875rem; }
+  .menu-btn { padding-inline: var(--space-3); }
+}
+@media (max-width: 24rem) {
+  .wordmark, .wordmark:visited, .wordmark:hover { font-size: 1.0625rem; }
+  .site-header__row { column-gap: var(--space-2); }
+  .menu-btn { padding-inline: var(--space-2); }
+}
+
+/* ---------- Talk band + footer ------------------------------------------- */
+.talk { background: var(--color-surface-inverse); color: var(--color-text-inverse); padding-block: var(--space-6); }
+.talk__grid { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: var(--space-5); align-items: start; }
+.talk h2 { color: var(--color-text-inverse); margin-bottom: var(--space-1); }
+.talk p { margin: 0; color: var(--color-text-inverse-muted); }
+.talk__line a, .talk__line a:visited, .talk__line a:hover { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--target-min); font-family: var(--font-serif); font-size: var(--font-size-h3); font-weight: 700; color: var(--color-text-inverse); }
+.talk__line .icon { color: var(--color-step-bg); }
+.talk__line p { color: var(--color-text-inverse); }
+.talk a.talk__all, .talk a.talk__all:visited, .talk a.talk__all:hover { font-family: var(--font-sans); font-size: var(--font-size-body); font-weight: 400; color: var(--color-link-inverse); }
+.talk a:focus-visible, .talk a.talk__all:focus-visible { color: var(--color-text); }
+@media (max-width: 60rem) { .talk__grid { grid-template-columns: 1fr; gap: var(--space-4); } }
+.site-footer { background: var(--color-bg-sunken); padding-block: var(--space-5); }
+.footer__links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); list-style: none; padding: 0; margin: 0 0 var(--space-2); }
+.footer__links li { margin: 0; }
+.footer__links a, .footer__links strong { display: inline-flex; align-items: center; min-height: var(--target-min); }
+.footer__meta { font-size: var(--font-size-small); color: var(--color-text-muted); margin: 0; }
+.indep { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; font-size: var(--font-size-small); color: var(--color-text-muted); }
+.indep .icon { flex: none; margin-top: 0.15em; color: var(--color-primary); }
+.indep--footer { margin: var(--space-2) 0; color: var(--color-text); }

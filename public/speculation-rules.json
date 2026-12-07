@@ -1,0 +1,24 @@
+{
+  "prerender": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": ["/api/*", "/admin", "/admin/*", "/facility-reply/*", "/plan/saved/*", "/share/verified"] } },
+          { "not": { "href_matches": ["/facility/*", "/places/*", "/search", "/compare", "/data-we-use", "/corrections"] } },
+          { "not": { "selector_matches": "[data-no-prerender], [download], [target=_blank]" } }
+        ]
+      },
+      "eagerness": "moderate"
+    },
+    {
+      "where": {
+        "and": [
+          { "href_matches": ["/facility/*", "/places/*", "/search", "/compare", "/data-we-use", "/corrections"] },
+          { "not": { "selector_matches": "[data-no-prerender], [download], [target=_blank]" } }
+        ]
+      },
+      "eagerness": "conservative"
+    }
+  ]
+}

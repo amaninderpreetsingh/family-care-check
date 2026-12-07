@@ -1,0 +1,15 @@
+---
+import { FOOTER_LINKS, FOOTER_PRIVACY, FOOTER_TRUST, INDEP } from '../../data/site';
+import './chrome.css';
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <ul class="footer__links">
+      {FOOTER_TRUST.map((line) => <li><strong>{line}</strong></li>)}
+      {FOOTER_LINKS.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+    <p class="indep indep--footer"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg><span><span>{INDEP}</span> <a href="/how-we-score#never">How we stay independent</a></span></p>
+    <p class="footer__meta">{FOOTER_PRIVACY}</p>
+  </div>
+</footer>

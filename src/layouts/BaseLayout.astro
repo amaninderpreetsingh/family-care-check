@@ -1,0 +1,86 @@
+---
+// The shell of every public page: head tags, header, talk band, footer, toasts.
+// Slots: default (inside <main>), "before-main" and "after-main" (full width), "head".
+import Footer from '../components/chrome/Footer.astro';
+import Header from '../components/chrome/Header.astro';
+import IconSprite from '../components/chrome/IconSprite.astro';
+import TalkBand from '../components/chrome/TalkBand.astro';
+import Toast from '../components/ui/Toast.astro';
+import { DEFAULT_DESCRIPTION, INDEP, type NavHref, SITE_NAME } from '../data/site';
+import { env } from '../lib/env';
+
+import.meta.glob('/src/styles/global/*.css', { eager: true });
+
+interface Props {
+  /** Without the site name, which is added. */
+  title: string;
+  description?: string;
+  /** Path of this page, e.g. "/plan". Leave out on noindex pages. */
+  canonical?: string;
+  /** e.g. "noindex". No tag when left out. */
+  robots?: string;
+  /** schema.org objects, on top of the Organization every page has. */
+  jsonLd?: object[];
+  bodyClass?: string;
+  /** Menu item to mark as current, when it isn't the canonical path. */
+  nav?: NavHref;
+}
+
+const { title, description, canonical, robots, jsonLd = [], bodyClass, nav } = Astro.props;
+
+const absolute = (path: string) => new URL(path, Astro.site ?? 'https://familycarecheck.com').href;
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE_NAME,
+  url: absolute('/'),
+  description: `Free help for California families choosing a nursing home or assisted living, from public records. ${INDEP}`,
+};
+// "<" is escaped so text in the data can never close the script tag.
+const ld = [organization, ...jsonLd].map((item) => JSON.stringify(item).replaceAll('<', '\\u003c'));
+const analyticsToken = env.PUBLIC_CF_ANALYTICS_TOKEN;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${title} | ${SITE_NAME}`}</title>
+    <script is:inline src="/head.js"></script>
+    {description && <meta name="description" content={description} />}
+    {robots && <meta name="robots" content={robots} />}
+    {canonical && <link rel="canonical" href={absolute(canonical)} />}
+    <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0D4144" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B2224" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description ?? DEFAULT_DESCRIPTION} />
+    <meta property="og:image" content={absolute('/og.png')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {ld.map((json) => <script is:inline type="application/ld+json" set:html={json} />)}
+    {
+      analyticsToken && (
+        <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analyticsToken })} />
+      )
+    }
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <IconSprite />
+    <Header current={nav ?? canonical} />
+    <slot name="before-main" />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="after-main" />
+    <TalkBand />
+    <Footer />
+    <Toast />
+  </body>
+</html>
