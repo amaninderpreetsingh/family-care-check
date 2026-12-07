@@ -2,6 +2,7 @@
 // Full record: assisted-living complaints and the state's decision on each allegation.
 // The quotes and full summaries are in RcfeReports, which this links to.
 import { formatDate } from '../../../lib/facility/freshness';
+import { hidesStateText, STATE_TEXT_HIDDEN } from '../../../lib/facility/state-text';
 import type { FacilityPage, RcfeReport } from '../../../lib/models/pages';
 import Accordion from '../../ui/Accordion.astro';
 import More from '../../ui/More.astro';
@@ -10,7 +11,7 @@ import '../../../styles/pages/facility-rcfe.css';
 
 interface Props {
   facility: Pick<FacilityPage, 'ids' | 'owner_change' | 'record' | 'coverage' | 'sources'>;
-  /** Report item ids with an active ai_item suppression. Their AI text is never shown. */
+  /** Report item ids with an active ai_item suppression. Their AI text is never shown. With a stateTextKey(), nor is the state's. */
   suppressed: string[];
 }
 
@@ -23,8 +24,10 @@ type Item = RcfeReport['items'][number];
 const DECISION = { upheld: 'Upheld', not_proven: 'Not proven', false: 'Found false' };
 const CITATION = { type_a: 'Serious (Type A) citation', type_b: 'Type B citation' };
 
-const showsAi = (item: Item) => item.check === 'passed' && !suppressed.includes(item.id);
+const noText = (item: Item) => hidesStateText(suppressed, item.id);
+const showsAi = (item: Item) => item.check === 'passed' && !suppressed.includes(item.id) && !noText(item);
 const alleged = (item: Item) => {
+  if (noText(item)) return STATE_TEXT_HIDDEN;
   if (item.check === 'passed' && showsAi(item)) return item.plain;
   return item.source_sentences.length ? `“${item.source_sentences.map((s) => s.text).join(' ')}”` : 'Not summarized. Read the report.';
 };

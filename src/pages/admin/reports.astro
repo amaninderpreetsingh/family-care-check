@@ -2,7 +2,9 @@
 // Open reports about reviews and AI summaries, from /correction.
 import Alert from '../../components/ui/Alert.astro';
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import { hiddenStateText } from '../../lib/admin/hide';
 import { dayOf, MAX_NOTE, openReports, removalReasons, type ReportResult } from '../../lib/admin/queues';
+import { env } from '../../lib/env';
 import { formatDate } from '../../lib/facility/freshness';
 import type { ReportRow } from '../../lib/models/app';
 import { ITEM_REASONS, REVIEW_REASONS } from '../../lib/reports/store';
@@ -29,11 +31,28 @@ const RESULTS: Record<ReportResult, { kind: 'good' | 'caution' | 'serious'; titl
   gone: { kind: 'serious', title: 'Not removed', text: 'It isn’t on the site any more. You can close the report without removing anything.' },
 };
 
-const { total, reports } = await openReports();
+/** Set by /admin/api/suppress, for the state's own text. */
+function stateTextResult(did: string, result: string): (typeof RESULTS)[ReportResult] {
+  const title = did === 'show-state-text' ? 'State’s text shown again' : 'State’s text hidden';
+  if (result === 'purged') return { kind: 'good', title, text: 'The AI summary stays off the site.' };
+  if (result === 'failed' || result === 'not configured') {
+    return { kind: 'caution', title, text: 'Visitors may see the old version for up to 1 hour, because we couldn’t clear the saved copy of the page.' };
+  }
+  return { kind: 'serious', title: 'Nothing changed', text: 'We couldn’t find the item, or its AI summary is still on the site.' };
+}
+
+const [{ total, reports }, stateTexts] = await Promise.all([openReports(), hiddenStateText()]);
 const asked = Astro.url.searchParams.get('result') ?? '';
-const result = Object.hasOwn(RESULTS, asked) ? RESULTS[asked as ReportResult] : null;
+const did = Astro.url.searchParams.get('did');
+const removed = Object.hasOwn(RESULTS, asked) ? RESULTS[asked as ReportResult] : null;
+const result = did ? stateTextResult(did, asked) : removed;
 const id = Astro.url.searchParams.get('item') ?? '';
 const about = /^\d{1,15}$/.test(id) ? `Report ${id}: ` : '';
+const notPurged = asked === 'failed' || asked === 'not configured';
+// A removed report leaves the list below, so its message offers to hide the state's text too.
+const offer =
+  about !== '' && (notPurged || (asked === 'purged' && !did)) &&
+  (await env.DB.prepare("SELECT 1 FROM reports WHERE id = ? AND object_type = 'ai_item'").bind(Number(id)).first()) !== null;
 
 const items = reports.map((report) => {
   const labels: Record<string, string> = report.object_type === 'review' ? REVIEW_REASONS : ITEM_REASONS;
@@ -43,13 +62,24 @@ const items = reports.map((report) => {
     why: labels[report.reason] ?? report.reason,
     reasons: report.hidden === null && reasons ? Object.entries(reasons) : [],
     hiddenFor: report.hidden && (reasons?.[report.hidden] ?? report.hidden),
+    // As in openReports(): an assisted living item can be hidden under either linked license.
+    stateTextHidden: stateTexts.some((s) => s.item === report.object_id && (s.kind === 'rcfe' || s.facility_id === report.facility_id)),
   };
 });
 ---
 
 <AdminLayout title="Reports" current="/admin/reports">
   <p>People sent these from “Report this review” and “Report an error”. A review can only be removed for a rule in our <a href="/review-guidelines">review guidelines</a>, never for being negative.</p>
-  {result && <Alert kind={result.kind} title={about + result.title} userTriggered><p>{result.text}</p></Alert>}
+  {result && <Alert kind={result.kind} title={about + result.title} userTriggered>
+    <p>{result.text}</p>
+    {offer && (
+      <form method="post" action="/admin/api/suppress">
+        {!did && <p>The state’s own text for this item is still on the site. Hide it only if it has personal details.</p>}
+        <input type="hidden" name="report" value={id} />
+        <button class="btn btn--secondary" type="submit" name="action" value="hide-state-text">{did ? 'Try again' : 'Also hide the state’s text for this item'}</button>
+      </form>
+    )}
+  </Alert>}
 
   <section aria-labelledby="open">
     <h2 id="open">{total === 0 ? 'No open reports' : `Open reports: ${total}`}</h2>
@@ -77,7 +107,14 @@ const items = reports.map((report) => {
           {report.object_type === 'ai_item' && !report.summary && <p class="review__text">Item {report.object_id}. Its text shows here after the Mac’s next daily run. Until then, find it on the facility page.</p>}
           <p><strong>What they say is wrong:</strong> {report.why}</p>
           {report.details && <p class="review__text">{report.details}</p>}
-          {report.hiddenFor && <p><strong>Already removed.</strong> Reason: {report.hiddenFor}.</p>}
+          {report.hiddenFor && <p><strong>Already removed.</strong> Reason: {report.hiddenFor}.{report.stateTextHidden && ' The state’s text for this item is hidden too.'}</p>}
+          {report.object_type === 'ai_item' && report.hiddenFor && !report.stateTextHidden && (
+            <form method="post" action="/admin/api/suppress">
+              <p>The state’s own text for this item is still on the site. Hide it only if it has personal details.</p>
+              <input type="hidden" name="report" value={report.id} />
+              <button class="btn btn--secondary" type="submit" name="action" value="hide-state-text" aria-describedby={`report-${report.id}`}>Also hide the state’s text for this item</button>
+            </form>
+          )}
 
           <form method="post" action="/admin/api/resolve" data-report>
             <input type="hidden" name="queue" value="reports" />
@@ -106,6 +143,21 @@ const items = reports.map((report) => {
       ))
     }
   </section>
+
+  {
+    stateTexts.length > 0 && (
+      <section aria-labelledby="state-text">
+        <h2 id="state-text">State’s text we hid: {stateTexts.length}</h2>
+        {stateTexts.map((hidden) => (
+          <form method="post" action="/admin/api/suppress">
+            <p id={`hidden-${hidden.id}`}>{hidden.slug ? <a href={`/facility/${hidden.slug}`}>{hidden.name}</a> : 'A place no longer on the site'}, item {hidden.item}, hidden {formatDate(dayOf(hidden.created_at))}</p>
+            <input type="hidden" name="hidden" value={hidden.id} />
+            <button class="btn btn--secondary" type="submit" name="action" value="show-state-text" aria-describedby={`hidden-${hidden.id}`}>Undo: show the state’s text again</button>
+          </form>
+        ))}
+      </section>
+    )
+  }
 </AdminLayout>
 
 <script>

@@ -69,6 +69,17 @@ test('suppressed AI text is replaced by the state’s own words', async () => {
   }
 });
 
+test('hidden state text is replaced by a neutral line', async () => {
+  for (const component of [RcfeComplaints, RcfeReports]) {
+    const words = text(await render(component, atria, ['415600980-1-1', '415600980-1-1#state-text']));
+    expect(words).not.toContain('Facility refused to accept resident back to the facility');
+    expect(words).not.toContain('The home refused to take a resident back.');
+    expect(words).toContain(
+      'Part of this report was hidden by Family Care Check because it contained personal details. The full report is on the state’s website.',
+    );
+  }
+});
+
 test('missing counts and reports never read as a clean record', async () => {
   const unread = { ...smallHome.record.rcfe_reports[0]!, items: [] };
   for (const rcfe_reports of [[], [unread]]) {

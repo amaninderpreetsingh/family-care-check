@@ -7,6 +7,7 @@ import More from '../../components/ui/More.astro';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { env } from '../../lib/env';
 import { formatDate } from '../../lib/facility/freshness';
+import { stateTextKey } from '../../lib/facility/state-text';
 import type { ReviewRow, SuppressionRow } from '../../lib/models/app';
 import type { FacilityKind, SpotCheckItem } from '../../lib/models/pages';
 import '../../styles/components/ui-a.css';
@@ -65,11 +66,11 @@ const [{ results: reviews }, { results: hidden }] = await Promise.all([
     .bind(JSON.stringify(sample.flatMap(({ item }) => (item.kind === 'review' ? [Number(item.item_id)] : []))))
     .all<Pick<ReviewRow, 'id' | 'facility_id' | 'body' | 'tip' | 'display_name' | 'status' | 'show_after' | 'checks_json'>>(),
   env.DB.prepare(
-    `SELECT facility_id, object_type, object_id, reason FROM suppressions
+    `SELECT id, facility_id, object_type, object_id, reason FROM suppressions
      WHERE object_type IN ('ai_item', 'review') AND lifted_at IS NULL AND object_id IN (SELECT value FROM json_each(?))`,
   )
-    .bind(JSON.stringify(sample.map(({ item }) => item.item_id)))
-    .all<Pick<SuppressionRow, 'facility_id' | 'object_type' | 'object_id' | 'reason'>>(),
+    .bind(JSON.stringify(sample.flatMap(({ item }) => [item.item_id, stateTextKey(item.item_id)])))
+    .all<Pick<SuppressionRow, 'id' | 'facility_id' | 'object_type' | 'object_id' | 'reason'>>(),
 ]);
 
 /** The word rules, then the AI model on the Mac. Each lists what it found. */
@@ -83,17 +84,21 @@ function reviewChecks(json: string | null) {
 const items = sample.map(({ n, item, facility_id, facility_kind, name }) => {
   const isReview = item.kind === 'review';
   const review = isReview ? reviews.find(({ id }) => String(id) === item.item_id) : undefined;
-  const suppression = hidden.find(
-    (h) =>
-      h.object_id === item.item_id &&
-      (isReview
-        ? h.object_type === 'review'
-        : // An assisted living item can be hidden under either license. No other home has its id.
-          h.object_type === 'ai_item' && (facility_kind === 'rcfe' || h.facility_id === facility_id)),
-  );
+  const hiddenAs = (id: string) =>
+    hidden.find(
+      (h) =>
+        h.object_id === id &&
+        (isReview
+          ? h.object_type === 'review'
+          : // An assisted living item can be hidden under either license. No other home has its id.
+            h.object_type === 'ai_item' && (facility_kind === 'rcfe' || h.facility_id === facility_id)),
+    );
+  const suppression = hiddenAs(item.item_id);
   const reasons: Record<string, string> = HIDE_REASONS[item.kind];
   // Set by /admin/api/suppress.
   const result = params.get('item') === String(n) ? params.get('result') : null;
+  const did = result && params.get('did');
+  const failed = result === 'failed' || result === 'not configured';
   return {
     n,
     item,
@@ -108,7 +113,10 @@ const items = sample.map(({ n, item, facility_id, facility_kind, name }) => {
       ? review ? reviewChecks(review.checks_json) : []
       : item.checks.map((check) => ({ label: CHECKS[check.name] ?? check.name, result: check.passed ? 'passed' : 'failed' })),
     result,
-    notPurged: result === 'failed' || result === 'not configured',
+    notPurged: failed && !did,
+    stateText: hiddenAs(stateTextKey(item.item_id)),
+    stateTextNotPurged: failed && !!did,
+    stateTextNotChanged: !!did && !failed && result !== 'purged',
   };
 });
 
@@ -125,7 +133,7 @@ const plural = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
     <h2 id="sample">{day === today ? 'Today' : formatDate(day)}{total > 0 && `: ${plural(total)}`}</h2>
     {total === 0 && <p>Nothing to check. The Mac picks the sample after each day’s publish.</p>}
     {
-      items.map(({ n, item, isReview, review, name, reasons, hiddenReason, hiddenFor, published, checks, result, notPurged }) => (
+      items.map(({ n, item, isReview, review, name, reasons, hiddenReason, hiddenFor, published, checks, result, notPurged, stateText, stateTextNotPurged, stateTextNotChanged }) => (
         <article class="sourced" id={`item-${n}`} aria-labelledby={`item-${n}-h`}>
           <h3 id={`item-${n}-h`}>{isReview ? 'Review' : 'AI summary'}: <a href={`/facility/${item.facility_slug}`}>{name}</a></h3>
           {item.reason === 'reported' && <p><Badge kind="caution">Someone reported this</Badge></p>}
@@ -155,7 +163,7 @@ const plural = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
           {checks.length > 0 && <ul aria-label="Check results">{checks.map((check) => <li>{check.label}: <strong>{check.result}</strong></li>)}</ul>}
 
           {hiddenFor && (
-            <Alert kind={notPurged ? 'caution' : 'good'} title="Unpublished" heading="h3" userTriggered={result !== null}>
+            <Alert kind={notPurged || stateTextNotPurged || stateTextNotChanged ? 'caution' : 'good'} title="Unpublished" heading="h3" userTriggered={result !== null}>
               <p>Reason: {hiddenFor}.</p>
               {notPurged && (
                 <form method="post" action="/admin/api/suppress">
@@ -164,6 +172,22 @@ const plural = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
                   <input type="hidden" name="page" value={pageNumber} />
                   <input type="hidden" name="reason" value={hiddenReason} />
                   <button class="btn btn--secondary" type="submit">Try again</button>
+                </form>
+              )}
+              {!isReview && (
+                <form method="post" action="/admin/api/suppress">
+                  <p>{stateText ? 'The state’s text for this item is hidden too.' : 'The state’s own text for this item is still on the site. Hide it only if it has personal details.'}</p>
+                  {stateTextNotChanged && <p class="field-error">Nothing changed. We couldn’t find the item.</p>}
+                  {stateTextNotPurged && <p>We couldn’t clear the saved copy of the page. Visitors may see the old version for up to 1 hour.</p>}
+                  <input type="hidden" name="id" value={item.id} />
+                  <input type="hidden" name="page" value={pageNumber} />
+                  {stateText && <input type="hidden" name="hidden" value={stateText.id} />}
+                  <div class="btn-row">
+                    {(!stateText || stateTextNotPurged) && (
+                      <button class="btn btn--secondary" type="submit" name="action" value="hide-state-text" aria-describedby={`item-${n}-h`}>{stateText ? 'Try again' : 'Also hide the state’s text for this item'}</button>
+                    )}
+                    {stateText && <button class="btn btn--secondary" type="submit" name="action" value="show-state-text" aria-describedby={`item-${n}-h`}>Undo: show the state’s text again</button>}
+                  </div>
                 </form>
               )}
             </Alert>

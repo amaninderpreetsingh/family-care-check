@@ -5,7 +5,7 @@ import { env } from '../env';
 import type { Anchor, FacilityKind, FacilityPage } from '../models/pages';
 
 export type LoadedFacility =
-  /** suppressed: ids of findings and report items whose AI text must not show. */
+  /** suppressed: ids of findings and report items whose AI text must not show, and the stateTextKey() of those whose state text must not either. */
   | { found: 'page'; page: FacilityPage; reviews: FacilityReviews; suppressed: string[] }
   | { found: 'alias'; slug: string };
 
@@ -42,8 +42,13 @@ export async function loadFacility(slug: string): Promise<LoadedFacility | null>
   ]);
   // "3 things to know" may point to a section this home's page doesn't have.
   const sections = RECORD[page.kind].filter((id) => id !== 'r-money' || page.scope === 'ca_full');
-  const know = page.know.map((k) =>
-    k.anchor.startsWith('r-') && !sections.includes(k.anchor) ? { ...k, anchor: 'report-card' as const } : k,
-  );
+  // Its text may repeat an item's AI summary, so it goes when that is hidden.
+  const items = [...page.record.inspections.flatMap((i) => i.findings), ...page.record.rcfe_reports.flatMap((r) => r.items)];
+  const hidden = items.flatMap(({ id, plain }) => (plain && suppressed.includes(id) ? [plain] : []));
+  const know = page.know.map((k) => ({
+    ...k,
+    text: hidden.some((plain) => k.text?.includes(plain)) ? null : k.text,
+    anchor: k.anchor.startsWith('r-') && !sections.includes(k.anchor) ? ('report-card' as const) : k.anchor,
+  }));
   return { found: 'page', page: { ...page, know }, reviews, suppressed };
 }

@@ -2,6 +2,7 @@ import type { APIContext } from 'astro';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import newLicense from '../../../fixtures/pages/facilities/atria-foster-square-new.json';
 import oldLicense from '../../../fixtures/pages/facilities/atria-foster-square-old.json';
+import { hiddenStateText } from '../../../src/lib/admin/hide';
 import { getFacilityReviews } from '../../../src/lib/db/reviews-read';
 import { env } from '../../../src/lib/env';
 import { loadFacility } from '../../../src/lib/facility/load';
@@ -31,8 +32,9 @@ async function sample(kind: 'summary' | 'review', slug: string, itemId: string) 
   return id;
 }
 /** Presses Unpublish. Returns the result the owner is shown. */
-async function unpublish(id: string, reason: string) {
-  const request = new Request('https://example.test/admin/api/suppress', { method: 'POST', body: new URLSearchParams({ id, reason }) });
+const unpublish = (id: string, reason: string) => press({ id, reason });
+async function press(form: Record<string, string>) {
+  const request = new Request('https://example.test/admin/api/suppress', { method: 'POST', body: new URLSearchParams(form) });
   const redirect = (location: string, status: number) => new Response(null, { status, headers: { Location: location } });
   const response = await POST({ request, redirect } as unknown as APIContext);
   const location = response.headers.get('Location');
@@ -104,6 +106,55 @@ test('an old license’s item is hidden on every license page that shows it, and
 test('the new license’s own item is saved under the new license', async () => {
   expect(await unpublish(await sample('summary', NEW, '415601223-2-1'), 'personal_info')).toBe('purged');
   expect(await suppressions()).toMatchObject([{ facility_id: 'fcc-atria-foster-square-2026', object_id: '415601223-2-1' }]);
+});
+
+test('the state’s text is hidden on both license pages only when asked, and undo restores it', async () => {
+  const item = '415600980-18-1';
+  const key = `${item}#state-text`;
+  const id = await sample('summary', NEW, item);
+  const hideText = { id, action: 'hide-state-text' };
+  expect(await press(hideText)).toBe('not unpublished');
+  await unpublish(id, 'summary_wrong');
+  for (const slug of [NEW, OLD]) expect(await hiddenOn(slug)).toEqual([item]);
+
+  cloudflare.mockClear();
+  expect(await press(hideText)).toBe('purged');
+  for (const slug of [NEW, OLD]) expect(await hiddenOn(slug)).toEqual([item, key]);
+  expect(new Set(purged())).toEqual(new Set([`/facility/${NEW}`, `/facility/${OLD}`]));
+  const row = { actor: 'owner', facility_id: 'fcc-atria-foster-square-2016', reason: 'personal_info' };
+  expect(await logged('ai_item', key)).toEqual([{ ...row, action: 'suppressed' }]);
+
+  cloudflare.mockClear();
+  const [hidden] = await hiddenStateText();
+  expect(hidden).toMatchObject({ item, slug: OLD });
+  const undo = { action: 'show-state-text', hidden: String(hidden!.id) };
+  expect(await press(undo)).toBe('purged');
+  // The AI summary stays off.
+  for (const slug of [NEW, OLD]) expect(await hiddenOn(slug)).toEqual([item]);
+  expect(new Set(purged())).toEqual(new Set([`/facility/${NEW}`, `/facility/${OLD}`]));
+  const log = [{ ...row, action: 'suppressed' }, { ...row, action: 'restored' }];
+  expect(await logged('ai_item', key)).toEqual(log);
+  await press(undo);
+  expect(await logged('ai_item', key)).toEqual(log);
+
+  // Undo can't bring back an AI summary.
+  const summary = await env.DB.prepare('SELECT id FROM suppressions WHERE object_id = ?').bind(item).first<number>('id');
+  await press({ action: 'show-state-text', hidden: String(summary) });
+  expect(await hiddenOn(OLD)).toEqual([item]);
+});
+
+test('a hidden AI summary also leaves “3 things to know”', async () => {
+  const slug = 'known-home';
+  const text = 'From the March 2026 report: Hand soap was left unattended in shared bathrooms.';
+  const know = [{ ...newLicense.know[0]!, text }, newLicense.know[1]!];
+  await savePage({ ...newLicense, slug, facility_id: 'f-known', know });
+  const texts = async () => {
+    const loaded = await loadFacility(slug);
+    return loaded?.found === 'page' ? loaded.page.know.map((k) => k.text) : null;
+  };
+  expect(await texts()).toEqual(know.map((k) => k.text));
+  await unpublish(await sample('summary', slug, '415600980-18-1'), 'personal_info');
+  expect(await texts()).toEqual([null, know[1]!.text]);
 });
 
 test('a review can’t be hidden without a guideline reason, so never for being negative', async () => {

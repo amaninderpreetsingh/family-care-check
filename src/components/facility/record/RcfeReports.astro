@@ -1,6 +1,7 @@
 ---
 // Full record: citation counts and every published state report for an assisted-living home.
 import { formatDate } from '../../../lib/facility/freshness';
+import { hidesStateText, STATE_TEXT_HIDDEN } from '../../../lib/facility/state-text';
 import type { FacilityPage, RcfeReport } from '../../../lib/models/pages';
 import Accordion from '../../ui/Accordion.astro';
 import Badge from '../../ui/Badge.astro';
@@ -11,7 +12,7 @@ import '../../../styles/pages/facility-rcfe.css';
 
 interface Props {
   facility: Pick<FacilityPage, 'slug' | 'ids' | 'owner_change' | 'record' | 'coverage' | 'sources'>;
-  /** Report item ids with an active ai_item suppression. Their AI text is never shown. */
+  /** Report item ids with an active ai_item suppression. Their AI text is never shown. With a stateTextKey(), nor is the state's. */
   suppressed: string[];
 }
 
@@ -26,7 +27,8 @@ const DECISION = { upheld: 'Upheld', not_proven: 'Not proven', false: 'Found fal
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', trailingZeroDisplay: 'stripIfInteger' });
 const cited = (items: Item[], type: Item['citation']) => items.filter((i) => i.citation === type).length;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const showsAi = (item: Item) => item.check === 'passed' && !suppressed.includes(item.id);
+const noText = (item: Item) => hidesStateText(suppressed, item.id);
+const showsAi = (item: Item) => item.check === 'passed' && !suppressed.includes(item.id) && !noText(item);
 
 function heading(r: RcfeReport): string {
   const decided = r.items.filter((i) => i.outcome !== null);
@@ -116,8 +118,8 @@ const used = sources.filter((s) => s.id === 'cdss' || s.id === 'cdss_reports');
                         <SourcedItem plain={item.plain} quotes={item.quotes} sourceUrl={r.source_url} facility={slug} item={item.id} />
                       ) : (
                         <div class="sourced">
-                          <p class="sourced__plain">{item.source_sentences.length > 0 ? 'From the state’s report:' : 'We haven’t summarized this part.'}</p>
-                          {item.source_sentences.map((s) => <blockquote class="sourced__quote">“{s.text}”</blockquote>)}
+                          <p class="sourced__plain">{noText(item) ? STATE_TEXT_HIDDEN : item.source_sentences.length > 0 ? 'From the state’s report:' : 'We haven’t summarized this part.'}</p>
+                          {!noText(item) && item.source_sentences.map((s) => <blockquote class="sourced__quote">“{s.text}”</blockquote>)}
                           <p class="sourced__links">
                             <a href={r.source_url}>Read the original</a>
                             <a href={`/correction?${new URLSearchParams({ f: slug, item: item.id })}`}>Report an error</a>

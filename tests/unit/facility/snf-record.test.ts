@@ -89,6 +89,19 @@ test('a failed, pending or suppressed item shows the source sentences and no AI 
   }
 });
 
+test('hidden state text is replaced by a neutral line that keeps the link', async () => {
+  // Also without the AI item's own row: its quotes are the state's text too.
+  for (const suppressed of [['ok', 'ok#state-text'], ['ok#state-text']]) {
+    const html = await render(SnfInspections, {}, {}, suppressed);
+    expect(html).not.toContain('carrots');
+    expect(html).not.toContain('AI: the food');
+    expect(text(html)).toContain(
+      'Part of this report was hidden by Family Care Check because it contained personal details. The full report is on the state’s website.',
+    );
+    expect(html).toContain('href="https://example.gov/report"');
+  }
+});
+
 test('state fines show class, amount and appealed or open; federal fines stay out of the state total', async () => {
   const words = text(await render(SnfFines, {
     fines: [

@@ -1,6 +1,7 @@
 ---
 // Full record: "What inspectors found" at a nursing home.
 import { formatDate } from '../../../lib/facility/freshness';
+import { hidesStateText, STATE_TEXT_HIDDEN } from '../../../lib/facility/state-text';
 import type { FacilityPage, Finding, Inspection } from '../../../lib/models/pages';
 import Accordion from '../../ui/Accordion.astro';
 import Badge from '../../ui/Badge.astro';
@@ -11,7 +12,7 @@ import '../../../styles/pages/facility-record.css';
 
 interface Props {
   facility: Pick<FacilityPage, 'slug' | 'record' | 'coverage' | 'sources'>;
-  /** Finding ids with an active ai_item suppression. Their AI text is never shown. */
+  /** Finding ids with an active ai_item suppression. Their AI text is never shown. With a stateTextKey(), nor is the state's. */
   suppressed: string[];
 }
 
@@ -45,7 +46,8 @@ function heading(i: Inspection): string {
   return `${formatDate(i.date)}, ${visit(i)}: ${found}${top ? `, highest level ${top}` : ''}`;
 }
 
-const showsAi = (f: Finding) => f.check === 'passed' && !suppressed.includes(f.id);
+const noText = (f: Finding) => hidesStateText(suppressed, f.id);
+const showsAi = (f: Finding) => f.check === 'passed' && !suppressed.includes(f.id) && !noText(f);
 const anyAi = inspections.some((i) => i.findings.some(showsAi));
 const serious = inspections.flatMap((i) => i.findings.filter(isSerious).map((f) => ({ f, i })));
 
@@ -103,8 +105,8 @@ function summarize(): string {
                       <SourcedItem plain={f.plain} quotes={f.quotes} sourceUrl={f.source_url} facility={slug} item={f.id} />
                     ) : (
                       <div class="sourced">
-                        <p class="sourced__plain">{f.source_sentences.length > 0 ? 'What the inspectors wrote:' : 'We haven’t summarized this finding.'}</p>
-                        {f.source_sentences.map((s) => <blockquote class="sourced__quote">“{s.text}”</blockquote>)}
+                        <p class="sourced__plain">{noText(f) ? STATE_TEXT_HIDDEN : f.source_sentences.length > 0 ? 'What the inspectors wrote:' : 'We haven’t summarized this finding.'}</p>
+                        {!noText(f) && f.source_sentences.map((s) => <blockquote class="sourced__quote">“{s.text}”</blockquote>)}
                         <p class="sourced__links">
                           <a href={f.source_url}>Read the original</a>
                           <a href={`/correction?${new URLSearchParams({ f: slug, item: f.id })}`}>Report an error</a>
