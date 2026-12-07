@@ -1,0 +1,103 @@
+---
+// Top of the facility page. The page also needs ShareDialog, HowWeScoreDialog, Toast and CompareTray.
+// Two differences from the mock: no photos, because we have none of the real places, and on phones
+// the actions stay here instead of a fixed bar, because the compare tray uses the bottom of the screen.
+import { TRUST_LINE } from '../../data/site';
+import { formatDate } from '../../lib/facility/freshness';
+import type { FacilityPage } from '../../lib/models/pages';
+import '../../styles/pages/facility-hero.css';
+import PhoneLink from '../ui/PhoneLink.astro';
+import Score from '../ui/Score.astro';
+import StarsBox from '../ui/StarsBox.astro';
+
+interface Props {
+  facility: Pick<
+    FacilityPage,
+    'slug' | 'kind' | 'state' | 'name' | 'type_line' | 'address' | 'phone' | 'score' | 'stars' | 'bottom_line' | 'facts' | 'sources'
+  >;
+}
+
+const { slug, kind, state, name, type_line, address, phone, score, stars, bottom_line, facts, sources } =
+  Astro.props.facility;
+
+const line = type_line.includes(address.city) ? type_line : `${type_line}, ${address.city}`;
+const fullAddress = `${address.street}, ${address.city}, ${state.toUpperCase()} ${address.zip}`;
+const mapUrl = `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${name}, ${fullAddress}` })}`;
+
+const NOT_A_PRICE = 'Not a price';
+const ICONS = [
+  [/size/i, 'bed'],
+  [/pay/i, 'money'],
+  [/charge|price/i, 'fine'],
+  [/inspection|visit/i, 'clipboard'],
+  [/care/i, 'heart'],
+] as const;
+const shownFacts = facts.map(({ label, value, note }) => ({
+  label,
+  value,
+  icon: ICONS.find(([words]) => words.test(label))?.[1] ?? 'info',
+  // A listed charge always says it isn't a price, whatever note the data has.
+  notes: [/listed charge/i.test(label) ? NOT_A_PRICE : null, note === NOT_A_PRICE ? null : note].filter((n) => n !== null),
+}));
+
+// Where each fact came from: "Size, Pays with: Medicare (CMS), 1 November 2026."
+const origins = new Map<string, string[]>();
+for (const { label, source_id, as_of } of [...facts, ...(stars ? [{ ...stars, label: 'Medicare stars' }] : [])]) {
+  const origin = `${sources.find((s) => s.id === source_id)?.name ?? source_id}, ${formatDate(as_of)}`;
+  origins.set(origin, [...(origins.get(origin) ?? []), label]);
+}
+const asOf = [...origins].map(([origin, labels]) => `${labels.join(', ')}: ${origin}. `).join('');
+---
+
+<section class="fac-hero" aria-labelledby="fac-h">
+  <div class="fac-top fac-top--noimg">
+    <div class="fac-top__title">
+      <h1 id="fac-h">{name}</h1>
+      <p class="fac-kind">{line}</p>
+      <p class="print-only print-contact">{phone && `Phone ${phone}. `}{fullAddress}.</p>
+      <p class="fac-hero__addr no-print"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg><span>{fullAddress}. <a href={mapUrl}>View map and directions</a></span></p>
+    </div>
+    <div class="fac-top__score score-wrap">
+      {
+        score.status === 'scored' ? (
+          <>
+            <Score value={score.quality} />
+            <p class="score-note">Not an average. Higher is always better.</p>
+          </>
+        ) : kind === 'snf' ? (
+          <StarsBox stars={stars?.overall ?? null} />
+        ) : (
+          <>
+            <Score value={null} />
+            <a class="tap" href="/how-we-score">Why there’s no score</a>
+          </>
+        )
+      }
+    </div>
+    <div class="fac-top__bl">
+      <p class="bl"><strong>The bottom line:</strong> {bottom_line.text} <a href="#report-card">See the report card</a></p>
+    </div>
+    <dl class="quickfacts fac-top__facts">
+      {
+        shownFacts.map(({ label, value, icon, notes }) => (
+          <div>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href={`#i-${icon}`} /></svg>
+            <dt>{label}</dt>
+            <dd>{value}{notes.map((note) => <> <span class="badge badge--plain">{note}</span></>)}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <div class="actions fac-top__actions">
+      <button class="btn btn--primary" type="button" data-compare={slug} data-compare-name={name} aria-pressed="false"><svg class="icon i-plus" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><svg class="icon i-check" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg><span data-compare-label>Add to compare</span></button>
+      {phone && <span class="fac-call"><PhoneLink number={phone} label={`Call ${phone}`} /></span>}
+      <button class="link-btn quiet-link" type="button" data-dialog="dlg-share"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-share"></use></svg>Share or print</button>
+      <p class="trustline"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg><span>{TRUST_LINE}</span></p>
+    </div>
+    <p class="fac-top__asof">{asOf}<a href="#sources">Sources</a></p>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/ui-c.ts';
+</script>

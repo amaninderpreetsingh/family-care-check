@@ -1,0 +1,51 @@
+---
+// Opened by data-dialog="dlg-share". Include once on the facility page.
+import '../../styles/pages/facility-hero.css';
+import Dialog from '../ui/Dialog.astro';
+
+interface Props {
+  name: string;
+  slug: string;
+}
+
+const { name, slug } = Astro.props;
+const url = new URL(`/facility/${slug}`, Astro.site ?? 'https://familycarecheck.com').href;
+const subject = encodeURIComponent(`${name}: public record`);
+const body = encodeURIComponent(`Here is the public record for ${name}:\r\n${url}`);
+---
+
+<Dialog id="dlg-share" title="Share or print this report">
+  <p>Send the record to family, or print it to take on your tour. The printout opens every section and includes the questions to ask.</p>
+  <div class="dlg__actions">
+    <button class="btn btn--primary" type="button" data-share-print><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-print"></use></svg>Print this report</button>
+    <button class="btn btn--secondary" type="button" data-share-copy={url}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-share"></use></svg>Copy link</button>
+    <a class="btn btn--secondary" href={`mailto:?subject=${subject}&body=${body}`}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg>Email to family</a>
+  </div>
+  <p class="share-status" role="status"></p>
+  <p class="small">We don’t track who you share with.</p>
+</Dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#dlg-share');
+  // Messages go inside the dialog, because toasts sit behind it.
+  const status = dialog?.querySelector('.share-status');
+  dialog?.addEventListener('close', () => status?.replaceChildren());
+
+  dialog?.querySelector('[data-share-print]')?.addEventListener('click', () => {
+    // Close first, or the dialog itself ends up on paper.
+    dialog.addEventListener('close', () => setTimeout(() => window.print()), { once: true });
+    dialog.close();
+  });
+
+  const copy = dialog?.querySelector<HTMLElement>('[data-share-copy]');
+  copy?.addEventListener('click', async () => {
+    const url = copy.dataset.shareCopy ?? '';
+    let message = 'Link copied. Paste it into a text or email.';
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      message = `We couldn’t copy it. The link is ${url}`;
+    }
+    status?.replaceChildren(message);
+  });
+</script>

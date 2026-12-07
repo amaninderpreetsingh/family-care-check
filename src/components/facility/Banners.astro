@@ -1,0 +1,45 @@
+---
+// Notes above the facility hero: license changed, closed, out of date.
+import { formatDate, lateSources } from '../../lib/facility/freshness';
+import type { FacilityPage } from '../../lib/models/pages';
+import Alert from '../ui/Alert.astro';
+import More from '../ui/More.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'status' | 'closed_on' | 'owner_change' | 'address' | 'state' | 'sources'>;
+}
+
+const { status, closed_on, owner_change: change, address, state, sources } = Astro.props.facility;
+const closed = status === 'closed';
+const late = lateSources(sources);
+const nearby = `/search?${new URLSearchParams({ q: `${address.city}, ${state.toUpperCase()}` })}`;
+// After an owner change only the license closed: the home itself may still be open.
+const closedWhat = change?.role === 'previous' ? 'This license' : 'This home';
+---
+
+{
+  change && (
+    <Alert kind="info" title={`This home’s license changed on ${formatDate(change.date)}`}>
+      {change.role === 'new' ? (
+        <p>Records before that date belong to the <strong>previous license (#{change.other_license})</strong>: same building. <a href={`/facility/${change.other_slug}`}>See the previous license’s record</a></p>
+      ) : (
+        <p>This page is the record of the previous license. Newer records are under <strong>license #{change.other_license}</strong>: same building. <a href={`/facility/${change.other_slug}`}>See the new license’s record</a></p>
+      )}
+      {change.note && <More><p>{change.note}</p></More>}
+    </Alert>
+  )
+}
+{
+  closed && (
+    <Alert kind="serious" title={closed_on ? `${closedWhat} closed on ${formatDate(closed_on)}` : `${closedWhat} has closed`}>
+      <p>{closedWhat === 'This home' && 'Its license is no longer active. '}The record below is kept for history. <a href={nearby}>Find open places nearby</a></p>
+    </Alert>
+  )
+}
+{
+  late.length > 0 && (
+    <Alert kind="caution" title="This record may be out of date">
+      <p>Some data on this page is more than 90 days later than expected: {late.map((s) => `${s.name}, from ${formatDate(s.as_of)}`).join('; ')}. We’re trying to update it.{!closed && ' Call the home to check anything important.'}</p>
+    </Alert>
+  )
+}

@@ -1,0 +1,48 @@
+/* Facility hero and share dialog. Ported from mocks/components.css, without the photo gallery. */
+.fac-hero { padding-bottom: var(--space-6); }
+.fac-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-6); row-gap: var(--space-4); align-items: start; margin-bottom: var(--space-5); }
+.fac-top--noimg { grid-template-areas: "title score" "bl score" "facts facts" "actions actions" "asof asof"; }
+.fac-top__title { grid-area: title; }
+.fac-top__score { grid-area: score; justify-self: end; }
+.fac-top__bl { grid-area: bl; }
+.fac-top__facts { grid-area: facts; }
+.fac-top__actions { grid-area: actions; align-items: center; }
+.fac-top__asof { grid-area: asof; margin: 0; font-size: var(--font-size-small); color: var(--color-text-muted); }
+.fac-top__title h1 { margin-bottom: var(--space-3); }
+.fac-kind { margin: var(--space-1) 0 var(--space-3); color: var(--color-text-muted); }
+.fac-hero__addr { display: flex; gap: var(--space-2); align-items: flex-start; margin: var(--space-3) 0 0; color: var(--color-text-muted); }
+.fac-hero__addr .icon { margin-top: 0.2rem; color: var(--color-primary); }
+.score-wrap { display: grid; gap: var(--space-2); align-content: start; justify-items: stretch; }
+.score-wrap .score { justify-self: stretch; }
+.score-note { margin: 0; font-size: var(--font-size-small); color: var(--color-text-muted); line-height: 1.45; }
+.bl { margin: 0; max-width: var(--measure); font-size: var(--font-size-lead); line-height: 1.45; padding-left: var(--space-4); border-left: 4px solid var(--color-step-bg); }
+.badge--plain { background: var(--color-surface); border-color: var(--color-border-strong); color: var(--color-text); }
+
+.quickfacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); overflow: hidden; }
+.quickfacts > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-2); padding: var(--space-3) var(--space-4); align-content: start; border-top: 1px solid var(--color-border); }
+.quickfacts > div:nth-child(-n+2) { border-top: 0; }
+.quickfacts .icon { grid-row: span 2; width: 1.25rem; height: 1.25rem; color: var(--color-primary); margin-top: 0.1rem; }
+.quickfacts dt { font-size: var(--font-size-small); color: var(--color-text-muted); }
+.quickfacts dd { margin: 0; font-weight: var(--font-weight-strong); line-height: 1.3; overflow-wrap: break-word; }
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.actions .trustline { flex: 1 1 100%; }
+.actions .quiet-link { font-weight: var(--font-weight-strong); }
+.fac-call a, .fac-call a:visited { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); color: var(--color-link); font-weight: var(--font-weight-strong); }
+.trustline { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; font-size: var(--font-size-small); color: var(--color-text-muted); }
+.trustline .icon { flex: none; width: 1.125rem; height: 1.125rem; margin-top: 0.15em; color: var(--color-primary); }
+.share-status { margin: var(--space-4) 0; overflow-wrap: anywhere; }
+
+@media (max-width: 60rem) {
+  .fac-top { grid-template-columns: minmax(0, 1fr); }
+  .fac-top--noimg { grid-template-areas: "title" "score" "bl" "facts" "actions" "asof"; }
+  .fac-top__score { justify-self: start; }
+}
+@media (max-width: 40rem) {
+  .fac-top { row-gap: var(--space-3); }
+  .bl { font-size: var(--font-size-body); }
+  .quickfacts > div { grid-template-columns: minmax(0, 1fr); padding: var(--space-2) var(--space-3); }
+  .quickfacts > div:nth-child(2n) { border-left: 1px solid var(--color-border); }
+  .quickfacts .icon { display: none; }
+  .actions .btn { flex: 1 1 100%; }
+}
