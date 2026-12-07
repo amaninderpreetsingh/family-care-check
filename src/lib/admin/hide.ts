@@ -1,9 +1,9 @@
 // Hides one AI summary or review from the site, for /admin/spot-check and /admin/reports.
 import { getFacilityBySlug } from '../db/pages';
 import { env } from '../env';
-import { itemOfKey, STATE_TEXT_LIKE, stateTextKey } from '../facility/state-text';
+import { citedSentences, citingItems, itemOfKey, sentencesKey, sentencesPrefix, STATE_TEXT_LIKE, stateTextKey } from '../facility/state-text';
 import type { RemovalReason, ReviewRow, SuppressionRow } from '../models/app';
-import type { FacilityKind, FacilityPage } from '../models/pages';
+import type { FacilityKind, FacilityPage, SpotCheckItem } from '../models/pages';
 import { ITEM_REASONS, REVIEW_REASONS } from '../reports/store';
 import { ownerLog } from './modlog';
 
@@ -41,12 +41,36 @@ async function isHidden({ type, facilityId, id }: Target): Promise<boolean> {
   return row !== null;
 }
 
-const hide = ({ type, facilityId, id }: Target, reason: string) => [
-  ownerLog({ objectType: type, objectId: id, action: 'suppressed', facilityId, reason }),
+const save = ({ type, facilityId, id }: Target, reason: string) =>
   env.DB.prepare(
     'INSERT INTO suppressions (facility_id, object_type, object_id, reason) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING',
-  ).bind(facilityId, type, id, reason),
+  ).bind(facilityId, type, id, reason);
+
+const hide = (target: Target, reason: string) => [
+  ownerLog({ objectType: target.type, objectId: target.id, action: 'suppressed', facilityId: target.facilityId, reason }),
+  save(target, reason),
 ];
+
+/** Hides an AI item or its state text, also after its report is summarized again. */
+async function hideCited(target: Target, sentences: string[], reason: string): Promise<void> {
+  const statements = [
+    ...((await isHidden(target)) ? [] : hide(target, reason)),
+    ...(sentences.length > 0 ? [save({ ...target, id: sentencesKey(target.id, sentences) }, reason)] : []),
+  ];
+  if (statements.length > 0) await env.DB.batch(statements);
+}
+
+/** What a hidden AI item cited when it was hidden. Its page may no longer have the item. */
+async function savedSentences({ type, facilityId, id }: Target): Promise<string[]> {
+  const prefix = sentencesPrefix(id);
+  const { results } = await env.DB.prepare(
+    `SELECT object_id FROM suppressions
+     WHERE facility_id = ?1 AND object_type = ?2 AND substr(object_id, 1, length(?3)) = ?3 AND lifted_at IS NULL`,
+  )
+    .bind(facilityId, type, prefix)
+    .all<{ object_id: string }>();
+  return results.flatMap((r) => r.object_id.slice(prefix.length).split(','));
+}
 
 /** Also finds a page by an old slug. */
 export async function findPage(slug: string): Promise<FacilityPage | null> {
@@ -55,8 +79,30 @@ export async function findPage(slug: string): Promise<FacilityPage | null> {
   return result?.found === 'page' ? result.page : null;
 }
 
-/** Where an AI item's suppression is saved, and the slugs of the pages that show it. */
-async function findItem(slug: string, itemId: string): Promise<{ target: Target; slugs: string[] } | null> {
+/** What an item cited when it was picked for /admin/spot-check. */
+async function sampledSentences(itemId: string, report: string | undefined): Promise<string[]> {
+  const { results } = await env.PAGES.prepare(
+    "SELECT json FROM spot_check_items WHERE json ->> 'kind' = 'summary' AND json ->> 'item_id' = ?",
+  )
+    .bind(itemId)
+    .all<{ json: string }>();
+  return results.flatMap(({ json }) => {
+    const item = JSON.parse(json) as SpotCheckItem;
+    return citedSentences(report ?? item.source_url ?? '', item);
+  });
+}
+
+interface Found {
+  target: Target;
+  /** What the item cites. Empty if we only know its id. */
+  sentences: string[];
+  /** Without its sentences either, hiding it would hide nothing. */
+  onPage: boolean;
+  slugs: string[];
+}
+
+/** Where an AI item's suppression is saved, the sentences it cites, and the slugs of the pages that show it. */
+async function findItem(slug: string, itemId: string): Promise<Found | null> {
   const page = await findPage(slug);
   if (!page) return null;
   const change = page.owner_change;
@@ -65,10 +111,16 @@ async function findItem(slug: string, itemId: string): Promise<{ target: Target;
 
   // A new license's page also shows the old license's reports. Saved under the license the report
   // is about, the item is hidden on both, and on any other license that followed the same old one.
-  const license = page.record.rcfe_reports.find((report) => report.items.some(({ id }) => id === itemId))?.license;
-  const { facility_id: facilityId } = other && license === change?.other_license ? other : page;
+  // Found by the report's id, which starts the item's: the item itself may have a new id by now.
+  const report = page.record.rcfe_reports.find(({ id }) => itemId.startsWith(`${id}-`));
+  const { facility_id: facilityId } = other && report?.license === change?.other_license ? other : page;
+  const target: Target = { type: 'ai_item', facilityId, id: itemId };
+  const shown = citingItems(page.record).find(({ item }) => item.id === itemId);
+  const cited = shown?.sentences ?? (await sampledSentences(itemId, report?.id));
   return {
-    target: { type: 'ai_item', facilityId, id: itemId },
+    target,
+    sentences: [...new Set([...cited, ...(await savedSentences(target))])],
+    onPage: shown !== undefined,
     slugs: [page.slug, other?.slug, other?.owner_change?.other_slug].filter((slug) => slug !== undefined),
   };
 }
@@ -76,19 +128,21 @@ async function findItem(slug: string, itemId: string): Promise<{ target: Target;
 /** Returns the slugs of the pages to purge, or null if there is nothing to hide. Check the reason first. */
 export async function hideSummary(slug: string, itemId: string, reason: string): Promise<string[] | null> {
   const item = await findItem(slug, itemId);
-  if (!item) return null;
-  if (!(await isHidden(item.target))) await env.DB.batch(hide(item.target, reason));
+  if (!item || (!item.onPage && item.sentences.length === 0)) return null;
+  await hideCited(item.target, item.sentences, reason);
   return item.slugs;
 }
 
 /** Also hides the state's own sentences for an item whose AI summary is already hidden. Returns the slugs to purge. */
 export async function hideStateText(slug: string, itemId: string): Promise<string[] | 'gone' | 'not unpublished'> {
   const item = await findItem(slug, itemId);
-  if (!item) return 'gone';
+  if (!item || (!item.onPage && item.sentences.length === 0)) return 'gone';
   if (!(await isHidden(item.target))) return 'not unpublished';
   const target = { ...item.target, id: stateTextKey(itemId) };
   // The line shown in its place says it had personal details, so that is the only reason.
-  if (!(await isHidden(target))) await env.DB.batch(hide(target, 'personal_info'));
+  await hideCited(target, item.sentences, 'personal_info');
+  // The summary may have been hidden by its id only. It must stay off after showStateText().
+  await hideCited(item.target, item.sentences, 'personal_info');
   return item.slugs;
 }
 
@@ -104,7 +158,10 @@ export async function showStateText(id: number): Promise<string[] | 'gone'> {
   if (row.lifted_at === null) {
     await env.DB.batch([
       ownerLog({ objectType: 'ai_item', objectId, action: 'restored', facilityId, reason }),
-      env.DB.prepare('UPDATE suppressions SET lifted_at = ? WHERE id = ? AND lifted_at IS NULL').bind(new Date().toISOString(), id),
+      env.DB.prepare(
+        `UPDATE suppressions SET lifted_at = ?1 WHERE lifted_at IS NULL AND (id = ?2
+           OR (facility_id = ?3 AND object_type = 'ai_item' AND substr(object_id, 1, length(?4)) = ?4))`,
+      ).bind(new Date().toISOString(), id, facilityId, sentencesPrefix(objectId)),
     ]);
   }
   const slug = await env.PAGES.prepare('SELECT slug FROM facility_pages WHERE facility_id = ?').bind(facilityId).first<string>('slug');

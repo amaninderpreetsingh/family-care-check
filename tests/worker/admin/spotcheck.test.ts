@@ -25,10 +25,10 @@ async function savePage(page: typeof newLicense | typeof oldLicense) {
     .bind(slug, facility_id, kind, scope, state, status, robots, name, data_changed_at, model)
     .run();
 }
-async function sample(kind: 'summary' | 'review', slug: string, itemId: string) {
+async function sample(kind: 'summary' | 'review', slug: string, itemId: string, source_sentences: { id: string; text: string }[] = []) {
   const id = `${kind}-${slug}-${itemId}`;
-  const json = JSON.stringify({ id, sample_date: DAY, kind, facility_slug: slug, item_id: itemId });
-  await env.PAGES.prepare('INSERT OR IGNORE INTO spot_check_items (id, sample_date, json) VALUES (?, ?, ?)').bind(id, DAY, json).run();
+  const json = JSON.stringify({ id, sample_date: DAY, kind, facility_slug: slug, item_id: itemId, source_sentences });
+  await env.PAGES.prepare('INSERT OR REPLACE INTO spot_check_items (id, sample_date, json) VALUES (?, ?, ?)').bind(id, DAY, json).run();
   return id;
 }
 /** Presses Unpublish. Returns the result the owner is shown. */
@@ -41,7 +41,9 @@ async function press(form: Record<string, string>) {
   return location ? new URL(location, request.url).searchParams.get('result') : response.status;
 }
 const rows = async (sql: string) => (await env.DB.prepare(sql).all()).results;
-const suppressions = () => rows('SELECT facility_id, object_type, object_id, reason FROM suppressions ORDER BY id');
+/** Without the second row of each hide, which lists the sentences. */
+const suppressions = () =>
+  rows("SELECT facility_id, object_type, object_id, reason FROM suppressions WHERE object_id NOT LIKE '%#sentences:%' ORDER BY id");
 const logged = (type: string, id: string) =>
   rows(`SELECT actor, facility_id, action, reason FROM moderation_log WHERE object_type = '${type}' AND object_id = '${id}'`);
 const hiddenOn = async (slug: string) => {
@@ -141,6 +143,50 @@ test('the state’s text is hidden on both license pages only when asked, and un
   const summary = await env.DB.prepare('SELECT id FROM suppressions WHERE object_id = ?').bind(item).first<number>('id');
   await press({ action: 'show-state-text', hidden: String(summary) });
   expect(await hiddenOn(OLD)).toEqual([item]);
+});
+
+test('a hide survives a new summary of the report, for the items that cite the same sentences', async () => {
+  const [item, unrelated] = ['415600980-18-1', '415600980-18-2'];
+  const cited = oldLicense.record.rcfe_reports.find((r) => r.id === '415600980-18')!.items[0]!.source_sentences;
+  const id = await sample('summary', SECOND, item!, cited);
+  await unpublish(id, 'personal_info');
+
+  // New words, so new ids. The state also added a line at the top, so every sentence has a new number.
+  const again = <T extends typeof newLicense | typeof oldLicense>(page: T): T => {
+    const copy = structuredClone(page);
+    for (const { items } of copy.record.rcfe_reports.filter((r) => r.id === '415600980-18')) {
+      for (const i of items) {
+        Object.assign(i, { id: `${i.id}-new`, plain: `In other words: ${i.plain}` });
+        // Every item cites a line of the form too.
+        i.source_sentences = [{ id: 's7', text: 'Type B' }, ...i.source_sentences.map((s) => ({ ...s, id: 's9' }))];
+      }
+    }
+    return copy;
+  };
+  await env.PAGES.prepare('DELETE FROM facility_pages').run();
+  await savePage(again(newLicense));
+  await savePage(again(oldLicense));
+  await savePage({ ...again(newLicense), slug: SECOND, facility_id: 'f-second' });
+  for (const slug of [NEW, OLD]) expect(await hiddenOn(slug)).toEqual([item, `${item}-new`]);
+
+  // The owner's list still has the old id.
+  expect(await press({ id, action: 'hide-state-text' })).toBe('purged');
+  for (const slug of [NEW, OLD]) {
+    const hidden = await hiddenOn(slug);
+    expect(hidden).toEqual([item, `${item}#state-text`, `${item}-new`, `${item}-new#state-text`]);
+    expect(hidden).not.toContain(`${unrelated}-new`);
+  }
+
+  const [hidden] = await hiddenStateText();
+  expect(await press({ action: 'show-state-text', hidden: String(hidden!.id) })).toBe('purged');
+  for (const slug of [NEW, OLD]) expect(await hiddenOn(slug)).toEqual([item, `${item}-new`]);
+
+  // Unpublished only after the new summary: the sample still has the sentences. Without them, nothing is hidden.
+  await env.DB.prepare('DELETE FROM suppressions').run();
+  expect(await unpublish(id, 'personal_info')).toBe('purged');
+  for (const slug of [NEW, OLD]) expect(await hiddenOn(slug)).toEqual([item, `${item}-new`]);
+  expect(await unpublish(await sample('summary', OLD, `${unrelated}-older`), 'personal_info')).toBe('gone');
+  await env.PAGES.prepare('DELETE FROM facility_pages').run();
 });
 
 test('a hidden AI summary also leaves “3 things to know”', async () => {

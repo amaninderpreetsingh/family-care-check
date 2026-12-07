@@ -255,6 +255,8 @@ def test_state_reports_show_only_text_that_passed_the_checks(db):
         "Plain 1.",
         sentences[:1],
     )
+    # With the sentences, this keeps an item hidden after a new summary.
+    assert finding["source_url"] == f"{snf.CAL_HEALTH_FIND}ASPEN_STATE_2567.aspx?EventID=0MBK11"
 
     with db:
         db.execute("UPDATE chf_pages SET status = 'no PDF online'")

@@ -195,6 +195,15 @@ def test_reports_show_the_states_words_and_only_ai_text_that_passed(db):
         (None, None),
     ]
 
+    # The site keeps an item hidden by its report's id and its sentences, because new words give it a new id.
+    with db:
+        db.execute("UPDATE summary_items SET plain_text = 'Fine.' WHERE plain_text = 'Good.'")
+    _, again = build(db)[0][OLD]["record"]["rcfe_reports"]
+    old, new = fine["items"][0], again["items"][0]
+    assert old["id"] != new["id"] and new["id"].startswith(f"{again['id']}-")
+    assert (again["id"], new["source_sentences"]) == (fine["id"], old["source_sentences"])
+    assert [s["text"] for s in new["source_sentences"]] == ["The family has not received the records."]
+
 
 @pytest.mark.parametrize(
     ("text", "fined", "amount"),

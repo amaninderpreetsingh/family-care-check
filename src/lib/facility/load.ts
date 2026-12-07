@@ -3,6 +3,7 @@ import { getFacilityBySlug } from '../db/pages';
 import { type FacilityReviews, getFacilityReviews } from '../db/reviews-read';
 import { env } from '../env';
 import type { Anchor, FacilityKind, FacilityPage } from '../models/pages';
+import { hiddenItems } from './state-text';
 
 export type LoadedFacility =
   /** suppressed: ids of findings and report items whose AI text must not show, and the stateTextKey() of those whose state text must not either. */
@@ -16,7 +17,7 @@ const RECORD: Record<FacilityKind, Anchor[]> = {
 };
 
 /** After a license change both pages show the old license's reports, so text hidden on one is hidden on the other. */
-async function suppressedItems({ facility_id, owner_change }: FacilityPage): Promise<string[]> {
+async function suppressedItems({ facility_id, owner_change, record }: FacilityPage): Promise<string[]> {
   const other =
     owner_change &&
     (await env.PAGES.prepare('SELECT facility_id FROM facility_pages WHERE slug = ?')
@@ -27,7 +28,7 @@ async function suppressedItems({ facility_id, owner_change }: FacilityPage): Pro
   )
     .bind(facility_id, other ?? facility_id)
     .all<{ object_id: string }>();
-  return results.map((r) => r.object_id);
+  return hiddenItems(results.map((r) => r.object_id), record);
 }
 
 /** null: no such place. A database error is thrown, so it becomes a 500 and is never cached. */
