@@ -1,0 +1,1245 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://familycarecheck.com/contracts/pages.schema.json",
+  "title": "Published data (PAGES database)",
+  "description": "Validate against one definition, e.g. #/definitions/FacilityPage. Every property is required; null means we don't have it. Every displayed fact carries source_id (or source_ids) and as_of. Only record sources are checked against sources[]; builders must make sure every other source_id is there too. TypeScript twin: src/lib/models/pages.ts.",
+  "anyOf": [
+    {"$ref": "#/definitions/FacilityPage"},
+    {"$ref": "#/definitions/SearchIndexEntry"},
+    {"$ref": "#/definitions/SearchChunk"},
+    {"$ref": "#/definitions/CityPage"},
+    {"$ref": "#/definitions/PlaceLookup"},
+    {"$ref": "#/definitions/SourceFreshness"},
+    {"$ref": "#/definitions/SpotCheckItem"}
+  ],
+  "definitions": {
+    "FacilityPage": {
+      "type": "object",
+      "description": "Everything /facility/{slug} shows, except live reviews.",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "slug",
+        "facility_id",
+        "kind",
+        "scope",
+        "state",
+        "status",
+        "robots",
+        "data_changed_at",
+        "name",
+        "type_line",
+        "address",
+        "phone",
+        "capacity",
+        "small_home",
+        "identity",
+        "ids",
+        "certs",
+        "care",
+        "license",
+        "owner_change",
+        "closed_on",
+        "card",
+        "score",
+        "stars",
+        "bottom_line",
+        "facts",
+        "know",
+        "questions_more",
+        "call_first",
+        "tiles",
+        "record",
+        "cost",
+        "cant_tell",
+        "faq",
+        "nearby",
+        "concern",
+        "sources",
+        "coverage"
+      ],
+      "properties": {
+        "v": {"const": 1},
+        "slug": {"$ref": "#/definitions/Slug"},
+        "facility_id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["snf", "rcfe"]},
+        "scope": {"enum": ["ca_full", "us_cms"]},
+        "state": {"$ref": "#/definitions/State"},
+        "status": {"enum": ["open", "closed", "pending", "probation"]},
+        "robots": {"enum": ["index", "noindex"]},
+        "data_changed_at": {"$ref": "#/definitions/DateTime"},
+        "name": {"type": "string", "minLength": 1},
+        "type_line": {"type": "string", "minLength": 1},
+        "address": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["street", "city", "zip", "county", "lat", "lng"],
+          "properties": {
+            "street": {"type": "string", "minLength": 1},
+            "city": {"type": "string", "minLength": 1},
+            "zip": {"type": "string", "minLength": 1},
+            "county": {"type": "string", "minLength": 1},
+            "lat": {"type": ["number", "null"]},
+            "lng": {"type": ["number", "null"]}
+          }
+        },
+        "phone": {"type": ["string", "null"], "minLength": 1},
+        "capacity": {"type": ["integer", "null"], "minimum": 0},
+        "small_home": {"type": "boolean", "description": "6 beds or fewer: reviews and prices need 3 reports."},
+        "identity": {
+          "type": "object",
+          "description": "Where the name, address, phone, capacity and status come from.",
+          "additionalProperties": false,
+          "required": ["source_id", "as_of"],
+          "properties": {"source_id": {"$ref": "#/definitions/SourceId"}, "as_of": {"$ref": "#/definitions/Date"}}
+        },
+        "ids": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ccn", "facid", "hcai", "cdss_license", "google_place_id"],
+          "properties": {
+            "ccn": {"type": ["string", "null"], "minLength": 1},
+            "facid": {"type": ["string", "null"], "minLength": 1},
+            "hcai": {"type": ["string", "null"], "minLength": 1},
+            "cdss_license": {"type": ["string", "null"], "minLength": 1},
+            "google_place_id": {"type": ["string", "null"], "minLength": 1}
+          }
+        },
+        "certs": {
+          "type": "object",
+          "description": "Null means unknown.",
+          "additionalProperties": false,
+          "required": ["medicare", "medicaid", "alw", "source_id", "as_of"],
+          "properties": {
+            "medicare": {"type": ["boolean", "null"]},
+            "medicaid": {"type": ["boolean", "null"]},
+            "alw": {"type": ["boolean", "null"]},
+            "source_id": {"$ref": "#/definitions/SourceId"},
+            "as_of": {"$ref": "#/definitions/Date"}
+          }
+        },
+        "care": {
+          "anyOf": [
+            {
+              "type": "object",
+              "description": "Who the license lets it serve. Null for nursing homes. A number is the most people allowed; true: yes, number not given; null: unknown.",
+              "additionalProperties": false,
+              "required": ["dementia", "hospice", "nonambulatory", "bedridden", "note", "source_id", "as_of"],
+              "properties": {
+                "dementia": {"type": ["boolean", "null"]},
+                "hospice": {"type": ["integer", "boolean", "null"], "minimum": 0},
+                "nonambulatory": {"type": ["integer", "boolean", "null"], "minimum": 0},
+                "bedridden": {"type": ["integer", "boolean", "null"], "minimum": 0},
+                "note": {"type": ["string", "null"], "minLength": 1},
+                "source_id": {"$ref": "#/definitions/SourceId"},
+                "as_of": {"$ref": "#/definitions/Date"}
+              }
+            },
+            {"type": "null"}
+          ]
+        },
+        "license": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["licensee", "manager", "licensed_on", "note", "source_id", "as_of"],
+              "properties": {
+                "licensee": {"type": "string", "minLength": 1},
+                "manager": {"type": ["string", "null"], "minLength": 1},
+                "licensed_on": {"anyOf": [{"$ref": "#/definitions/Date"}, {"type": "null"}]},
+                "note": {"type": ["string", "null"], "minLength": 1},
+                "source_id": {"$ref": "#/definitions/SourceId"},
+                "as_of": {"$ref": "#/definitions/Date"}
+              }
+            },
+            {"type": "null"}
+          ]
+        },
+        "owner_change": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["role", "other_slug", "other_license", "date", "note", "other_citations", "source_id", "as_of"],
+              "properties": {
+                "role": {"enum": ["new", "previous"], "description": "Which license this page is."},
+                "other_slug": {"$ref": "#/definitions/Slug"},
+                "other_license": {"type": "string", "minLength": 1},
+                "date": {"$ref": "#/definitions/Date"},
+                "note": {"type": ["string", "null"], "minLength": 1},
+                "other_citations": {
+                  "anyOf": [{"$ref": "#/definitions/LicenseCounts"}, {"type": "null"}],
+                  "description": "The other license's record. Required on the new license, so it never looks clean."
+                },
+                "source_id": {"$ref": "#/definitions/SourceId"},
+                "as_of": {"$ref": "#/definitions/Date"}
+              },
+              "if": {"type": "object", "required": ["role"], "properties": {"role": {"const": "new"}}},
+              "then": {"type": "object", "properties": {"other_citations": {"type": "object"}}}
+            },
+            {"type": "null"}
+          ]
+        },
+        "closed_on": {"anyOf": [{"$ref": "#/definitions/Date"}, {"type": "null"}]},
+        "card": {
+          "allOf": [{"$ref": "#/definitions/SearchIndexEntry"}],
+          "description": "Copied as is to facility_pages.card and into search chunks."
+        },
+        "score": {
+          "type": "object",
+          "description": "Our draft score.",
+          "additionalProperties": false,
+          "required": ["status", "quality", "reasons", "source_ids", "as_of"],
+          "properties": {
+            "status": {"enum": ["scored", "not_enough_data", "not_scored"]},
+            "quality": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+            "reasons": {"type": "array", "items": {"type": "string", "minLength": 1}},
+            "source_ids": {"type": "array", "items": {"$ref": "#/definitions/SourceId"}, "minItems": 1},
+            "as_of": {"$ref": "#/definitions/Date"}
+          },
+          "if": {"type": "object", "required": ["status"], "properties": {"status": {"const": "scored"}}},
+          "then": {"type": "object", "properties": {"quality": {"type": "number"}}},
+          "else": {"type": "object", "properties": {"quality": {"type": "null"}}}
+        },
+        "stars": {
+          "anyOf": [
+            {
+              "type": "object",
+              "description": "Medicare's stars. Null for assisted living.",
+              "additionalProperties": false,
+              "required": ["overall", "inspection", "staffing", "qm", "source_id", "as_of"],
+              "properties": {
+                "overall": {"type": ["integer", "null"], "minimum": 1, "maximum": 5},
+                "inspection": {"type": ["integer", "null"], "minimum": 1, "maximum": 5},
+                "staffing": {"type": ["integer", "null"], "minimum": 1, "maximum": 5},
+                "qm": {"type": ["integer", "null"], "minimum": 1, "maximum": 5},
+                "source_id": {"$ref": "#/definitions/SourceId"},
+                "as_of": {"$ref": "#/definitions/Date"}
+              }
+            },
+            {"type": "null"}
+          ]
+        },
+        "bottom_line": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "source_ids", "as_of"],
+          "properties": {
+            "text": {"type": "string", "minLength": 1},
+            "source_ids": {"type": "array", "items": {"$ref": "#/definitions/SourceId"}, "minItems": 1},
+            "as_of": {"$ref": "#/definitions/Date"}
+          }
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "value", "note", "source_id", "as_of"],
+            "properties": {
+              "label": {"type": "string", "minLength": 1},
+              "value": {"type": "string", "minLength": 1},
+              "note": {"type": ["string", "null"], "minLength": 1},
+              "source_id": {"$ref": "#/definitions/SourceId"},
+              "as_of": {"$ref": "#/definitions/Date"}
+            }
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "know": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["lead", "text", "anchor", "question", "source_ids", "as_of"],
+            "properties": {
+              "lead": {"type": "string", "minLength": 1, "description": "The bold first sentence."},
+              "text": {"type": ["string", "null"], "minLength": 1},
+              "anchor": {"$ref": "#/definitions/Anchor"},
+              "question": {"type": "string", "minLength": 1},
+              "source_ids": {"type": "array", "items": {"$ref": "#/definitions/SourceId"}, "minItems": 1},
+              "as_of": {"$ref": "#/definitions/Date"}
+            }
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "questions_more": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "call_first": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "tiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title",
+              "number",
+              "number_label",
+              "verdict",
+              "badge",
+              "details",
+              "miss",
+              "chart",
+              "source_ids",
+              "as_of"
+            ],
+            "properties": {
+              "id": {"$ref": "#/definitions/Slug"},
+              "title": {"type": "string", "minLength": 1},
+              "number": {"type": "string", "minLength": 1},
+              "number_label": {"type": "string", "minLength": 1},
+              "verdict": {"type": "string", "minLength": 1},
+              "badge": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["tone", "text"],
+                "properties": {"tone": {"$ref": "#/definitions/Tone"}, "text": {"type": "string", "minLength": 1}}
+              },
+              "details": {"type": ["string", "null"], "minLength": 1},
+              "miss": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["text", "source_id", "as_of"],
+                    "properties": {
+                      "text": {"type": "string", "minLength": 1},
+                      "source_id": {"$ref": "#/definitions/SourceId"},
+                      "as_of": {"$ref": "#/definitions/Date"}
+                    }
+                  },
+                  {"type": "null"}
+                ],
+                "description": "What other sites miss. Never names a competitor."
+              },
+              "chart": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["caption", "unit", "rows"],
+                    "properties": {
+                      "caption": {"type": "string", "minLength": 1},
+                      "unit": {"type": "string", "minLength": 1},
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["label", "value", "display"],
+                          "properties": {
+                            "label": {"type": "string", "minLength": 1},
+                            "value": {"type": "number"},
+                            "display": {"type": "string", "minLength": 1}
+                          }
+                        },
+                        "minItems": 1
+                      }
+                    }
+                  },
+                  {"type": "null"}
+                ]
+              },
+              "source_ids": {"type": "array", "items": {"$ref": "#/definitions/SourceId"}, "minItems": 1},
+              "as_of": {"$ref": "#/definitions/Date"}
+            }
+          }
+        },
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["inspections", "fines", "complaints", "staffing", "rehab", "money", "owners", "rcfe_reports", "citations"],
+          "properties": {
+            "inspections": {"type": "array", "items": {"$ref": "#/definitions/Inspection"}},
+            "fines": {"type": "array", "items": {"$ref": "#/definitions/Fine"}},
+            "complaints": {"$ref": "#/definitions/Complaints"},
+            "staffing": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["rows", "conflicts", "note"],
+                  "properties": {
+                    "rows": {"type": "array", "items": {"$ref": "#/definitions/Measure"}},
+                    "conflicts": {"type": "array", "items": {"$ref": "#/definitions/Conflict"}},
+                    "note": {"type": ["string", "null"], "minLength": 1}
+                  }
+                },
+                {"type": "null"}
+              ]
+            },
+            "rehab": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["rows", "note"],
+                  "properties": {
+                    "rows": {"type": "array", "items": {"$ref": "#/definitions/Measure"}},
+                    "note": {"type": ["string", "null"], "minLength": 1}
+                  }
+                },
+                {"type": "null"}
+              ]
+            },
+            "money": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "description": "As submitted, not audited.",
+                  "additionalProperties": false,
+                  "required": ["year", "rows", "payer_mix", "note"],
+                  "properties": {
+                    "year": {"type": "integer"},
+                    "rows": {"type": "array", "items": {"$ref": "#/definitions/Measure"}},
+                    "payer_mix": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["label", "percent", "source_id", "as_of"],
+                        "properties": {
+                          "label": {"type": "string", "minLength": 1},
+                          "percent": {"type": "number", "minimum": 0, "maximum": 100},
+                          "source_id": {"$ref": "#/definitions/SourceId"},
+                          "as_of": {"$ref": "#/definitions/Date"}
+                        }
+                      }
+                    },
+                    "note": {"type": ["string", "null"], "minLength": 1}
+                  }
+                },
+                {"type": "null"}
+              ]
+            },
+            "owners": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "role", "percent", "since", "source_id", "as_of"],
+                "properties": {
+                  "name": {"type": "string", "minLength": 1},
+                  "role": {"type": "string", "minLength": 1},
+                  "percent": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+                  "since": {"anyOf": [{"$ref": "#/definitions/Date"}, {"type": "null"}]},
+                  "source_id": {"$ref": "#/definitions/SourceId"},
+                  "as_of": {"$ref": "#/definitions/Date"}
+                }
+              }
+            },
+            "rcfe_reports": {"type": "array", "items": {"$ref": "#/definitions/RcfeReport"}},
+            "citations": {
+              "anyOf": [{"$ref": "#/definitions/LicenseCounts"}, {"type": "null"}],
+              "description": "This license's counts. Null for nursing homes."
+            }
+          }
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "listed_charge", "county_range", "ask_items"],
+          "properties": {
+            "kind": {"enum": ["listed_charge", "not_public"]},
+            "listed_charge": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "description": "Per day. Not the price anyone pays.",
+                  "additionalProperties": false,
+                  "required": ["amount", "year", "source_id", "as_of"],
+                  "properties": {
+                    "amount": {"type": "number", "minimum": 0},
+                    "year": {"type": "integer"},
+                    "source_id": {"$ref": "#/definitions/SourceId"},
+                    "as_of": {"$ref": "#/definitions/Date"}
+                  }
+                },
+                {"type": "null"}
+              ]
+            },
+            "county_range": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["low", "high", "per", "source_id", "as_of"],
+                  "properties": {
+                    "low": {"type": "number"},
+                    "high": {"type": "number"},
+                    "per": {"enum": ["day", "month"]},
+                    "source_id": {"$ref": "#/definitions/SourceId"},
+                    "as_of": {"$ref": "#/definitions/Date"}
+                  }
+                },
+                {"type": "null"}
+              ]
+            },
+            "ask_items": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 5, "maxItems": 5}
+          },
+          "if": {"type": "object", "required": ["kind"], "properties": {"kind": {"const": "listed_charge"}}},
+          "then": {"type": "object", "properties": {"listed_charge": {"type": "object"}}},
+          "else": {"type": "object", "properties": {"listed_charge": {"type": "null"}}}
+        },
+        "cant_tell": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["lead", "text"],
+            "properties": {"lead": {"type": "string", "minLength": 1}, "text": {"type": ["string", "null"], "minLength": 1}}
+          },
+          "minItems": 1
+        },
+        "faq": {"type": "array", "items": {"$ref": "#/definitions/Faq"}},
+        "nearby": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["slug", "name", "type_line", "distance_mi", "headline", "quality", "stars", "source_ids", "as_of"],
+            "properties": {
+              "slug": {"$ref": "#/definitions/Slug"},
+              "name": {"type": "string", "minLength": 1},
+              "type_line": {"type": "string", "minLength": 1},
+              "distance_mi": {"type": "number", "minimum": 0},
+              "headline": {"type": "string", "minLength": 1},
+              "quality": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+              "stars": {"type": ["integer", "null"], "minimum": 1, "maximum": 5},
+              "source_ids": {"type": "array", "items": {"$ref": "#/definitions/SourceId"}, "minItems": 1},
+              "as_of": {"$ref": "#/definitions/Date"}
+            }
+          },
+          "maxItems": 3
+        },
+        "concern": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["regulator", "complaint_url", "county"],
+          "properties": {
+            "regulator": {"enum": ["cdph", "ccld", "state"], "description": "state: the state survey agency, outside California."},
+            "complaint_url": {"$ref": "#/definitions/Url"},
+            "county": {"type": "string", "minLength": 1}
+          }
+        },
+        "sources": {"type": "array", "items": {"$ref": "#/definitions/Source"}, "minItems": 1},
+        "coverage": {"type": "array", "items": {"$ref": "#/definitions/Coverage"}, "minItems": 1}
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "cms"}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["inspections"], "properties": {"inspections": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["fines"], "properties": {"fines": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["complaints"], "properties": {"complaints": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms"}}}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["rcfe_reports"], "properties": {"rcfe_reports": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["citations"], "properties": {"citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms"}}}}}}},
+              {"type": "object", "required": ["owner_change"], "properties": {"owner_change": {"type": "object", "required": ["other_citations"], "properties": {"other_citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms"}}}}}}}
+            ]
+          },
+          "then": {
+            "allOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "cms"}}}}}},
+              {"type": "object", "required": ["coverage"], "properties": {"coverage": {"type": "array", "contains": {"type": "object", "required": ["source"], "properties": {"source": {"const": "cms"}}}}}}
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "cms_archive"}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["inspections"], "properties": {"inspections": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms_archive"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["fines"], "properties": {"fines": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms_archive"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["complaints"], "properties": {"complaints": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms_archive"}}}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["rcfe_reports"], "properties": {"rcfe_reports": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms_archive"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["citations"], "properties": {"citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms_archive"}}}}}}},
+              {"type": "object", "required": ["owner_change"], "properties": {"owner_change": {"type": "object", "required": ["other_citations"], "properties": {"other_citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cms_archive"}}}}}}}
+            ]
+          },
+          "then": {
+            "allOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "cms_archive"}}}}}},
+              {"type": "object", "required": ["coverage"], "properties": {"coverage": {"type": "array", "contains": {"type": "object", "required": ["source"], "properties": {"source": {"const": "cms_archive"}}}}}}
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "cdph"}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["inspections"], "properties": {"inspections": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdph"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["fines"], "properties": {"fines": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdph"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["complaints"], "properties": {"complaints": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdph"}}}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["rcfe_reports"], "properties": {"rcfe_reports": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdph"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["citations"], "properties": {"citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdph"}}}}}}},
+              {"type": "object", "required": ["owner_change"], "properties": {"owner_change": {"type": "object", "required": ["other_citations"], "properties": {"other_citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdph"}}}}}}}
+            ]
+          },
+          "then": {
+            "allOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "cdph"}}}}}},
+              {"type": "object", "required": ["coverage"], "properties": {"coverage": {"type": "array", "contains": {"type": "object", "required": ["source"], "properties": {"source": {"const": "cdph"}}}}}}
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "chf"}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["inspections"], "properties": {"inspections": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "chf"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["fines"], "properties": {"fines": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "chf"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["complaints"], "properties": {"complaints": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "chf"}}}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["rcfe_reports"], "properties": {"rcfe_reports": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "chf"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["citations"], "properties": {"citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "chf"}}}}}}},
+              {"type": "object", "required": ["owner_change"], "properties": {"owner_change": {"type": "object", "required": ["other_citations"], "properties": {"other_citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "chf"}}}}}}}
+            ]
+          },
+          "then": {
+            "allOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "chf"}}}}}},
+              {"type": "object", "required": ["coverage"], "properties": {"coverage": {"type": "array", "contains": {"type": "object", "required": ["source"], "properties": {"source": {"const": "chf"}}}}}}
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "cdss"}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["inspections"], "properties": {"inspections": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["fines"], "properties": {"fines": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["complaints"], "properties": {"complaints": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss"}}}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["rcfe_reports"], "properties": {"rcfe_reports": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["citations"], "properties": {"citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss"}}}}}}},
+              {"type": "object", "required": ["owner_change"], "properties": {"owner_change": {"type": "object", "required": ["other_citations"], "properties": {"other_citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss"}}}}}}}
+            ]
+          },
+          "then": {
+            "allOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "cdss"}}}}}},
+              {"type": "object", "required": ["coverage"], "properties": {"coverage": {"type": "array", "contains": {"type": "object", "required": ["source"], "properties": {"source": {"const": "cdss"}}}}}}
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "cdss_reports"}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["inspections"], "properties": {"inspections": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss_reports"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["fines"], "properties": {"fines": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss_reports"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["complaints"], "properties": {"complaints": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss_reports"}}}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["rcfe_reports"], "properties": {"rcfe_reports": {"type": "array", "contains": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss_reports"}}}}}}}},
+              {"type": "object", "required": ["record"], "properties": {"record": {"type": "object", "required": ["citations"], "properties": {"citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss_reports"}}}}}}},
+              {"type": "object", "required": ["owner_change"], "properties": {"owner_change": {"type": "object", "required": ["other_citations"], "properties": {"other_citations": {"type": "object", "required": ["source_id"], "properties": {"source_id": {"const": "cdss_reports"}}}}}}}
+            ]
+          },
+          "then": {
+            "allOf": [
+              {"type": "object", "required": ["sources"], "properties": {"sources": {"type": "array", "contains": {"type": "object", "required": ["id"], "properties": {"id": {"const": "cdss_reports"}}}}}},
+              {"type": "object", "required": ["coverage"], "properties": {"coverage": {"type": "array", "contains": {"type": "object", "required": ["source"], "properties": {"source": {"const": "cdss_reports"}}}}}}
+            ]
+          }
+        }
+      ]
+    },
+    "SearchIndexEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "name",
+        "kind",
+        "scope",
+        "lat",
+        "lng",
+        "city",
+        "zip",
+        "county",
+        "capacity",
+        "quality",
+        "stars",
+        "headline",
+        "headline_kind",
+        "type_line",
+        "flags"
+      ],
+      "properties": {
+        "slug": {"$ref": "#/definitions/Slug"},
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["snf", "rcfe"]},
+        "scope": {"enum": ["ca_full", "us_cms"]},
+        "lat": {"type": ["number", "null"]},
+        "lng": {"type": ["number", "null"]},
+        "city": {"type": "string", "minLength": 1},
+        "zip": {"type": "string", "minLength": 1},
+        "county": {"type": "string", "minLength": 1},
+        "capacity": {"type": ["integer", "null"], "minimum": 0},
+        "quality": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "stars": {"type": ["integer", "null"], "minimum": 1, "maximum": 5, "description": "Medicare overall stars."},
+        "headline": {"type": "string", "minLength": 1},
+        "headline_kind": {"$ref": "#/definitions/Tone"},
+        "type_line": {"type": "string", "minLength": 1},
+        "flags": {
+          "type": "object",
+          "description": "Null means unknown.",
+          "additionalProperties": false,
+          "required": ["memory", "hospice", "medicare", "medicaid", "alw"],
+          "properties": {
+            "memory": {"type": ["boolean", "null"]},
+            "hospice": {"type": ["boolean", "null"]},
+            "medicare": {"type": ["boolean", "null"]},
+            "medicaid": {"type": ["boolean", "null"]},
+            "alw": {"type": ["boolean", "null"]}
+          }
+        }
+      }
+    },
+    "SearchChunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "key", "state", "county", "neighbors", "items", "sources"],
+      "properties": {
+        "v": {"const": 1},
+        "key": {"$ref": "#/definitions/Slug"},
+        "state": {"$ref": "#/definitions/State"},
+        "county": {"type": ["string", "null"], "minLength": 1, "description": "Null for a whole-state chunk."},
+        "neighbors": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/Slug"},
+          "description": "Keys of the chunks next to this one."
+        },
+        "items": {"type": "array", "items": {"$ref": "#/definitions/SearchIndexEntry"}},
+        "sources": {"type": "array", "items": {"$ref": "#/definitions/Source"}, "minItems": 1}
+      }
+    },
+    "CityPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "state",
+        "slug",
+        "name",
+        "county",
+        "lat",
+        "lng",
+        "robots",
+        "data_changed_at",
+        "chunk_key",
+        "facility_count",
+        "items",
+        "faq",
+        "sources"
+      ],
+      "properties": {
+        "v": {"const": 1},
+        "state": {"$ref": "#/definitions/State"},
+        "slug": {"$ref": "#/definitions/Slug"},
+        "name": {"type": "string", "minLength": 1},
+        "county": {"type": "string", "minLength": 1},
+        "lat": {"type": "number"},
+        "lng": {"type": "number"},
+        "robots": {"enum": ["index", "noindex"]},
+        "data_changed_at": {"$ref": "#/definitions/DateTime"},
+        "chunk_key": {"$ref": "#/definitions/Slug"},
+        "facility_count": {"type": "integer", "minimum": 0},
+        "items": {"type": "array", "items": {"$ref": "#/definitions/SearchIndexEntry"}},
+        "faq": {"type": "array", "items": {"$ref": "#/definitions/Faq"}},
+        "sources": {"type": "array", "items": {"$ref": "#/definitions/Source"}, "minItems": 1}
+      }
+    },
+    "PlaceLookup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "kind",
+        "norm",
+        "label",
+        "city",
+        "city_slug",
+        "state",
+        "county",
+        "lat",
+        "lng",
+        "chunk_key",
+        "facility_count"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^(city:[a-z]{2}:[a-z0-9-]+|zip:[0-9]{5})$",
+          "description": "city:ca:foster-city or zip:94404"
+        },
+        "kind": {"enum": ["city", "zip"]},
+        "norm": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+( [a-z0-9]+)*$",
+          "description": "What people type: lower case, no accents or apostrophes, other punctuation as single spaces. 'foster city' or '94404'."
+        },
+        "label": {"type": "string", "minLength": 1},
+        "city": {"type": "string", "minLength": 1},
+        "city_slug": {"anyOf": [{"$ref": "#/definitions/Slug"}, {"type": "null"}], "description": "Null when there is no city page."},
+        "state": {"$ref": "#/definitions/State"},
+        "county": {"type": "string", "minLength": 1},
+        "lat": {"type": "number"},
+        "lng": {"type": "number"},
+        "chunk_key": {"$ref": "#/definitions/Slug"},
+        "facility_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "SourceFreshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "name", "url", "expected_days", "as_of", "last_success_at", "last_checked_at", "status", "note"],
+      "properties": {
+        "source": {"$ref": "#/definitions/SourceId"},
+        "name": {"type": "string", "minLength": 1},
+        "url": {"$ref": "#/definitions/Url"},
+        "expected_days": {"type": "integer", "minimum": 1},
+        "as_of": {"anyOf": [{"$ref": "#/definitions/Date"}, {"type": "null"}]},
+        "last_success_at": {"anyOf": [{"$ref": "#/definitions/DateTime"}, {"type": "null"}]},
+        "last_checked_at": {"$ref": "#/definitions/DateTime"},
+        "status": {"enum": ["ok", "late", "failed"]},
+        "note": {"type": ["string", "null"], "minLength": 1}
+      }
+    },
+    "SpotCheckItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sample_date",
+        "kind",
+        "reason",
+        "facility_slug",
+        "item_id",
+        "text",
+        "quotes",
+        "source_sentences",
+        "source_url",
+        "checks"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "sample_date": {"$ref": "#/definitions/Date"},
+        "kind": {"enum": ["summary", "review"]},
+        "reason": {"enum": ["sample", "reported"]},
+        "facility_slug": {"$ref": "#/definitions/Slug"},
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The finding, report item or review id. Unpublish suppresses this id."
+        },
+        "text": {"type": "string", "minLength": 1},
+        "quotes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "sentence_id"],
+            "properties": {"text": {"type": "string", "minLength": 1}, "sentence_id": {"type": "string", "minLength": 1}}
+          }
+        },
+        "source_sentences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text"],
+            "properties": {"id": {"type": "string", "minLength": 1}, "text": {"type": "string", "minLength": 1}}
+          }
+        },
+        "source_url": {"anyOf": [{"$ref": "#/definitions/Url"}, {"type": "null"}]},
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "passed"],
+            "properties": {"name": {"type": "string", "minLength": 1}, "passed": {"type": "boolean"}}
+          }
+        }
+      }
+    },
+    "Date": {"type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"},
+    "DateTime": {"type": "string", "description": "UTC, whole seconds.", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "Url": {"type": "string", "pattern": "^https?://"},
+    "Slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "State": {"type": "string", "description": "Two-letter code, lower case, as in URLs.", "pattern": "^[a-z]{2}$"},
+    "SourceId": {
+      "type": "string",
+      "description": "An id from sources[]. Known ids: the record sources, plus hcai, dhcs and pbj.",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "RecordSourceId": {
+      "description": "Sources that list inspections, complaints or fines. Each one on a page needs a coverage window.",
+      "enum": ["cms", "cms_archive", "cdph", "chf", "cdss", "cdss_reports"]
+    },
+    "Anchor": {
+      "description": "Element id of a page section. The r- ones are accordions in the full record.",
+      "enum": [
+        "r-inspect",
+        "r-fines",
+        "r-complaints",
+        "r-staff",
+        "r-rehab",
+        "r-money",
+        "r-owner",
+        "r-reports",
+        "r-license",
+        "report-card",
+        "price"
+      ]
+    },
+    "Tone": {"description": "Badge style (badge--TONE).", "enum": ["good", "caution", "serious", "info", "plain"]},
+    "Outcome": {
+      "description": "upheld: substantiated. not_proven: unsubstantiated. false: unfounded.",
+      "enum": ["upheld", "not_proven", "false"]
+    },
+    "Source": {
+      "type": "object",
+      "description": "as_of is the agency's own date, or the fetch date when the agency gives none.",
+      "additionalProperties": false,
+      "required": ["id", "name", "url", "as_of", "agency_date", "fetched_at", "expected_days"],
+      "properties": {
+        "id": {"$ref": "#/definitions/SourceId"},
+        "name": {"type": "string", "minLength": 1},
+        "url": {"$ref": "#/definitions/Url"},
+        "as_of": {"$ref": "#/definitions/Date"},
+        "agency_date": {"anyOf": [{"$ref": "#/definitions/Date"}, {"type": "null"}]},
+        "fetched_at": {"$ref": "#/definitions/DateTime"},
+        "expected_days": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "description": "Refresh cadence. Null for a source that never refreshes (an archived release), so it is never called out of date."
+        }
+      }
+    },
+    "Coverage": {
+      "type": "object",
+      "description": "The window a record source covers: 'inspections since ...'.",
+      "additionalProperties": false,
+      "required": ["source", "since", "note"],
+      "properties": {
+        "source": {"$ref": "#/definitions/RecordSourceId"},
+        "since": {"$ref": "#/definitions/Date"},
+        "note": {"type": ["string", "null"], "minLength": 1}
+      }
+    },
+    "Faq": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q", "a", "source_ids", "as_of"],
+      "properties": {
+        "q": {"type": "string", "minLength": 1},
+        "a": {"type": "string", "minLength": 1},
+        "source_ids": {"type": "array", "items": {"$ref": "#/definitions/SourceId"}, "minItems": 1},
+        "as_of": {"$ref": "#/definitions/Date"}
+      }
+    },
+    "Measure": {
+      "type": "object",
+      "description": "One row of numbers. state, us and county must be measured the same way as value: never risk-adjusted next to raw.",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "period",
+        "value",
+        "display",
+        "unit",
+        "state",
+        "us",
+        "county",
+        "adjusted",
+        "verdict",
+        "note",
+        "source_id",
+        "as_of"
+      ],
+      "properties": {
+        "label": {"type": "string", "minLength": 1},
+        "period": {"type": "string", "minLength": 1},
+        "value": {"type": ["number", "null"]},
+        "display": {"type": "string", "minLength": 1},
+        "unit": {"type": "string", "minLength": 1},
+        "state": {"type": ["number", "null"]},
+        "us": {"type": ["number", "null"]},
+        "county": {"type": ["number", "null"]},
+        "adjusted": {"enum": ["risk_adjusted", "raw", null], "description": "Null when it does not apply."},
+        "verdict": {
+          "enum": ["better", "same", "worse", null],
+          "description": "Medicare's own verdict against the national rate. Null when it gives none."
+        },
+        "note": {"type": ["string", "null"], "minLength": 1},
+        "source_id": {"$ref": "#/definitions/SourceId"},
+        "as_of": {"$ref": "#/definitions/Date"}
+      }
+    },
+    "Conflict": {
+      "type": "object",
+      "description": "Sources that disagree: show every value and the reason.",
+      "additionalProperties": false,
+      "required": ["topic", "values", "reason"],
+      "properties": {
+        "topic": {"type": "string", "minLength": 1},
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["display", "text", "source_id", "as_of"],
+            "properties": {
+              "display": {"type": "string", "minLength": 1},
+              "text": {"type": "string", "minLength": 1},
+              "source_id": {"$ref": "#/definitions/SourceId"},
+              "as_of": {"$ref": "#/definitions/Date"}
+            }
+          },
+          "minItems": 2
+        },
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "Finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "plain",
+        "check",
+        "quotes",
+        "source_sentences",
+        "tag",
+        "tag_text",
+        "severity",
+        "source_url",
+        "in_current_source"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "plain": {"type": ["string", "null"], "minLength": 1, "description": "AI plain-English text. Only when check is passed."},
+        "check": {"enum": ["passed", "failed", "pending"]},
+        "quotes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "sentence_id"],
+            "properties": {"text": {"type": "string", "minLength": 1}, "sentence_id": {"type": "string", "minLength": 1}}
+          }
+        },
+        "source_sentences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text"],
+            "properties": {"id": {"type": "string", "minLength": 1}, "text": {"type": "string", "minLength": 1}}
+          }
+        },
+        "tag": {"type": ["string", "null"], "minLength": 1},
+        "tag_text": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "What the tag covers, from the official list. Not AI."
+        },
+        "severity": {
+          "enum": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", null],
+          "description": "CMS scope and severity letter. G and above is harm. Null for state findings."
+        },
+        "source_url": {"$ref": "#/definitions/Url"},
+        "in_current_source": {"type": "boolean", "description": "False when the agency's current file no longer lists it."}
+      },
+      "if": {"type": "object", "required": ["check"], "properties": {"check": {"const": "passed"}}},
+      "then": {
+        "type": "object",
+        "properties": {
+          "plain": {"type": "string"},
+          "quotes": {"type": "array", "minItems": 1},
+          "source_sentences": {"type": "array", "minItems": 1}
+        }
+      },
+      "else": {"type": "object", "properties": {"plain": {"type": "null"}, "quotes": {"type": "array", "maxItems": 0}}}
+    },
+    "Inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "date", "type", "complaint", "findings", "note", "source_id", "as_of"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "date": {"$ref": "#/definitions/Date"},
+        "type": {"enum": ["federal", "state", "fire"]},
+        "complaint": {"type": "boolean"},
+        "findings": {"type": "array", "items": {"$ref": "#/definitions/Finding"}},
+        "note": {"type": ["string", "null"], "minLength": 1},
+        "source_id": {"$ref": "#/definitions/RecordSourceId"},
+        "as_of": {"$ref": "#/definitions/Date"}
+      }
+    },
+    "Fine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "kind", "class", "amount", "issued", "reason", "status", "narrative_url", "source_id", "as_of"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "source": {"enum": ["state", "federal"]},
+        "kind": {"enum": ["fine", "payment_denial"]},
+        "class": {"type": ["string", "null"], "minLength": 1},
+        "amount": {"type": ["number", "null"], "minimum": 0, "description": "US dollars. Null only for a payment denial."},
+        "issued": {"$ref": "#/definitions/Date"},
+        "reason": {"type": ["string", "null"], "minLength": 1},
+        "status": {
+          "enum": ["paid", "appealed", "open", "closed", null],
+          "description": "closed: closed with no payment recorded. Null only for federal fines, where CMS gives no status."
+        },
+        "narrative_url": {"anyOf": [{"$ref": "#/definitions/Url"}, {"type": "null"}]},
+        "source_id": {"$ref": "#/definitions/RecordSourceId"},
+        "as_of": {"$ref": "#/definitions/Date"}
+      },
+      "allOf": [
+        {
+          "if": {"type": "object", "required": ["source"], "properties": {"source": {"const": "state"}}},
+          "then": {"type": "object", "properties": {"status": {"type": "string"}}}
+        },
+        {
+          "if": {"type": "object", "required": ["kind"], "properties": {"kind": {"const": "fine"}}},
+          "then": {"type": "object", "properties": {"amount": {"type": "number"}}}
+        }
+      ]
+    },
+    "Complaints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "url", "note", "items"],
+      "properties": {
+        "available": {"type": "boolean"},
+        "url": {
+          "anyOf": [{"$ref": "#/definitions/Url"}, {"type": "null"}],
+          "description": "Where to look them up at the state."
+        },
+        "note": {"type": ["string", "null"], "minLength": 1},
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "date", "text", "outcome", "source_url", "source_id", "as_of"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "date": {"$ref": "#/definitions/Date"},
+              "text": {"type": "string", "minLength": 1, "description": "The state's own wording. Not AI."},
+              "outcome": {"$ref": "#/definitions/Outcome"},
+              "source_url": {"$ref": "#/definitions/Url"},
+              "source_id": {"$ref": "#/definitions/RecordSourceId"},
+              "as_of": {"$ref": "#/definitions/Date"}
+            }
+          }
+        }
+      },
+      "if": {"type": "object", "required": ["available"], "properties": {"available": {"const": false}}},
+      "then": {"type": "object", "properties": {"note": {"type": "string"}, "items": {"type": "array", "maxItems": 0}}}
+    },
+    "RcfeReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "license", "date", "type", "items", "fine_amount", "source_url", "in_current_source", "source_id", "as_of"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The license it belongs to. Before an owner change, that is the previous one."
+        },
+        "date": {"$ref": "#/definitions/Date"},
+        "type": {"enum": ["complaint", "annual", "incident", "other"]},
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "plain", "check", "quotes", "source_sentences", "outcome", "citation"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "plain": {
+                "type": ["string", "null"],
+                "minLength": 1,
+                "description": "AI plain-English text. Only when check is passed."
+              },
+              "check": {"enum": ["passed", "failed", "pending"]},
+              "quotes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["text", "sentence_id"],
+                  "properties": {"text": {"type": "string", "minLength": 1}, "sentence_id": {"type": "string", "minLength": 1}}
+                }
+              },
+              "source_sentences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "text"],
+                  "properties": {"id": {"type": "string", "minLength": 1}, "text": {"type": "string", "minLength": 1}}
+                }
+              },
+              "outcome": {"anyOf": [{"$ref": "#/definitions/Outcome"}, {"type": "null"}]},
+              "citation": {"enum": ["type_a", "type_b", null]}
+            },
+            "if": {"type": "object", "required": ["check"], "properties": {"check": {"const": "passed"}}},
+            "then": {
+              "type": "object",
+              "properties": {
+                "plain": {"type": "string"},
+                "quotes": {"type": "array", "minItems": 1},
+                "source_sentences": {"type": "array", "minItems": 1}
+              }
+            },
+            "else": {"type": "object", "properties": {"plain": {"type": "null"}, "quotes": {"type": "array", "maxItems": 0}}}
+          }
+        },
+        "fine_amount": {"type": ["number", "null"], "minimum": 0},
+        "source_url": {"$ref": "#/definitions/Url"},
+        "in_current_source": {"type": "boolean"},
+        "source_id": {"$ref": "#/definitions/RecordSourceId"},
+        "as_of": {"$ref": "#/definitions/Date"}
+      }
+    },
+    "LicenseCounts": {
+      "type": "object",
+      "description": "The state's own counts for one license. They can exceed the published reports.",
+      "additionalProperties": false,
+      "required": [
+        "license",
+        "type_a",
+        "type_b",
+        "published_reports",
+        "complaint_visits",
+        "allegations",
+        "upheld",
+        "not_proven",
+        "false",
+        "source_id",
+        "as_of"
+      ],
+      "properties": {
+        "license": {"type": "string", "minLength": 1},
+        "type_a": {"type": "integer", "minimum": 0},
+        "type_b": {"type": "integer", "minimum": 0},
+        "published_reports": {"type": "integer", "minimum": 0},
+        "complaint_visits": {"type": ["integer", "null"], "minimum": 0},
+        "allegations": {"type": ["integer", "null"], "minimum": 0},
+        "upheld": {"type": ["integer", "null"], "minimum": 0},
+        "not_proven": {"type": ["integer", "null"], "minimum": 0},
+        "false": {"type": ["integer", "null"], "minimum": 0},
+        "source_id": {"$ref": "#/definitions/RecordSourceId"},
+        "as_of": {"$ref": "#/definitions/Date"}
+      }
+    }
+  }
+}
