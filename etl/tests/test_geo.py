@@ -149,6 +149,18 @@ def gazetteer(rows):
     return file.getvalue()
 
 
+def test_reads_the_counties_each_zip_code_touches():
+    # Isleton's real land areas, and land outside every ZIP code.
+    lines = ["GEOID_ZCTA5_20|NAMELSAD_COUNTY_20|AREALAND_PART", "|Baldwin County|339765765"]
+    lines += ["95641|San Joaquin County|3691813", "95641|Sacramento County|105045398"]
+    with pytest.raises(ValueError, match="only 1 ZIP"):
+        zcta.parse_counties("\n".join(lines).encode())
+    lines += [f"{n:05}|Orleans Parish|1" for n in range(30_000)]
+    counties = zcta.parse_counties("\n".join(lines).encode())
+    assert counties[:2] == [("95641", "San Joaquin", 3691813), ("95641", "Sacramento", 105045398)]
+    assert counties[2] == ("00000", "Orleans", 1)
+
+
 def test_loads_zip_centroids_and_keeps_them_if_the_next_file_is_bad(db):
     files = {f"{GAZETTEER}/2026_Gazetteer/2026_Gaz_zcta_national.zip": gazetteer(30_000)}
 
