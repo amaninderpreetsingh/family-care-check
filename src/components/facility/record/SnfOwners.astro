@@ -1,0 +1,41 @@
+---
+// Owners and managers as the record lists them. We name them; we don't judge them.
+import { formatDate } from '../../../lib/facility/freshness';
+import { sourceLine } from '../../../lib/facility/measure';
+import type { FacilityPage } from '../../../lib/models/pages';
+import '../../../styles/pages/facility-record-more.css';
+import Accordion from '../../ui/Accordion.astro';
+import ResponsiveTable from '../../ui/ResponsiveTable.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'sources' | 'record'>;
+}
+
+const { sources, record } = Astro.props.facility;
+const { owners } = record;
+const columns = [
+  { label: 'Name' },
+  { label: 'Role' },
+  { label: 'Share', kind: 'num' as const },
+  { label: 'Since', kind: 'date' as const },
+];
+const rows = owners.map(({ name, role, percent, since }) => [
+  name,
+  role,
+  percent === null ? 'Not listed' : `${percent}%`,
+  since ? formatDate(since) : 'Not listed',
+]);
+---
+
+<Accordion id="r-owner" title="Who owns it" icon="key" summary={owners.length > 0 ? `${owners.length} listed` : 'Not available'}>
+  {
+    owners.length > 0 ? (
+      <>
+        <ResponsiveTable caption="Owners and managers on record" columns={columns} rows={rows} rowHeader />
+        <p class="source">{sourceLine(owners, sources)}</p>
+      </>
+    ) : (
+      <p>Not available. We don’t have owner records for this home. Ask who owns it and who runs it day to day.</p>
+    )
+  }
+</Accordion>

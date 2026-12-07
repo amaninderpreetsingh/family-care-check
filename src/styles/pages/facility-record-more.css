@@ -1,0 +1,5 @@
+/* Staffing, rehab, money and owners in the full record. Ported from mocks/components.css. */
+.source { font-size: var(--font-size-small); color: var(--color-text-muted); border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin-top: var(--space-5); }
+.callout { background: var(--color-info-bg); border-left: var(--status-rule-width) solid var(--color-info-border); padding: var(--space-4) var(--space-5); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin: var(--space-4) 0; }
+.callout p:last-child { margin: 0; }
+.staff-chart { margin-bottom: var(--space-5); }

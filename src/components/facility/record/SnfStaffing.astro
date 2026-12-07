@@ -1,0 +1,59 @@
+---
+// Nursing hours, turnover and temp staff.
+import { formatLike, fullLabel, sourceLine, stateLabel } from '../../../lib/facility/measure';
+import type { FacilityPage, Measure } from '../../../lib/models/pages';
+import '../../../styles/pages/facility-record-more.css';
+import Accordion from '../../ui/Accordion.astro';
+import BarChart from '../../ui/BarChart.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'state' | 'sources' | 'record'>;
+}
+
+const { state, sources, record } = Astro.props.facility;
+const { rows, conflicts, note } = record.staffing ?? { rows: [], conflicts: [], note: null };
+const facts = [...rows, ...conflicts.flatMap((c) => c.values)];
+
+// Always said, in the data's own words when it has them.
+const saysIt = note !== null && /head count/i.test(note);
+const payroll = saysIt ? note : 'Nursing hours come from payroll records the home reports. They aren’t a head count on a given shift.';
+
+const name = (row: Measure) => `${fullLabel(row)}${row.adjusted === 'risk_adjusted' ? ', risk-adjusted' : ''}`;
+const bars = (row: Measure) =>
+  [
+    { label: 'This home', value: row.value, display: row.display, kind: 'this' as const },
+    { label: stateLabel(state), value: row.state, display: formatLike(row.state, row), kind: 'ca' as const },
+    { label: 'U.S.', value: row.us, display: formatLike(row.us, row), kind: 'us' as const },
+  ].flatMap((bar) => (bar.value === null ? [] : [{ ...bar, value: bar.value }]));
+
+const charted = rows.filter((row) => row.value !== null);
+const missing = rows.filter((row) => row.value === null);
+// Charts share a scale only when they measure the same thing the same way.
+const scale = (row: Measure) =>
+  Math.max(...charted.filter((r) => r.unit === row.unit && r.adjusted === row.adjusted).flatMap((r) => bars(r).map((b) => b.value)));
+---
+
+<Accordion id="r-staff" title="Staffing" icon="nurse" summary={facts.length > 0 ? 'Reported payroll, not a head count' : 'Not available'}>
+  {
+    facts.length > 0 ? (
+      <>
+        <p>{payroll}</p>
+        {charted.map((row) => (
+          <div class="staff-chart"><BarChart caption={`${name(row)}, ${row.period}`} rows={bars(row)} max={scale(row)} note={row.note ?? undefined} /></div>
+        ))}
+        {missing.map((row) => <p><strong>{name(row)}</strong> ({row.period}): {row.display}. {row.note}</p>)}
+        {conflicts.map(({ topic, values, reason }) => (
+          <>
+            <h4>{topic}: sources disagree</h4>
+            <ul>{values.map((value) => <li><strong>{value.display}</strong> {value.text} <span class="small">{sourceLine([value], sources)}</span></li>)}</ul>
+            <p>{reason}</p>
+          </>
+        ))}
+      </>
+    ) : (
+      <p>Not available. We don’t have staffing data for this home. Ask how many residents each aide has on every shift.</p>
+    )
+  }
+  {note && !saysIt && <p>{note}</p>}
+  {facts.length > 0 && <p class="source">{sourceLine(facts, sources)}</p>}
+</Accordion>

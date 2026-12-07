@@ -1,0 +1,54 @@
+---
+// The home's yearly money report to the state. Signals, not proof.
+import { formatLike, fullLabel, groupNotes, sourceLine, stateLabel } from '../../../lib/facility/measure';
+import type { FacilityPage } from '../../../lib/models/pages';
+import '../../../styles/pages/facility-record-more.css';
+import Accordion from '../../ui/Accordion.astro';
+import ResponsiveTable from '../../ui/ResponsiveTable.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'state' | 'address' | 'sources' | 'record'>;
+}
+
+const { state, address, sources, record } = Astro.props.facility;
+const { money } = record;
+const rows = money?.rows ?? [];
+const payers = money?.payer_mix ?? [];
+const facts = [...rows, ...payers];
+
+const areas = [
+  { key: 'state' as const, label: `${stateLabel(state)} median`, short: 'State median' },
+  { key: 'county' as const, label: `${address.county} County median`, short: 'County median' },
+].filter(({ key }) => rows.some((row) => row[key] !== null));
+const columns = [
+  { label: 'Signal' },
+  { label: 'This home', kind: 'num' as const },
+  ...areas.map(({ label, short }) => ({ label, short, kind: 'num' as const })),
+];
+const cells = rows.map((row) => [
+  row.period === String(money?.year) ? fullLabel(row) : `${fullLabel(row)} (${row.period})`,
+  row.display,
+  ...areas.map(({ key }) => formatLike(row[key], row)),
+]);
+// The callout already says this.
+const extraNote = money?.note && !/signals to ask about.*not audited/i.test(money.note) ? money.note : null;
+const listedCharge = rows.some((row) => /charge/i.test(row.label));
+---
+
+<Accordion id="r-money" title="Follow the money" icon="money" summary={money && facts.length > 0 ? `${money.year}, as submitted, not audited` : 'Not available'}>
+  {
+    money && facts.length > 0 ? (
+      <>
+        <div class="callout"><p>These are <strong>signals to ask about, not proof</strong>. The figures are as submitted by the home to the state, and not audited.</p></div>
+        {rows.length > 0 && <ResponsiveTable caption={`Money signals, ${money.year}`} columns={columns} rows={cells} rowHeader />}
+        {listedCharge && <p>The listed charge is not the price anyone pays. Ask for the actual daily rate in writing.</p>}
+        {groupNotes(rows).map(({ labels, note }) => <p><strong>{labels}:</strong> {note}</p>)}
+        {payers.length > 0 && <p>Who paid for care in {money.year}, by share of days: {payers.map((p) => `${p.label} ${p.percent}%`).join(', ')}.</p>}
+      </>
+    ) : (
+      <p>Not available. We don’t have a money report for this home.</p>
+    )
+  }
+  {extraNote && <p>{extraNote}</p>}
+  {facts.length > 0 && <p class="source">{sourceLine(facts, sources)}</p>}
+</Accordion>

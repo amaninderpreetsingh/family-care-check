@@ -1,0 +1,63 @@
+---
+// Rehab results with Medicare's own verdicts. Risk-adjusted and raw rates never share a table.
+import { formatLike, fullLabel, groupNotes, sourceLine, stateLabel } from '../../../lib/facility/measure';
+import type { FacilityPage, Measure } from '../../../lib/models/pages';
+import '../../../styles/pages/facility-record-more.css';
+import Accordion from '../../ui/Accordion.astro';
+import ResponsiveTable from '../../ui/ResponsiveTable.astro';
+
+interface Props {
+  facility: Pick<FacilityPage, 'state' | 'sources' | 'record'>;
+}
+
+const { state, sources, record } = Astro.props.facility;
+const { rows, note } = record.rehab ?? { rows: [], note: null };
+
+const VERDICTS = { better: 'Better than national', same: 'No different from national', worse: 'Worse than national' };
+const verdict = (row: Measure) =>
+  row.verdict ? VERDICTS[row.verdict] : row.value === null ? 'Not available' : 'Medicare gives no verdict';
+
+const table = (caption: string, group: Measure[]) => {
+  const hasState = group.some((row) => row.state !== null);
+  return {
+    caption,
+    columns: [
+      { label: 'Measure' },
+      { label: 'This home', kind: 'num' as const },
+      ...(hasState ? [{ label: stateLabel(state), kind: 'num' as const }] : []),
+      { label: 'National', kind: 'num' as const },
+      { label: 'Medicare’s verdict', short: 'Verdict' },
+    ],
+    rows: group.map((row) => [
+      `${fullLabel(row)} (${row.period})`,
+      row.display,
+      ...(hasState ? [formatLike(row.state, row)] : []),
+      formatLike(row.us, row),
+      verdict(row),
+    ]),
+  };
+};
+const tables = [
+  { adjusted: 'risk_adjusted', caption: 'Risk-adjusted: allows for how sick the patients were' },
+  { adjusted: 'raw', caption: 'Raw rates: not adjusted for how sick the patients were' },
+  { adjusted: null, caption: 'Other results' },
+]
+  .map(({ adjusted, caption }) => table(caption, rows.filter((row) => row.adjusted === adjusted)))
+  .filter((t) => t.rows.length > 0);
+
+const counts = (['better', 'same', 'worse'] as const)
+  .map((v) => ({ n: rows.filter((row) => row.verdict === v).length, word: v === 'same' ? 'no different' : v }))
+  .filter(({ n }) => n > 0)
+  .map(({ n, word }) => `${n} ${word}`);
+const summary =
+  rows.length === 0 ? 'Not available' : counts.length > 0 ? `Against national: ${counts.join(', ')}` : 'No Medicare verdict';
+---
+
+<Accordion id="r-rehab" title="Rehab results" icon="walk" summary={summary}>
+  {tables.length > 1 && <p>Don’t compare a number in one table with a number in {tables.length > 2 ? 'another' : 'the other'}. They’re measured differently.</p>}
+  {tables.map((t) => <ResponsiveTable {...t} rowHeader />)}
+  {groupNotes(rows).map(({ labels, note: text }) => <p><strong>{labels}:</strong> {text}</p>)}
+  {rows.length === 0 && <p>Not available. We don’t have rehab results for this home. Ask how many rehab patients go home.</p>}
+  {note && <p>{note}</p>}
+  {rows.length > 0 && <p class="source">{sourceLine(rows, sources)}</p>}
+</Accordion>
