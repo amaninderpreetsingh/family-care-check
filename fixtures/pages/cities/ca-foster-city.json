@@ -1,0 +1,239 @@
+{
+  "v": 1,
+  "state": "ca",
+  "slug": "foster-city",
+  "name": "Foster City",
+  "county": "San Mateo",
+  "lat": 37.5585,
+  "lng": -122.2711,
+  "robots": "index",
+  "data_changed_at": "2026-12-03T00:00:00Z",
+  "chunk_key": "ca-san-mateo",
+  "facility_count": 6,
+  "items": [
+    {
+      "slug": "seniors-at-crane-foster-city-ca",
+      "name": "Seniors at Crane",
+      "kind": "rcfe",
+      "scope": "ca_full",
+      "lat": 37.57018,
+      "lng": -122.26131,
+      "city": "Foster City",
+      "zip": "94404",
+      "county": "San Mateo",
+      "capacity": 6,
+      "quality": 93,
+      "stars": null,
+      "headline": "No complaints on record",
+      "headline_kind": "plain",
+      "type_line": "Assisted living, 6 beds",
+      "flags": {
+        "memory": false,
+        "hospice": true,
+        "medicare": false,
+        "medicaid": false,
+        "alw": null
+      }
+    },
+    {
+      "slug": "emerald-retirement-residence-foster-city-ca",
+      "name": "Emerald Retirement Residence",
+      "kind": "rcfe",
+      "scope": "ca_full",
+      "lat": 37.56757,
+      "lng": -122.26396,
+      "city": "Foster City",
+      "zip": "94404",
+      "county": "San Mateo",
+      "capacity": 6,
+      "quality": 88,
+      "stars": null,
+      "headline": "No complaints on record",
+      "headline_kind": "plain",
+      "type_line": "Assisted living, 6 beds",
+      "flags": {
+        "memory": true,
+        "hospice": false,
+        "medicare": false,
+        "medicaid": false,
+        "alw": null
+      }
+    },
+    {
+      "slug": "sonas-home-foster-city-ca",
+      "name": "Sonas Home",
+      "kind": "rcfe",
+      "scope": "ca_full",
+      "lat": 37.56642,
+      "lng": -122.25808,
+      "city": "Foster City",
+      "zip": "94404",
+      "county": "San Mateo",
+      "capacity": 6,
+      "quality": 74,
+      "stars": null,
+      "headline": "Improper eviction upheld, 2026",
+      "headline_kind": "serious",
+      "type_line": "Assisted living, 6 beds",
+      "flags": {
+        "memory": false,
+        "hospice": true,
+        "medicare": false,
+        "medicaid": false,
+        "alw": null
+      }
+    },
+    {
+      "slug": "atria-at-foster-square-foster-city-ca",
+      "name": "Atria at Foster Square",
+      "kind": "rcfe",
+      "scope": "ca_full",
+      "lat": 37.55936,
+      "lng": -122.26892,
+      "city": "Foster City",
+      "zip": "94404",
+      "county": "San Mateo",
+      "capacity": 216,
+      "quality": 59,
+      "stars": null,
+      "headline": "8 allegations upheld (old license)",
+      "headline_kind": "serious",
+      "type_line": "Assisted living, 216 residents",
+      "flags": {
+        "memory": true,
+        "hospice": true,
+        "medicare": false,
+        "medicaid": false,
+        "alw": null
+      }
+    },
+    {
+      "slug": "always-tlc-foster-city-ca",
+      "name": "Always TLC",
+      "kind": "rcfe",
+      "scope": "ca_full",
+      "lat": 37.56952,
+      "lng": -122.26148,
+      "city": "Foster City",
+      "zip": "94404",
+      "county": "San Mateo",
+      "capacity": 6,
+      "quality": 56,
+      "stars": null,
+      "headline": "Fined for uncorrected problems, 2024",
+      "headline_kind": "serious",
+      "type_line": "Assisted living, 6 beds",
+      "flags": {
+        "memory": false,
+        "hospice": true,
+        "medicare": false,
+        "medicaid": false,
+        "alw": null
+      }
+    },
+    {
+      "slug": "janies-home-foster-city-ca",
+      "name": "Janie’s Home",
+      "kind": "rcfe",
+      "scope": "ca_full",
+      "lat": 37.56456,
+      "lng": -122.26077,
+      "city": "Foster City",
+      "zip": "94404",
+      "county": "San Mateo",
+      "capacity": 6,
+      "quality": 26,
+      "stars": null,
+      "headline": "Unchecked caregiver, 2023; hot water, 2026",
+      "headline_kind": "serious",
+      "type_line": "Assisted living, 6 beds",
+      "flags": {
+        "memory": false,
+        "hospice": true,
+        "medicare": false,
+        "medicaid": false,
+        "alw": null
+      }
+    }
+  ],
+  "faq": [
+    {
+      "q": "Are there nursing homes in Foster City?",
+      "a": "No. The closest are in San Mateo, Belmont, Burlingame and Redwood City.",
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "q": "What is a 6-bed home?",
+      "a": "Five of Foster City’s 6 assisted living homes are small homes in ordinary houses, licensed by California for 6 residents. The state calls all assisted living homes RCFEs (Residential Care Facilities for the Elderly).",
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "q": "What does care cost here?",
+      "a": "Assisted living homes in California don’t publish prices, and Medicare doesn’t pay for assisted living. Nursing homes report a listed self-pay charge to the state, for example $700 a day at Devonshire Oaks, where the San Mateo County median is $597. A listed charge is not a price: ask each home for its rate in writing.",
+      "source_ids": [
+        "hcai"
+      ],
+      "as_of": "2026-02-11"
+    },
+    {
+      "q": "Why does Atria at Foster Square have a new license?",
+      "a": "It changed owners and got a new license in July 2026. Its older records, including 8 upheld allegations from 2021 to 2026, belong to the previous license.",
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "q": "Why don’t nursing homes have a score?",
+      "a": "We don’t score nursing homes yet. We show Medicare’s own overall star rating, which is Medicare’s opinion, not ours.",
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    }
+  ],
+  "sources": [
+    {
+      "id": "cdss",
+      "name": "California (CDSS) statewide assisted living file",
+      "url": "https://www.ccld.dss.ca.gov/transparencyapi/api/DownloadStateData?id=ResidentialElderCareFacility",
+      "as_of": "2026-12-03",
+      "agency_date": null,
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 7
+    },
+    {
+      "id": "cdss_reports",
+      "name": "California (CDSS) published reports",
+      "url": "https://www.ccld.dss.ca.gov/carefacilitysearch/",
+      "as_of": "2026-12-03",
+      "agency_date": null,
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 7
+    },
+    {
+      "id": "cms",
+      "name": "Medicare (CMS)",
+      "url": "https://data.cms.gov/provider-data/topics/nursing-homes",
+      "as_of": "2026-11-01",
+      "agency_date": "2026-11-01",
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 45
+    },
+    {
+      "id": "hcai",
+      "name": "State money report (HCAI) 2025, as submitted, unaudited",
+      "url": "https://hcai.ca.gov/data/cost-transparency/",
+      "as_of": "2026-02-11",
+      "agency_date": "2026-02-11",
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 365
+    }
+  ]
+}

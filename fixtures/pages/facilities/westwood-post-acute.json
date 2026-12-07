@@ -1,0 +1,2799 @@
+{
+  "v": 1,
+  "slug": "westwood-post-acute-san-jose-ca",
+  "facility_id": "fcc-westwood-post-acute",
+  "kind": "snf",
+  "scope": "ca_full",
+  "state": "ca",
+  "status": "open",
+  "robots": "index",
+  "data_changed_at": "2026-12-03T00:00:00Z",
+  "name": "Westwood Post-Acute",
+  "type_line": "Nursing home, 258 beds",
+  "address": {
+    "street": "1601 Petersen Ave",
+    "city": "San Jose",
+    "zip": "95129",
+    "county": "Santa Clara",
+    "lat": 37.2952,
+    "lng": -122.0
+  },
+  "phone": "(408) 253-7502",
+  "capacity": 258,
+  "small_home": false,
+  "identity": {
+    "source_id": "cms",
+    "as_of": "2026-11-01"
+  },
+  "ids": {
+    "ccn": "055750",
+    "facid": "070000096",
+    "hcai": "206431808",
+    "cdss_license": null,
+    "google_place_id": null
+  },
+  "certs": {
+    "medicare": true,
+    "medicaid": true,
+    "alw": null,
+    "source_id": "cms",
+    "as_of": "2026-11-01"
+  },
+  "care": null,
+  "license": {
+    "licensee": "Glacier Bay Holdings, LLC",
+    "manager": "Links Healthcare Group",
+    "licensed_on": "1982-09-01",
+    "note": "In Medicare and Medi-Cal since 1978.",
+    "source_id": "cdph",
+    "as_of": "2026-11-30"
+  },
+  "owner_change": null,
+  "closed_on": null,
+  "card": {
+    "slug": "westwood-post-acute-san-jose-ca",
+    "name": "Westwood Post-Acute",
+    "kind": "snf",
+    "scope": "ca_full",
+    "lat": 37.2952,
+    "lng": -122.0,
+    "city": "San Jose",
+    "zip": "95129",
+    "county": "Santa Clara",
+    "capacity": 258,
+    "quality": null,
+    "stars": 2,
+    "headline": "Resident died; $60,000 fine, appealed",
+    "headline_kind": "serious",
+    "type_line": "Nursing home, 258 beds",
+    "flags": {
+      "memory": null,
+      "hospice": null,
+      "medicare": true,
+      "medicaid": true,
+      "alw": null
+    }
+  },
+  "score": {
+    "status": "not_scored",
+    "quality": null,
+    "reasons": [
+      "We don't score nursing homes yet."
+    ],
+    "source_ids": [
+      "cms"
+    ],
+    "as_of": "2026-11-01"
+  },
+  "stars": {
+    "overall": 2,
+    "inspection": 1,
+    "staffing": 3,
+    "qm": 5,
+    "source_id": "cms",
+    "as_of": "2026-11-01"
+  },
+  "bottom_line": {
+    "text": "Serious recent care failures, including a feeding-tube error after which a resident died. The home has appealed that fine. Fewer patients than average went back to the hospital during their stay.",
+    "source_ids": [
+      "cdph",
+      "chf",
+      "cms"
+    ],
+    "as_of": "2026-12-03"
+  },
+  "facts": [
+    {
+      "label": "Size",
+      "value": "258 beds",
+      "note": null,
+      "source_id": "cms",
+      "as_of": "2026-11-01"
+    },
+    {
+      "label": "Pays with",
+      "value": "Medicare and Medi-Cal",
+      "note": null,
+      "source_id": "cms",
+      "as_of": "2026-11-01"
+    },
+    {
+      "label": "Listed charge",
+      "value": "$467 a day",
+      "note": "Not a price",
+      "source_id": "hcai",
+      "as_of": "2026-02-17"
+    },
+    {
+      "label": "Last inspection",
+      "value": "August 2026",
+      "note": "Complaint visit",
+      "source_id": "cms",
+      "as_of": "2026-11-01"
+    }
+  ],
+  "know": [
+    {
+      "lead": "A resident died in July 2025 after a feeding-tube error.",
+      "text": "The state fined the home $60,000 (Class A) in May 2026. The home has appealed, so this can change.",
+      "anchor": "r-fines",
+      "question": "The state cited you for a feeding tube that was put back wrong. Which nurses are trained and checked off to do this today? Do you X-ray every replaced tube before using it?",
+      "source_ids": [
+        "cdph",
+        "chf"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "lead": "2 harm-level findings in spring 2026.",
+      "text": "Both came from complaints, about not giving care according to orders. We haven’t summarized the reports yet.",
+      "anchor": "r-inspect",
+      "question": "In April and May 2026 inspectors found residents were harmed. What happened, and what did you change?",
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "lead": "Only 37% of rehab patients made it home.",
+      "text": "Compared with 51% nationally. Medicare rates this worse than the national rate.",
+      "anchor": "r-rehab",
+      "question": "Only about 37% of your Medicare rehab patients return home successfully. What’s the plan to get Mom home, and when does it start?",
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    }
+  ],
+  "questions_more": [
+    "If Mom uses leg compression wraps, how often is her skin checked, and where is it written down?",
+    "You’ve been cited for late reporting of suspected abuse in 2021, 2025 and 2026. Who reports now, and how fast?",
+    "Your RN turnover was 59%. How many of tonight’s nurses are agency staff or new in the last 3 months?",
+    "You were cited in 2025 for not having enough nursing staff. How many residents does each aide have on the evening and night shifts?",
+    "You were cited for pests in August 2026. Has that been fixed and re-checked?"
+  ],
+  "call_first": [
+    "Is there a bed?",
+    "Is Mom’s insurance plan accepted?",
+    "What is the actual daily rate? Ask for it in writing."
+  ],
+  "tiles": [
+    {
+      "id": "inspections",
+      "title": "Inspections",
+      "number": "2",
+      "number_label": "harm-level findings, spring 2026",
+      "verdict": "Both came from complaints. 90 federal findings since April 2021, 31 of them from complaints.",
+      "badge": {
+        "tone": "serious",
+        "text": "Serious problem"
+      },
+      "details": "Last full inspection, 18 April 2025: 19 findings, highest level F, no harm. Full-inspection counts include findings from complaints checked at the same visit.",
+      "miss": null,
+      "chart": {
+        "caption": "Findings per full inspection",
+        "unit": "findings",
+        "rows": [
+          {
+            "label": "Apr 2021",
+            "value": 16,
+            "display": "16"
+          },
+          {
+            "label": "Nov 2023",
+            "value": 30,
+            "display": "30"
+          },
+          {
+            "label": "Apr 2025",
+            "value": 19,
+            "display": "19"
+          }
+        ]
+      },
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "id": "state-fines",
+      "title": "State fines",
+      "number": "$141,000",
+      "number_label": "in 11 fines",
+      "verdict": "Two are Class A, for care that put residents in serious danger. The $60,000 one is under appeal.",
+      "badge": {
+        "tone": "serious",
+        "text": "Serious problem"
+      },
+      "details": null,
+      "miss": {
+        "text": "State fines: $141,000 (2021 to 2026). Medicare’s site doesn’t show California state fines.",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      },
+      "chart": {
+        "caption": "Largest fines",
+        "unit": "$",
+        "rows": [
+          {
+            "label": "20 May 2026, appealed",
+            "value": 60000,
+            "display": "$60,000"
+          },
+          {
+            "label": "29 Oct 2026, open",
+            "value": 25000,
+            "display": "$25,000"
+          },
+          {
+            "label": "5 Feb 2025",
+            "value": 25000,
+            "display": "$25,000"
+          },
+          {
+            "label": "12 Jun 2026",
+            "value": 15000,
+            "display": "$15,000"
+          }
+        ]
+      },
+      "source_ids": [
+        "cdph"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "id": "rehab",
+      "title": "Rehab results",
+      "number": "37.3%",
+      "number_label": "went home after rehab",
+      "verdict": "Compared with 50.6% nationally. Medicare rates this worse than the national rate.",
+      "badge": {
+        "tone": "caution",
+        "text": "Worse than national"
+      },
+      "details": null,
+      "miss": null,
+      "chart": {
+        "caption": "Medicare rehab patients who went home, Oct 2023 to Sep 2025",
+        "unit": "%",
+        "rows": [
+          {
+            "label": "Westwood",
+            "value": 37.3,
+            "display": "37.3%"
+          },
+          {
+            "label": "National",
+            "value": 50.6,
+            "display": "50.6%"
+          }
+        ]
+      },
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "id": "nurse-time",
+      "title": "Nurse time",
+      "number": "0.86",
+      "number_label": "RN hours per resident per day",
+      "verdict": "Above the California average of 0.68. Its patients are sicker than average, so they need more care.",
+      "badge": {
+        "tone": "good",
+        "text": "Above average"
+      },
+      "details": null,
+      "miss": null,
+      "chart": {
+        "caption": "Registered-nurse hours, Apr to Jun 2026",
+        "unit": "hours per resident per day",
+        "rows": [
+          {
+            "label": "Westwood",
+            "value": 0.86,
+            "display": "0.86"
+          },
+          {
+            "label": "California",
+            "value": 0.68,
+            "display": "0.68"
+          },
+          {
+            "label": "US",
+            "value": 0.69,
+            "display": "0.69"
+          }
+        ]
+      },
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "id": "turnover",
+      "title": "Staff turnover",
+      "number": "47.1%",
+      "number_label": "nursing staff turnover in a year",
+      "verdict": "Higher than the California average of 36.6%. For registered nurses it was 58.9%.",
+      "badge": {
+        "tone": "caution",
+        "text": "Minor problems"
+      },
+      "details": null,
+      "miss": null,
+      "chart": {
+        "caption": "Nursing staff turnover, Apr 2025 to Mar 2026",
+        "unit": "%",
+        "rows": [
+          {
+            "label": "Westwood",
+            "value": 47.1,
+            "display": "47.1%"
+          },
+          {
+            "label": "California",
+            "value": 36.6,
+            "display": "36.6%"
+          },
+          {
+            "label": "US",
+            "value": 45.3,
+            "display": "45.3%"
+          }
+        ]
+      },
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "id": "federal-fines",
+      "title": "Federal fines",
+      "number": "$31,936",
+      "number_label": "in 2 fines, March 2026",
+      "verdict": "Medicare fined the home $13,065 and $18,871 on 26 March 2026.",
+      "badge": {
+        "tone": "caution",
+        "text": "Fined"
+      },
+      "details": null,
+      "miss": null,
+      "chart": null,
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    }
+  ],
+  "record": {
+    "inspections": [
+      {
+        "id": "2026-08-20-federal-complaint",
+        "date": "2026-08-20",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2026-08-20-F0925",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0925",
+            "tag_text": "Make sure there is a pest control program to prevent/deal with mice, insects, or other pests.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2026-07-29-federal-complaint",
+        "date": "2026-07-29",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2026-07-29-F0684",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0684",
+            "tag_text": "Provide appropriate treatment and care according to orders, resident’s preferences and goals.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2026-06-10-federal-complaint",
+        "date": "2026-06-10",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2026-06-10-F0609",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0609",
+            "tag_text": "Timely report suspected abuse, neglect, or theft and report the results of the investigation to proper authorities.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2026-05-29-federal-complaint",
+        "date": "2026-05-29",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2026-05-29-F0600",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0600",
+            "tag_text": "Protect each resident from all types of abuse such as physical, mental, sexual abuse, physical punishment, and neglect by anybody.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2026-05-29-F0609",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0609",
+            "tag_text": "Timely report suspected abuse, neglect, or theft and report the results of the investigation to proper authorities.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2026-05-19-federal-complaint",
+        "date": "2026-05-19",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2026-05-19-F0553",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0553",
+            "tag_text": "Allow resident to participate in the development and implementation of his or her person-centered plan of care.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2026-05-15-federal-complaint",
+        "date": "2026-05-15",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2026-05-15-F0684",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0684",
+            "tag_text": "Provide appropriate treatment and care according to orders, resident’s preferences and goals.",
+            "severity": "G",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": "A resident was harmed (level G). We haven’t summarized the inspectors’ report yet.",
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2026-05-14-federal-complaint",
+        "date": "2026-05-14",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2026-05-14-F0755",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0755",
+            "tag_text": "Provide pharmaceutical services to meet the needs of each resident and employ or obtain the services of a licensed pharmacist.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2026-05-08-federal-complaint",
+        "date": "2026-05-08",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2026-05-08-F0684",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0684",
+            "tag_text": "Provide appropriate treatment and care according to orders, resident’s preferences and goals.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2026-04-22-federal-complaint",
+        "date": "2026-04-22",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2026-04-22-F0677",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0677",
+            "tag_text": "Provide care and assistance to perform activities of daily living for any resident who is unable.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2026-04-22-F0880",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0880",
+            "tag_text": "Provide and implement an infection prevention and control program.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2026-04-21-federal-complaint",
+        "date": "2026-04-21",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2026-04-21-F0684",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0684",
+            "tag_text": "Provide appropriate treatment and care according to orders, resident’s preferences and goals.",
+            "severity": "G",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": "A resident was harmed (level G). We haven’t summarized the inspectors’ report yet.",
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2026-03-26-federal-complaint",
+        "date": "2026-03-26",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2026-03-26-F0656",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0656",
+            "tag_text": "Develop and implement a complete care plan that meets all the resident's needs, with timetables and actions that can be measured.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2025-08-19-federal-complaint",
+        "date": "2025-08-19",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2025-08-19-F0558",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0558",
+            "tag_text": "Reasonably accommodate the needs and preferences of each resident.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-08-19-F0826",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0826",
+            "tag_text": "Provide specialized rehabilitative services by qualified personnel, when ordered for a resident by a doctor.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2025-07-09-federal-complaint",
+        "date": "2025-07-09",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2025-07-09-F0609",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0609",
+            "tag_text": "Timely report suspected abuse, neglect, or theft and report the results of the investigation to proper authorities.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2025-04-18-federal",
+        "date": "2025-04-18",
+        "type": "federal",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2025-04-18-F0880",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0880",
+            "tag_text": "Provide and implement an infection prevention and control program.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0550",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0550",
+            "tag_text": "Honor the resident's right to a dignified existence, self-determination, communication, and to exercise his or her rights.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0686",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0686",
+            "tag_text": "Provide appropriate pressure ulcer care and prevent new ulcers from developing.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0695",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0695",
+            "tag_text": "Provide safe and appropriate respiratory care for a resident when needed.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0725",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0725",
+            "tag_text": "Provide enough nursing staff every day to meet the needs of every resident; and have a licensed nurse in charge on each shift.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0732",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0732",
+            "tag_text": "Post nurse staffing information every day.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0755",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0755",
+            "tag_text": "Provide pharmaceutical services to meet the needs of each resident and employ or obtain the services of a licensed pharmacist.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0804",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0804",
+            "tag_text": "Ensure food and drink is palatable, attractive, and at a safe and appetizing temperature.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0809",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0809",
+            "tag_text": "Ensure meals and snacks are served at times in accordance with resident’s needs, preferences, and requests. Suitable and nourishing alternative meals and snacks must be provided for residents who want to eat at non-traditional times or outside of scheduled meal times.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0812",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0812",
+            "tag_text": "Procure food from sources approved or considered satisfactory and store, prepare, distribute and serve food in accordance with professional standards.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0842",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0842",
+            "tag_text": "Safeguard resident-identifiable information and/or maintain medical records on each resident that are in accordance with accepted professional standards.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0583",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0583",
+            "tag_text": "Keep residents' personal and medical records private and confidential.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0645",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0645",
+            "tag_text": "PASARR screening for Mental disorders or Intellectual Disabilities",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0656",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0656",
+            "tag_text": "Develop and implement a complete care plan that meets all the resident's needs, with timetables and actions that can be measured.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0684",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0684",
+            "tag_text": "Provide appropriate treatment and care according to orders, resident’s preferences and goals.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0687",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0687",
+            "tag_text": "Provide appropriate foot care.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0757",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0757",
+            "tag_text": "Ensure each resident’s drug regimen must be free from unnecessary drugs.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": "Full inspection. 2 more findings at this visit came from complaints.",
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2025-04-18-federal-complaint",
+        "date": "2025-04-18",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2025-04-18-F0600",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0600",
+            "tag_text": "Protect each resident from all types of abuse such as physical, mental, sexual abuse, physical punishment, and neglect by anybody.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-F0623",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0623",
+            "tag_text": "Provide timely notification to the resident, and if applicable to the resident representative and ombudsman, before transfer or discharge, including appeal rights.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": "Found during the full inspection.",
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2025-04-18-fire",
+        "date": "2025-04-18",
+        "type": "fire",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2025-04-18-E0041",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "E0041",
+            "tag_text": "Implement emergency and standby power systems.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-K0345",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0345",
+            "tag_text": "Have approved installation, maintenance and testing program for fire alarm systems.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-K0363",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0363",
+            "tag_text": "Install corridor and hallway doors that block smoke.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-K0918",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0918",
+            "tag_text": "Have generator or other power source capable of supplying service within 10 seconds.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-K0324",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0324",
+            "tag_text": "Provide properly protected cooking facilities.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-04-18-K0920",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0920",
+            "tag_text": "Ensure proper usage of power strips and extension cords.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": "4 widespread, none with harm.",
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2025-01-21-federal-complaint",
+        "date": "2025-01-21",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2025-01-21-F0624",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0624",
+            "tag_text": "Prepare residents for a safe transfer or discharge from the nursing home.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2024-12-23-federal-complaint",
+        "date": "2024-12-23",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2024-12-23-F0684",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0684",
+            "tag_text": "Provide appropriate treatment and care according to orders, resident’s preferences and goals.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2024-12-23-F0755",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0755",
+            "tag_text": "Provide pharmaceutical services to meet the needs of each resident and employ or obtain the services of a licensed pharmacist.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2024-06-11-federal-complaint",
+        "date": "2024-06-11",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2024-06-11-F0580",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0580",
+            "tag_text": "Immediately tell the resident, the resident's doctor, and a family member of situations (injury/decline/room, etc.) that affect the resident.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2024-05-13-federal-complaint",
+        "date": "2024-05-13",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2024-05-13-F0550",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0550",
+            "tag_text": "Honor the resident's right to a dignified existence, self-determination, communication, and to exercise his or her rights.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2024-04-29-federal-complaint",
+        "date": "2024-04-29",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2024-04-29-F0658",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0658",
+            "tag_text": "Ensure services provided by the nursing facility meet professional standards of quality.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2024-02-27-federal-complaint",
+        "date": "2024-02-27",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2024-02-27-F0557",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0557",
+            "tag_text": "Honor the resident's right to be treated with respect and dignity and to retain and use personal possessions.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2024-01-31-federal-complaint",
+        "date": "2024-01-31",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2024-01-31-F0921",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0921",
+            "tag_text": "Make sure that the nursing home area is safe, easy to use, clean and comfortable for residents, staff and the public.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2023-11-21-federal",
+        "date": "2023-11-21",
+        "type": "federal",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2023-11-21-F0700",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0700",
+            "tag_text": "Try different approaches before using a bed rail. If a bed rail is needed, the facility must (1) assess a resident for safety risk; (2) review these risks and benefits with the resident/representative; (3) get informed consent; and (4) Correctly install and maintain the bed rail.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0800",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0800",
+            "tag_text": "Provide each resident with a nourishing, palatable, well-balanced diet that meets his or her daily nutritional and special dietary needs.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0802",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0802",
+            "tag_text": "Provide sufficient support personnel to safely and effectively carry out the functions of the food and nutrition service.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0804",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0804",
+            "tag_text": "Ensure food and drink is palatable, attractive, and at a safe and appetizing temperature.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0812",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0812",
+            "tag_text": "Procure food from sources approved or considered satisfactory and store, prepare, distribute and serve food in accordance with professional standards.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0813",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0813",
+            "tag_text": "Have a policy regarding use and storage of foods brought to residents by family and other visitors.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0908",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0908",
+            "tag_text": "Keep all essential equipment working safely.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0925",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0925",
+            "tag_text": "Make sure there is a pest control program to prevent/deal with mice, insects, or other pests.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0578",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0578",
+            "tag_text": "Honor the resident's right to request, refuse, and/or discontinue treatment, to participate in or refuse to participate in experimental research, and to formulate an advance directive.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0692",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0692",
+            "tag_text": "Provide enough food/fluids to maintain a resident's health.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0755",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0755",
+            "tag_text": "Provide pharmaceutical services to meet the needs of each resident and employ or obtain the services of a licensed pharmacist.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0761",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0761",
+            "tag_text": "Ensure drugs and biologicals used in the facility are labeled in accordance with currently accepted professional principles; and all drugs and biologicals must be stored in locked compartments, separately locked, compartments for controlled drugs.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0550",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0550",
+            "tag_text": "Honor the resident's right to a dignified existence, self-determination, communication, and to exercise his or her rights.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0638",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0638",
+            "tag_text": "Assure that each resident’s assessment is updated at least once every 3 months.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0644",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0644",
+            "tag_text": "Coordinate assessments with the pre-admission screening and resident review program; and referring for services as needed.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0676",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0676",
+            "tag_text": "Ensure residents do not lose the ability to perform activities of daily living unless there is a medical reason.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0679",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0679",
+            "tag_text": "Provide activities to meet all resident's needs.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0684",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0684",
+            "tag_text": "Provide appropriate treatment and care according to orders, resident’s preferences and goals.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0685",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0685",
+            "tag_text": "Assist a resident in gaining access to vision and hearing services.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0690",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0690",
+            "tag_text": "Provide appropriate care for residents who are continent or incontinent of bowel/bladder, appropriate catheter care, and appropriate care to prevent urinary tract infections.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0695",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0695",
+            "tag_text": "Provide safe and appropriate respiratory care for a resident when needed.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0698",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0698",
+            "tag_text": "Provide safe, appropriate dialysis care/services for a resident who requires such services.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0756",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0756",
+            "tag_text": "Ensure a licensed pharmacist perform a monthly drug regimen review, including the medical chart, following irregularity reporting guidelines in developed policies and procedures.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0758",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0758",
+            "tag_text": "Implement gradual dose reductions(GDR) and non-pharmacological interventions, unless contraindicated, prior to initiating or instead of continuing psychotropic medication; and PRN orders for psychotropic medications are only used when the medication is necessary and PRN use is limited.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0759",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0759",
+            "tag_text": "Ensure medication error rates are not 5 percent or greater.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0806",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0806",
+            "tag_text": "Ensure each resident receives and the facility provides food that accommodates resident allergies, intolerances, and preferences, as well as appealing options.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": "Full inspection. 4 more findings at this visit came from complaints.",
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2023-11-21-federal-complaint",
+        "date": "2023-11-21",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2023-11-21-F0880",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0880",
+            "tag_text": "Provide and implement an infection prevention and control program.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0658",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0658",
+            "tag_text": "Ensure services provided by the nursing facility meet professional standards of quality.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0641",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0641",
+            "tag_text": "Ensure each resident receives an accurate assessment.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-F0688",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0688",
+            "tag_text": "Provide appropriate care for a resident to maintain and/or improve range of motion (ROM), limited ROM and/or mobility, unless a decline is for a medical reason.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": "Found during the full inspection.",
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2023-11-21-fire",
+        "date": "2023-11-21",
+        "type": "fire",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2023-11-21-K0918",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0918",
+            "tag_text": "Have generator or other power source capable of supplying service within 10 seconds.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-K0161",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0161",
+            "tag_text": "Use approved construction type or materials.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-K0345",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0345",
+            "tag_text": "Have approved installation, maintenance and testing program for fire alarm systems.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-K0353",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0353",
+            "tag_text": "Inspect, test, and maintain automatic sprinkler systems.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-K0363",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0363",
+            "tag_text": "Install corridor and hallway doors that block smoke.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-K0781",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0781",
+            "tag_text": "Have restrictions on the use of portable space heaters.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-21-K0919",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0919",
+            "tag_text": "Meet requirements for the use of electrical equipment.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2023-11-06-federal-complaint",
+        "date": "2023-11-06",
+        "type": "federal",
+        "complaint": true,
+        "findings": [
+          {
+            "id": "2023-11-06-F0658",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0658",
+            "tag_text": "Ensure services provided by the nursing facility meet professional standards of quality.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2021-04-26-federal",
+        "date": "2021-04-26",
+        "type": "federal",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2021-04-26-F0761",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0761",
+            "tag_text": "Ensure drugs and biologicals used in the facility are labeled in accordance with currently accepted professional principles; and all drugs and biologicals must be stored in locked compartments, separately locked, compartments for controlled drugs.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0880",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0880",
+            "tag_text": "Provide and implement an infection prevention and control program.",
+            "severity": "F",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0550",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0550",
+            "tag_text": "Honor the resident's right to a dignified existence, self-determination, communication, and to exercise his or her rights.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0684",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0684",
+            "tag_text": "Provide appropriate treatment and care according to orders, resident’s preferences and goals.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0755",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0755",
+            "tag_text": "Provide pharmaceutical services to meet the needs of each resident and employ or obtain the services of a licensed pharmacist.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0802",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0802",
+            "tag_text": "Provide sufficient support personnel to safely and effectively carry out the functions of the food and nutrition service.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0812",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0812",
+            "tag_text": "Procure food from sources approved or considered satisfactory and store, prepare, distribute and serve food in accordance with professional standards.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0814",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0814",
+            "tag_text": "Dispose of garbage and refuse properly.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0558",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0558",
+            "tag_text": "Reasonably accommodate the needs and preferences of each resident.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0604",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0604",
+            "tag_text": "Ensure that each resident is free from the use of physical restraints, unless needed for medical treatment.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0607",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0607",
+            "tag_text": "Develop and implement policies and procedures to prevent abuse, neglect, and theft.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0689",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0689",
+            "tag_text": "Ensure that a nursing home area is free from accident hazards and provides adequate supervision to prevent accidents.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0695",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0695",
+            "tag_text": "Provide safe and appropriate respiratory care for a resident when needed.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0758",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0758",
+            "tag_text": "Implement gradual dose reductions(GDR) and non-pharmacological interventions, unless contraindicated, prior to initiating or instead of continuing psychotropic medication; and PRN orders for psychotropic medications are only used when the medication is necessary and PRN use is limited.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0759",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0759",
+            "tag_text": "Ensure medication error rates are not 5 percent or greater.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-F0908",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0908",
+            "tag_text": "Keep all essential equipment working safely.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2021-04-26-fire",
+        "date": "2021-04-26",
+        "type": "fire",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2021-04-26-E0041",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "E0041",
+            "tag_text": "Implement emergency and standby power systems.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-K0355",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0355",
+            "tag_text": "Properly select, install, inspect, or maintain portable fire extinguishes.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-K0363",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0363",
+            "tag_text": "Install corridor and hallway doors that block smoke.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-K0511",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0511",
+            "tag_text": "Have properly installed electrical wiring and gas equipment.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-K0161",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0161",
+            "tag_text": "Use approved construction type or materials.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-K0291",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0291",
+            "tag_text": "Install emergency lighting that can last at least 1 1/2 hours.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-K0345",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0345",
+            "tag_text": "Have approved installation, maintenance and testing program for fire alarm systems.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-K0353",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0353",
+            "tag_text": "Inspect, test, and maintain automatic sprinkler systems.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-K0920",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0920",
+            "tag_text": "Ensure proper usage of power strips and extension cords.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          },
+          {
+            "id": "2021-04-26-K0923",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0923",
+            "tag_text": "Have proper medical gas storage and administration areas.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/055750",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      }
+    ],
+    "fines": [
+      {
+        "id": "810024332",
+        "source": "state",
+        "kind": "fine",
+        "class": null,
+        "amount": 25000,
+        "issued": "2026-10-29",
+        "reason": "Too few nursing hours (2 to 11 days). Period checked: 31 March to 30 June 2023.",
+        "status": "open",
+        "narrative_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/ASPEN_STATE_2567.aspx?EventID=3C5C06-H1",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "070023535",
+        "source": "state",
+        "kind": "fine",
+        "class": "A",
+        "amount": 15000,
+        "issued": "2026-06-12",
+        "reason": "Leg compression wraps were used with no record of skin checks and no care plan. The resident got painful blisters and went to the ER (August 2025).",
+        "status": "paid",
+        "narrative_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/STATE_PENALTY_1424.aspx?citation_number=070023535",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "070023416",
+        "source": "state",
+        "kind": "fine",
+        "class": "A",
+        "amount": 60000,
+        "issued": "2026-05-20",
+        "reason": "A feeding tube was put back in the wrong place by nurses not trained for it. The resident died in July 2025. Appealed on 8 June 2026.",
+        "status": "appealed",
+        "narrative_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/STATE_PENALTY_1424.aspx?citation_number=070023416",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "2026-03-26-1",
+        "source": "federal",
+        "kind": "fine",
+        "class": null,
+        "amount": 18871,
+        "issued": "2026-03-26",
+        "reason": null,
+        "status": null,
+        "narrative_url": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2026-03-26-2",
+        "source": "federal",
+        "kind": "fine",
+        "class": null,
+        "amount": 13065,
+        "issued": "2026-03-26",
+        "reason": null,
+        "status": null,
+        "narrative_url": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "070022163",
+        "source": "state",
+        "kind": "fine",
+        "class": "B",
+        "amount": 3000,
+        "issued": "2025-08-21",
+        "reason": "Class B citation: abuse, not reported by the home.",
+        "status": "paid",
+        "narrative_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/STATE_PENALTY_1424.aspx?citation_number=070022163",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "070021743",
+        "source": "state",
+        "kind": "fine",
+        "class": "B",
+        "amount": 3000,
+        "issued": "2025-05-05",
+        "reason": "Class B citation: abuse, not reported by the home.",
+        "status": "paid",
+        "narrative_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/STATE_PENALTY_1424.aspx?citation_number=070021743",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "810021362",
+        "source": "state",
+        "kind": "fine",
+        "class": null,
+        "amount": 25000,
+        "issued": "2025-02-05",
+        "reason": "Too few nursing hours (2 to 11 days). Period checked: 30 December 2021 to 31 March 2022.",
+        "status": "paid",
+        "narrative_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/ASPEN_STATE_2567.aspx?EventID=HRSZ11",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "070016464",
+        "source": "state",
+        "kind": "fine",
+        "class": "B",
+        "amount": 2000,
+        "issued": "2021-05-11",
+        "reason": "Class B citation: patient rights.",
+        "status": "paid",
+        "narrative_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/STATE_PENALTY_1424.aspx?citation_number=070016464",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "070016466",
+        "source": "state",
+        "kind": "fine",
+        "class": "B",
+        "amount": 2000,
+        "issued": "2021-05-11",
+        "reason": "Class B citation: other.",
+        "status": "paid",
+        "narrative_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/STATE_PENALTY_1424.aspx?citation_number=070016466",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "070016467",
+        "source": "state",
+        "kind": "fine",
+        "class": "B",
+        "amount": 2000,
+        "issued": "2021-05-11",
+        "reason": "Class B citation: medication.",
+        "status": "paid",
+        "narrative_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/STATE_PENALTY_1424.aspx?citation_number=070016467",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "070016465",
+        "source": "state",
+        "kind": "fine",
+        "class": "B",
+        "amount": 2000,
+        "issued": "2021-05-10",
+        "reason": "Class B citation: abuse, not reported by the home.",
+        "status": "paid",
+        "narrative_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/STATE_PENALTY_1424.aspx?citation_number=070016465",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "070016378",
+        "source": "state",
+        "kind": "fine",
+        "class": "B",
+        "amount": 2000,
+        "issued": "2021-03-24",
+        "reason": "Class B citation: patient care.",
+        "status": "paid",
+        "narrative_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/STATE_PENALTY_1424.aspx?citation_number=070016378",
+        "source_id": "cdph",
+        "as_of": "2026-12-03"
+      }
+    ],
+    "complaints": {
+      "available": false,
+      "url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/Home.aspx",
+      "items": [],
+      "note": "Not available here yet. California doesn’t yet share its list of nursing-home complaints in a form we can use. You can look them up on the state’s Cal Health Find website."
+    },
+    "staffing": {
+      "rows": [
+        {
+          "label": "Registered nurse",
+          "period": "Apr to Jun 2026",
+          "value": 0.86,
+          "display": "0.86",
+          "unit": "hours per resident per day",
+          "state": 0.68,
+          "us": 0.69,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Licensed practical or vocational nurse",
+          "period": "Apr to Jun 2026",
+          "value": 1.25,
+          "display": "1.25",
+          "unit": "hours per resident per day",
+          "state": 1.2,
+          "us": 0.86,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Nurse aide",
+          "period": "Apr to Jun 2026",
+          "value": 2.44,
+          "display": "2.44",
+          "unit": "hours per resident per day",
+          "state": 2.66,
+          "us": 2.35,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Total nursing",
+          "period": "Apr to Jun 2026",
+          "value": 4.55,
+          "display": "4.55",
+          "unit": "hours per resident per day",
+          "state": 4.54,
+          "us": 3.9,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Weekend total",
+          "period": "Apr to Jun 2026",
+          "value": 4.26,
+          "display": "4.26",
+          "unit": "hours per resident per day",
+          "state": 4.1,
+          "us": 3.43,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Weekend registered nurse",
+          "period": "Apr to Jun 2026",
+          "value": 0.75,
+          "display": "0.75",
+          "unit": "hours per resident per day",
+          "state": 0.52,
+          "us": 0.48,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Nursing staff turnover",
+          "period": "Apr 2025 to Mar 2026",
+          "value": 47.1,
+          "display": "47.1%",
+          "unit": "%",
+          "state": 36.6,
+          "us": 45.3,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Registered nurse turnover",
+          "period": "Apr 2025 to Mar 2026",
+          "value": 58.9,
+          "display": "58.9%",
+          "unit": "%",
+          "state": 37.8,
+          "us": 42.5,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Temp share of nursing hours",
+          "period": "2025",
+          "value": 4.1,
+          "display": "4.1%",
+          "unit": "%",
+          "state": 0.07,
+          "us": null,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": "The California figure is a median.",
+          "source_id": "hcai",
+          "as_of": "2026-02-17"
+        }
+      ],
+      "conflicts": [
+        {
+          "topic": "Staff turnover",
+          "values": [
+            {
+              "display": "47.1%",
+              "text": "of nursing staff, April 2025 to March 2026 (Medicare, CMS).",
+              "source_id": "cms",
+              "as_of": "2026-11-01"
+            },
+            {
+              "display": "61.2%",
+              "text": "of employees in 2025 (state money report, HCAI). The California median is 45.8%.",
+              "source_id": "hcai",
+              "as_of": "2026-02-17"
+            }
+          ],
+          "reason": "They count different staff over different months."
+        }
+      ],
+      "note": "From payroll records the home reports. It isn’t a head count on a given shift."
+    },
+    "rehab": {
+      "rows": [
+        {
+          "label": "Went home or back to the community",
+          "period": "Oct 2023 to Sep 2025, 289 stays",
+          "value": 37.3,
+          "display": "37.3%",
+          "unit": "%",
+          "state": null,
+          "us": 50.6,
+          "county": null,
+          "adjusted": "risk_adjusted",
+          "verdict": "worse",
+          "note": "Medicare adjusts the home’s rate for how sick its patients are, then compares it with the national rate.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Back in hospital within 30 days of leaving, preventable",
+          "period": "Oct 2023 to Sep 2025",
+          "value": 14.2,
+          "display": "14.2%",
+          "unit": "%",
+          "state": null,
+          "us": 10.9,
+          "county": null,
+          "adjusted": "risk_adjusted",
+          "verdict": "worse",
+          "note": "Medicare adjusts the home’s rate for how sick its patients are, then compares it with the national rate.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Infections that needed a hospital stay",
+          "period": "Oct 2024 to Sep 2025",
+          "value": 7.1,
+          "display": "7.1%",
+          "unit": "%",
+          "state": null,
+          "us": 7.2,
+          "county": null,
+          "adjusted": "risk_adjusted",
+          "verdict": "same",
+          "note": "Medicare adjusts the home’s rate for how sick its patients are, then compares it with the national rate.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Able to care for themselves and move around at discharge",
+          "period": "2025",
+          "value": 51.5,
+          "display": "51.5%",
+          "unit": "%",
+          "state": null,
+          "us": 59.0,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": "Medicare gives no verdict.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Short stay: sent back to hospital",
+          "period": "Apr 2025 to Mar 2026",
+          "value": 17.1,
+          "display": "17.1%",
+          "unit": "%",
+          "state": 22.6,
+          "us": 23.4,
+          "county": null,
+          "adjusted": "risk_adjusted",
+          "verdict": null,
+          "note": "Lower is better.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Short stay: ER visit",
+          "period": "Apr 2025 to Mar 2026",
+          "value": 5.9,
+          "display": "5.9%",
+          "unit": "%",
+          "state": 11.1,
+          "us": 11.8,
+          "county": null,
+          "adjusted": "risk_adjusted",
+          "verdict": null,
+          "note": "Lower is better.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Long stay: hospital stays",
+          "period": "Apr 2025 to Mar 2026",
+          "value": 1.34,
+          "display": "1.34",
+          "unit": "per 1,000 resident days",
+          "state": 2.21,
+          "us": 1.81,
+          "county": null,
+          "adjusted": "risk_adjusted",
+          "verdict": null,
+          "note": "Lower is better.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Long stay: ER visits",
+          "period": "Apr 2025 to Mar 2026",
+          "value": 0.91,
+          "display": "0.91",
+          "unit": "per 1,000 resident days",
+          "state": 1.5,
+          "us": 1.69,
+          "county": null,
+          "adjusted": "risk_adjusted",
+          "verdict": null,
+          "note": "Lower is better.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        }
+      ],
+      "note": "Hospital and ER visits count what happens during the stay. Going home and preventable readmissions look at what happens after. Both can be true."
+    },
+    "money": {
+      "year": 2025,
+      "rows": [
+        {
+          "label": "Spent on nursing care",
+          "period": "2025",
+          "value": 193,
+          "display": "$193",
+          "unit": "$ per patient per day",
+          "state": 187,
+          "us": null,
+          "county": 216,
+          "adjusted": null,
+          "verdict": null,
+          "note": "The California and county figures are medians.",
+          "source_id": "hcai",
+          "as_of": "2026-02-17"
+        },
+        {
+          "label": "Profit from care",
+          "period": "2025",
+          "value": 14.4,
+          "display": "14.4%",
+          "unit": "%",
+          "state": 6.8,
+          "us": null,
+          "county": 11.5,
+          "adjusted": null,
+          "verdict": null,
+          "note": "The California and county figures are medians.",
+          "source_id": "hcai",
+          "as_of": "2026-02-17"
+        },
+        {
+          "label": "Listed self-pay charge",
+          "period": "2025",
+          "value": 467,
+          "display": "$467",
+          "unit": "$ per day",
+          "state": 405,
+          "us": null,
+          "county": 540,
+          "adjusted": null,
+          "verdict": null,
+          "note": "Not the price anyone pays. The California and county figures are medians.",
+          "source_id": "hcai",
+          "as_of": "2026-02-17"
+        },
+        {
+          "label": "Paid to companies tied to its owners",
+          "period": "2025",
+          "value": 6085359,
+          "display": "$6,085,359",
+          "unit": "$",
+          "state": null,
+          "us": null,
+          "county": null,
+          "adjusted": null,
+          "verdict": null,
+          "note": "Mostly a management fee and building rent. This is legal and common.",
+          "source_id": "hcai",
+          "as_of": "2026-02-17"
+        }
+      ],
+      "payer_mix": [
+        {
+          "label": "Medi-Cal",
+          "percent": 67,
+          "source_id": "hcai",
+          "as_of": "2026-02-17"
+        },
+        {
+          "label": "Medicare",
+          "percent": 28,
+          "source_id": "hcai",
+          "as_of": "2026-02-17"
+        },
+        {
+          "label": "Other",
+          "percent": 4,
+          "source_id": "hcai",
+          "as_of": "2026-02-17"
+        },
+        {
+          "label": "Self-pay",
+          "percent": 0.6,
+          "source_id": "hcai",
+          "as_of": "2026-02-17"
+        }
+      ],
+      "note": "These are signals to ask about, not proof. As submitted by the home to the state, and not audited."
+    },
+    "owners": [
+      {
+        "name": "Glacier Bay Holdings, LLC",
+        "role": "Licensee (for-profit company)",
+        "percent": null,
+        "since": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "name": "Links Healthcare Group LLC",
+        "role": "Runs the home (32 facilities)",
+        "percent": null,
+        "since": "2019-10-07",
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "name": "Individual owner 1",
+        "role": "Direct owner",
+        "percent": 24,
+        "since": "2019-10-07",
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "name": "Individual owner 2",
+        "role": "Direct owner",
+        "percent": 24,
+        "since": "2019-10-07",
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      }
+    ],
+    "rcfe_reports": [],
+    "citations": null
+  },
+  "cost": {
+    "kind": "listed_charge",
+    "listed_charge": {
+      "amount": 467,
+      "year": 2025,
+      "source_id": "hcai",
+      "as_of": "2026-02-17"
+    },
+    "county_range": null,
+    "ask_items": [
+      "Daily rate for the room",
+      "What the daily rate leaves out",
+      "Extra charges, such as supplies, laundry and therapy",
+      "Deposit, and whether any of it is refunded",
+      "How much the price went up each year for the last 3 years"
+    ]
+  },
+  "cant_tell": [
+    {
+      "lead": "Whether a bed is open today.",
+      "text": "Not public. Call."
+    },
+    {
+      "lead": "The price you’d pay.",
+      "text": "Not public. The listed charge is not a price, and prices families report are ranges, not quotes."
+    },
+    {
+      "lead": "Which Medicare Advantage plans it takes.",
+      "text": "Not public in one place. Ask the plan and the home."
+    },
+    {
+      "lead": "The list of complaints and what happened.",
+      "text": "Not available here yet. See Cal Health Find."
+    },
+    {
+      "lead": "How the $60,000 appeal ends.",
+      "text": "It was still open when we pulled the records."
+    },
+    {
+      "lead": "Lawsuits, how families rate it, food and daily life.",
+      "text": "Not collected anywhere public. Visit, including on a weekend, and talk to the Ombudsman."
+    },
+    {
+      "lead": "Anything after the data dates on this page.",
+      "text": null
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does Westwood take Medi-Cal?",
+      "a": "Yes. It takes Medicare and Medi-Cal. In 2025, Medi-Cal paid for 67% of its resident days and Medicare 28%.",
+      "source_ids": [
+        "cms",
+        "hcai"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "q": "Has it been fined?",
+      "a": "California fined it 11 times between 2021 and October 2026, $141,000 in total. The largest, $60,000, is under appeal. Medicare fined it $31,936 in March 2026.",
+      "source_ids": [
+        "cdph",
+        "cms"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "q": "Who owns it?",
+      "a": "Glacier Bay Holdings, LLC, a for-profit company. Links Healthcare Group runs it, along with 31 other homes.",
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    }
+  ],
+  "nearby": [],
+  "concern": {
+    "regulator": "cdph",
+    "complaint_url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/Complaint.aspx",
+    "county": "Santa Clara"
+  },
+  "sources": [
+    {
+      "id": "cms",
+      "name": "Medicare (CMS)",
+      "url": "https://data.cms.gov/provider-data/topics/nursing-homes",
+      "as_of": "2026-11-01",
+      "agency_date": "2026-11-01",
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 45
+    },
+    {
+      "id": "cdph",
+      "name": "California (CDPH) enforcement file",
+      "url": "https://datavisualization.cdph.ca.gov/t/LNC/views/SEA_CHF/Details.csv",
+      "as_of": "2026-12-03",
+      "agency_date": null,
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 7
+    },
+    {
+      "id": "chf",
+      "name": "California (CDPH) inspection reports on Cal Health Find",
+      "url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/Home.aspx",
+      "as_of": "2026-12-03",
+      "agency_date": null,
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 30
+    },
+    {
+      "id": "hcai",
+      "name": "State money report (HCAI) 2025, as submitted, unaudited",
+      "url": "https://hcai.ca.gov/data/cost-transparency/",
+      "as_of": "2026-02-17",
+      "agency_date": "2026-02-17",
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 365
+    }
+  ],
+  "coverage": [
+    {
+      "source": "cms",
+      "since": "2021-04-26",
+      "note": "Inspections since 26 April 2021 (routine and complaint visits)."
+    },
+    {
+      "source": "cdph",
+      "since": "2021-01-01",
+      "note": "State fines, 2021 to October 2026."
+    },
+    {
+      "source": "chf",
+      "since": "2026-05-20",
+      "note": "We have read the two Class A notices from 2026."
+    }
+  ]
+}

@@ -1,0 +1,1008 @@
+{
+  "v": 1,
+  "slug": "advanced-health-care-of-reno-reno-nv",
+  "facility_id": "fcc-advanced-health-care-of-reno",
+  "kind": "snf",
+  "scope": "us_cms",
+  "state": "nv",
+  "status": "open",
+  "robots": "noindex",
+  "data_changed_at": "2026-12-03T00:00:00Z",
+  "name": "Advanced Health Care of Reno",
+  "type_line": "Nursing home, 42 beds",
+  "address": {
+    "street": "961 Kuenzli Street",
+    "city": "Reno",
+    "zip": "89502",
+    "county": "Washoe",
+    "lat": 39.5283,
+    "lng": -119.8
+  },
+  "phone": "(775) 470-7200",
+  "capacity": 42,
+  "small_home": false,
+  "identity": {
+    "source_id": "cms",
+    "as_of": "2026-11-01"
+  },
+  "ids": {
+    "ccn": "295096",
+    "facid": null,
+    "hcai": null,
+    "cdss_license": null,
+    "google_place_id": null
+  },
+  "certs": {
+    "medicare": true,
+    "medicaid": false,
+    "alw": null,
+    "source_id": "cms",
+    "as_of": "2026-11-01"
+  },
+  "care": null,
+  "license": null,
+  "owner_change": null,
+  "closed_on": null,
+  "card": {
+    "slug": "advanced-health-care-of-reno-reno-nv",
+    "name": "Advanced Health Care of Reno",
+    "kind": "snf",
+    "scope": "us_cms",
+    "lat": 39.5283,
+    "lng": -119.8,
+    "city": "Reno",
+    "zip": "89502",
+    "county": "Washoe",
+    "capacity": 42,
+    "quality": null,
+    "stars": 5,
+    "headline": "No federal fines",
+    "headline_kind": "good",
+    "type_line": "Nursing home, 42 beds",
+    "flags": {
+      "memory": null,
+      "hospice": null,
+      "medicare": true,
+      "medicaid": false,
+      "alw": null
+    }
+  },
+  "score": {
+    "status": "not_scored",
+    "quality": null,
+    "reasons": [
+      "We don't score nursing homes yet."
+    ],
+    "source_ids": [
+      "cms"
+    ],
+    "as_of": "2026-11-01"
+  },
+  "stars": {
+    "overall": 5,
+    "inspection": 4,
+    "staffing": 4,
+    "qm": 5,
+    "source_id": "cms",
+    "as_of": "2026-11-01"
+  },
+  "bottom_line": {
+    "text": "A small rehab home with high nurse time and good results getting people home. Inspectors found no harm at its last 3 full inspections. It doesn’t take Medicaid.",
+    "source_ids": [
+      "cms"
+    ],
+    "as_of": "2026-11-01"
+  },
+  "facts": [
+    {
+      "label": "Size",
+      "value": "42 beds",
+      "note": null,
+      "source_id": "cms",
+      "as_of": "2026-11-01"
+    },
+    {
+      "label": "Pays with",
+      "value": "Medicare",
+      "note": "Not Medicaid",
+      "source_id": "cms",
+      "as_of": "2026-11-01"
+    },
+    {
+      "label": "Price",
+      "value": "Not public",
+      "note": "Ask",
+      "source_id": "cms",
+      "as_of": "2026-11-01"
+    },
+    {
+      "label": "Last inspection",
+      "value": "November 2025",
+      "note": null,
+      "source_id": "cms",
+      "as_of": "2026-11-01"
+    }
+  ],
+  "know": [
+    {
+      "lead": "Most rehab patients made it home.",
+      "text": "74.5%, compared with 50.6% nationally. Medicare rates this better than the national rate.",
+      "anchor": "r-rehab",
+      "question": "What’s the plan to get Mom home, and when does it start?",
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "lead": "Medicine storage was cited at all 3 recent inspections.",
+      "text": "No harm was found.",
+      "anchor": "r-inspect",
+      "question": "Medicine labels and storage were cited three times in a row. What’s different now?",
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "lead": "It doesn’t take Medicaid.",
+      "text": "If a stay gets long and savings run out, Medicaid can’t pay for care here.",
+      "anchor": "r-license",
+      "question": "What happens if Mom needs to stay longer than Medicare pays for?",
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    }
+  ],
+  "questions_more": [
+    "Who is the nurse in charge at night and on weekends?",
+    "How do you check that medicines are given correctly?"
+  ],
+  "call_first": [
+    "Is there a bed?",
+    "Is Mom’s insurance plan accepted?",
+    "What is the actual daily rate? Ask for it in writing."
+  ],
+  "tiles": [
+    {
+      "id": "inspections",
+      "title": "Inspections",
+      "number": "0",
+      "number_label": "harm-level findings",
+      "verdict": "No harm at the 3 full inspections since November 2023. No federal fines.",
+      "badge": {
+        "tone": "good",
+        "text": "No harm found"
+      },
+      "details": null,
+      "miss": null,
+      "chart": {
+        "caption": "Findings per full inspection",
+        "unit": "findings",
+        "rows": [
+          {
+            "label": "Nov 2023",
+            "value": 8,
+            "display": "8"
+          },
+          {
+            "label": "Oct 2024",
+            "value": 3,
+            "display": "3"
+          },
+          {
+            "label": "Nov 2025",
+            "value": 7,
+            "display": "7"
+          }
+        ]
+      },
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "id": "nurse-time",
+      "title": "Nurse time",
+      "number": "1.62",
+      "number_label": "RN hours per resident per day",
+      "verdict": "More than double the US average of 0.69.",
+      "badge": {
+        "tone": "good",
+        "text": "Strength"
+      },
+      "details": null,
+      "miss": null,
+      "chart": {
+        "caption": "Registered-nurse hours, Apr to Jun 2026",
+        "unit": "hours per resident per day",
+        "rows": [
+          {
+            "label": "This home",
+            "value": 1.62,
+            "display": "1.62"
+          },
+          {
+            "label": "US",
+            "value": 0.69,
+            "display": "0.69"
+          }
+        ]
+      },
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "id": "rehab",
+      "title": "Rehab results",
+      "number": "74.5%",
+      "number_label": "went home after rehab",
+      "verdict": "Compared with 50.6% nationally. Medicare rates this better than the national rate.",
+      "badge": {
+        "tone": "good",
+        "text": "Better than national"
+      },
+      "details": null,
+      "miss": null,
+      "chart": {
+        "caption": "Medicare rehab patients who went home, Oct 2023 to Sep 2025",
+        "unit": "%",
+        "rows": [
+          {
+            "label": "This home",
+            "value": 74.5,
+            "display": "74.5%"
+          },
+          {
+            "label": "National",
+            "value": 50.6,
+            "display": "50.6%"
+          }
+        ]
+      },
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "id": "turnover",
+      "title": "Staff turnover",
+      "number": "40.7%",
+      "number_label": "nursing staff turnover in a year",
+      "verdict": "Lower than the US average of 45.3%.",
+      "badge": {
+        "tone": "good",
+        "text": "Better than average"
+      },
+      "details": null,
+      "miss": null,
+      "chart": null,
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    }
+  ],
+  "record": {
+    "inspections": [
+      {
+        "id": "2025-11-20-federal",
+        "date": "2025-11-20",
+        "type": "federal",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2025-11-20-F0655",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0655",
+            "tag_text": "Create and put into place a plan for meeting the resident's most immediate needs within 48 hours of being admitted",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-11-20-F0656",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0656",
+            "tag_text": "Develop and implement a complete care plan that meets all the resident's needs, with timetables and actions that can be measured.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-11-20-F0759",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0759",
+            "tag_text": "Ensure medication error rates are not 5 percent or greater.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-11-20-F0761",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0761",
+            "tag_text": "Ensure drugs and biologicals used in the facility are labeled in accordance with currently accepted professional principles; and all drugs and biologicals must be stored in locked compartments, separately locked, compartments for controlled drugs.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-11-20-F0812",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0812",
+            "tag_text": "Procure food from sources approved or considered satisfactory and store, prepare, distribute and serve food in accordance with professional standards.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-11-20-F0838",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0838",
+            "tag_text": "Conduct and document a facility-wide assessment to determine what resources are necessary to care for residents competently during both day-to-day operations (including nights and weekends) and emergencies.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-11-20-F0908",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0908",
+            "tag_text": "Keep all essential equipment working safely.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2025-11-20-fire",
+        "date": "2025-11-20",
+        "type": "fire",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2025-11-20-E0018",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "E0018",
+            "tag_text": "Establish procedures for tracking staff and patients during an emergency.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-11-20-E0037",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "E0037",
+            "tag_text": "Establish staff and initial training requirements.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-11-20-K0346",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0346",
+            "tag_text": "Follow proper procedures when the fire alarm was out of service for more than 4 hours.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-11-20-K0354",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0354",
+            "tag_text": "Follow proper procedures when the automatic sprinkler systems was out of service for more than 10 hours.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2025-11-20-K0712",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0712",
+            "tag_text": "Have simulated fire drills held at unexpected times.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2024-10-31-federal",
+        "date": "2024-10-31",
+        "type": "federal",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2024-10-31-F0689",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0689",
+            "tag_text": "Ensure that a nursing home area is free from accident hazards and provides adequate supervision to prevent accidents.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2024-10-31-F0730",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0730",
+            "tag_text": "Observe each nurse aide's job performance and give regular training.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2024-10-31-F0761",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0761",
+            "tag_text": "Ensure drugs and biologicals used in the facility are labeled in accordance with currently accepted professional principles; and all drugs and biologicals must be stored in locked compartments, separately locked, compartments for controlled drugs.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2024-10-31-fire",
+        "date": "2024-10-31",
+        "type": "fire",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2024-10-31-K0923",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0923",
+            "tag_text": "Have proper medical gas storage and administration areas.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2024-10-31-E0035",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "E0035",
+            "tag_text": "Provide family notifications of emergency plan.",
+            "severity": "C",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2024-10-31-E0039",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "E0039",
+            "tag_text": "Conduct testing and exercise requirements.",
+            "severity": "C",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2023-11-30-federal",
+        "date": "2023-11-30",
+        "type": "federal",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2023-11-30-F0880",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0880",
+            "tag_text": "Provide and implement an infection prevention and control program.",
+            "severity": "E",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-30-F0550",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0550",
+            "tag_text": "Honor the resident's right to a dignified existence, self-determination, communication, and to exercise his or her rights.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-30-F0689",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0689",
+            "tag_text": "Ensure that a nursing home area is free from accident hazards and provides adequate supervision to prevent accidents.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-30-F0690",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0690",
+            "tag_text": "Provide appropriate care for residents who are continent or incontinent of bowel/bladder, appropriate catheter care, and appropriate care to prevent urinary tract infections.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-30-F0695",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0695",
+            "tag_text": "Provide safe and appropriate respiratory care for a resident when needed.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-30-F0759",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0759",
+            "tag_text": "Ensure medication error rates are not 5 percent or greater.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-30-F0761",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0761",
+            "tag_text": "Ensure drugs and biologicals used in the facility are labeled in accordance with currently accepted professional principles; and all drugs and biologicals must be stored in locked compartments, separately locked, compartments for controlled drugs.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-30-F0812",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "F0812",
+            "tag_text": "Procure food from sources approved or considered satisfactory and store, prepare, distribute and serve food in accordance with professional standards.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "id": "2023-11-30-fire",
+        "date": "2023-11-30",
+        "type": "fire",
+        "complaint": false,
+        "findings": [
+          {
+            "id": "2023-11-30-K0232",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0232",
+            "tag_text": "Have corridors or aisles that are unobstructed and are at least 8 feet in width.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-30-K0511",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0511",
+            "tag_text": "Have properly installed electrical wiring and gas equipment.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          },
+          {
+            "id": "2023-11-30-K0920",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [],
+            "tag": "K0920",
+            "tag_text": "Ensure proper usage of power strips and extension cords.",
+            "severity": "D",
+            "source_url": "https://www.medicare.gov/care-compare/details/nursing-home/295096",
+            "in_current_source": true
+          }
+        ],
+        "note": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      }
+    ],
+    "fines": [],
+    "complaints": {
+      "available": false,
+      "url": null,
+      "note": "Not available here. We show Medicare’s records only outside California.",
+      "items": []
+    },
+    "staffing": {
+      "rows": [
+        {
+          "label": "Registered nurse",
+          "period": "Apr to Jun 2026",
+          "value": 1.62,
+          "display": "1.62",
+          "unit": "hours per resident per day",
+          "state": null,
+          "us": 0.69,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Licensed practical or vocational nurse",
+          "period": "Apr to Jun 2026",
+          "value": 0.66,
+          "display": "0.66",
+          "unit": "hours per resident per day",
+          "state": null,
+          "us": 0.86,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Nurse aide",
+          "period": "Apr to Jun 2026",
+          "value": 2.78,
+          "display": "2.78",
+          "unit": "hours per resident per day",
+          "state": null,
+          "us": 2.35,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Total nursing",
+          "period": "Apr to Jun 2026",
+          "value": 5.06,
+          "display": "5.06",
+          "unit": "hours per resident per day",
+          "state": null,
+          "us": 3.9,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Weekend total",
+          "period": "Apr to Jun 2026",
+          "value": 4.24,
+          "display": "4.24",
+          "unit": "hours per resident per day",
+          "state": null,
+          "us": 3.43,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Weekend registered nurse",
+          "period": "Apr to Jun 2026",
+          "value": 1.0,
+          "display": "1.00",
+          "unit": "hours per resident per day",
+          "state": null,
+          "us": 0.48,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Nursing staff turnover",
+          "period": "Apr 2025 to Mar 2026",
+          "value": 40.7,
+          "display": "40.7%",
+          "unit": "%",
+          "state": null,
+          "us": 45.3,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Registered nurse turnover",
+          "period": "Apr 2025 to Mar 2026",
+          "value": 30.8,
+          "display": "30.8%",
+          "unit": "%",
+          "state": null,
+          "us": 42.5,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": null,
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        }
+      ],
+      "conflicts": [],
+      "note": "From payroll records the home reports. It isn’t a head count on a given shift."
+    },
+    "rehab": {
+      "rows": [
+        {
+          "label": "Went home or back to the community",
+          "period": "Oct 2023 to Sep 2025, 681 stays",
+          "value": 74.5,
+          "display": "74.5%",
+          "unit": "%",
+          "state": null,
+          "us": 50.6,
+          "county": null,
+          "adjusted": "risk_adjusted",
+          "verdict": "better",
+          "note": "Medicare adjusts the home’s rate for how sick its patients are, then compares it with the national rate.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Back in hospital within 30 days of leaving, preventable",
+          "period": "Oct 2023 to Sep 2025",
+          "value": 9.7,
+          "display": "9.7%",
+          "unit": "%",
+          "state": null,
+          "us": 10.9,
+          "county": null,
+          "adjusted": "risk_adjusted",
+          "verdict": "same",
+          "note": "Medicare adjusts the home’s rate for how sick its patients are, then compares it with the national rate.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Infections that needed a hospital stay",
+          "period": "Oct 2024 to Sep 2025",
+          "value": 5.0,
+          "display": "5.0%",
+          "unit": "%",
+          "state": null,
+          "us": 7.2,
+          "county": null,
+          "adjusted": "risk_adjusted",
+          "verdict": "better",
+          "note": "Medicare adjusts the home’s rate for how sick its patients are, then compares it with the national rate.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        },
+        {
+          "label": "Able to care for themselves and move around at discharge",
+          "period": "2025, 323 residents",
+          "value": 70.0,
+          "display": "70.0%",
+          "unit": "%",
+          "state": null,
+          "us": 59.0,
+          "county": null,
+          "adjusted": "raw",
+          "verdict": null,
+          "note": "Medicare gives no verdict.",
+          "source_id": "cms",
+          "as_of": "2026-11-01"
+        }
+      ],
+      "note": null
+    },
+    "money": null,
+    "owners": [
+      {
+        "name": "AHC of Reno, LLC",
+        "role": "Licensed business (for-profit company)",
+        "percent": null,
+        "since": null,
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      },
+      {
+        "name": "New AHC Holdings, LLC",
+        "role": "Direct owner (Advanced Health Care, 26 facilities)",
+        "percent": 100,
+        "since": "2021-01-01",
+        "source_id": "cms",
+        "as_of": "2026-11-01"
+      }
+    ],
+    "rcfe_reports": [],
+    "citations": null
+  },
+  "cost": {
+    "kind": "not_public",
+    "listed_charge": null,
+    "county_range": null,
+    "ask_items": [
+      "Daily rate for the room",
+      "What the daily rate leaves out",
+      "Extra charges, such as supplies, laundry and therapy",
+      "Deposit, and whether any of it is refunded",
+      "How much the price went up each year for the last 3 years"
+    ]
+  },
+  "cant_tell": [
+    {
+      "lead": "State fines, state reports and finances.",
+      "text": "We only have Medicare’s records outside California."
+    },
+    {
+      "lead": "Whether a bed is open today.",
+      "text": "Not public. Call."
+    },
+    {
+      "lead": "The price you’d pay.",
+      "text": "Not public. Ask for it in writing."
+    },
+    {
+      "lead": "Which Medicare Advantage plans it takes.",
+      "text": "Not public in one place. Ask the plan and the home."
+    },
+    {
+      "lead": "The list of complaints and what happened.",
+      "text": "Not available here."
+    },
+    {
+      "lead": "Lawsuits, how families rate it, food and daily life.",
+      "text": "Not collected anywhere public. Visit, including on a weekend."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does it take Medicaid?",
+      "a": "No. Medicare lists it as taking Medicare only.",
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    },
+    {
+      "q": "Has it been fined?",
+      "a": "Medicare lists no federal fines. We don’t have Nevada’s state fines.",
+      "source_ids": [
+        "cms"
+      ],
+      "as_of": "2026-11-01"
+    }
+  ],
+  "nearby": [],
+  "concern": {
+    "regulator": "state",
+    "complaint_url": "https://www.dpbh.nv.gov/",
+    "county": "Washoe"
+  },
+  "sources": [
+    {
+      "id": "cms",
+      "name": "Medicare (CMS)",
+      "url": "https://data.cms.gov/provider-data/topics/nursing-homes",
+      "as_of": "2026-11-01",
+      "agency_date": "2026-11-01",
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 45
+    }
+  ],
+  "coverage": [
+    {
+      "source": "cms",
+      "since": "2023-11-30",
+      "note": "Inspections since 30 November 2023."
+    }
+  ]
+}

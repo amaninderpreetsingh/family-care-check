@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "key": "nv",
+  "state": "nv",
+  "county": null,
+  "neighbors": [],
+  "items": [
+    {
+      "slug": "advanced-health-care-of-reno-reno-nv",
+      "name": "Advanced Health Care of Reno",
+      "kind": "snf",
+      "scope": "us_cms",
+      "lat": 39.5283,
+      "lng": -119.8,
+      "city": "Reno",
+      "zip": "89502",
+      "county": "Washoe",
+      "capacity": 42,
+      "quality": null,
+      "stars": 5,
+      "headline": "No federal fines",
+      "headline_kind": "good",
+      "type_line": "Nursing home, 42 beds",
+      "flags": {
+        "memory": null,
+        "hospice": null,
+        "medicare": true,
+        "medicaid": false,
+        "alw": null
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "cms",
+      "name": "Medicare (CMS)",
+      "url": "https://data.cms.gov/provider-data/topics/nursing-homes",
+      "as_of": "2026-11-01",
+      "agency_date": "2026-11-01",
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 45
+    }
+  ]
+}

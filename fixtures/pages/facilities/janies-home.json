@@ -1,0 +1,883 @@
+{
+  "v": 1,
+  "slug": "janies-home-foster-city-ca",
+  "facility_id": "fcc-janies-home",
+  "kind": "rcfe",
+  "scope": "ca_full",
+  "state": "ca",
+  "status": "open",
+  "robots": "index",
+  "data_changed_at": "2026-12-03T00:00:00Z",
+  "name": "Janie’s Home",
+  "type_line": "Assisted living, 6 beds",
+  "address": {
+    "street": "197 Flying Cloud Isle",
+    "city": "Foster City",
+    "zip": "94404",
+    "county": "San Mateo",
+    "lat": 37.56456,
+    "lng": -122.26077
+  },
+  "phone": "(650) 349-2943",
+  "capacity": 6,
+  "small_home": true,
+  "identity": {
+    "source_id": "cdss",
+    "as_of": "2026-12-03"
+  },
+  "ids": {
+    "ccn": null,
+    "facid": null,
+    "hcai": null,
+    "cdss_license": "415600809",
+    "google_place_id": null
+  },
+  "certs": {
+    "medicare": false,
+    "medicaid": false,
+    "alw": null,
+    "source_id": "cdss",
+    "as_of": "2026-12-03"
+  },
+  "care": {
+    "dementia": false,
+    "hospice": 3,
+    "nonambulatory": 5,
+    "bedridden": 1,
+    "note": "Age 60 and over. Memory care isn’t listed on its license.",
+    "source_id": "cdss",
+    "as_of": "2026-12-03"
+  },
+  "license": {
+    "licensee": "M3FlyingC Inc.",
+    "manager": null,
+    "licensed_on": "2010-01-21",
+    "note": null,
+    "source_id": "cdss",
+    "as_of": "2026-12-03"
+  },
+  "owner_change": null,
+  "closed_on": null,
+  "card": {
+    "slug": "janies-home-foster-city-ca",
+    "name": "Janie’s Home",
+    "kind": "rcfe",
+    "scope": "ca_full",
+    "lat": 37.56456,
+    "lng": -122.26077,
+    "city": "Foster City",
+    "zip": "94404",
+    "county": "San Mateo",
+    "capacity": 6,
+    "quality": 26,
+    "stars": null,
+    "headline": "Unchecked caregiver, 2023; hot water, 2026",
+    "headline_kind": "serious",
+    "type_line": "Assisted living, 6 beds",
+    "flags": {
+      "memory": false,
+      "hospice": true,
+      "medicare": false,
+      "medicaid": false,
+      "alw": null
+    }
+  },
+  "score": {
+    "status": "scored",
+    "quality": 26,
+    "reasons": [
+      "24 serious (Type A) citations: 48 points off.",
+      "7 Type B citations: 7 points off.",
+      "3 upheld complaint allegations: 9 points off.",
+      "2 fines: 10 points off. The state’s reports show fines at 6 visits. This draft score counts only 2 of them."
+    ],
+    "source_ids": [
+      "cdss",
+      "cdss_reports"
+    ],
+    "as_of": "2026-12-03"
+  },
+  "stars": null,
+  "bottom_line": {
+    "text": "A 6-bed home with many serious citations since 2023, including a worker with no background check and water hot enough to burn. Too-hot water was cited in both 2025 and 2026, then fixed in February 2026.",
+    "source_ids": [
+      "cdss",
+      "cdss_reports"
+    ],
+    "as_of": "2026-12-03"
+  },
+  "facts": [
+    {
+      "label": "Size",
+      "value": "6 beds",
+      "note": null,
+      "source_id": "cdss",
+      "as_of": "2026-12-03"
+    },
+    {
+      "label": "Care",
+      "value": "Hospice for up to 3",
+      "note": null,
+      "source_id": "cdss",
+      "as_of": "2026-12-03"
+    },
+    {
+      "label": "Price",
+      "value": "Not public",
+      "note": "Ask",
+      "source_id": "cdss",
+      "as_of": "2026-12-03"
+    },
+    {
+      "label": "Last state visit",
+      "value": "February 2026",
+      "note": null,
+      "source_id": "cdss",
+      "as_of": "2026-12-03"
+    }
+  ],
+  "know": [
+    {
+      "lead": "A worker had no background check in 2023.",
+      "text": "The state found it in October and again in November.",
+      "anchor": "r-reports",
+      "question": "Has everyone who works here passed the state’s fingerprint background check?",
+      "source_ids": [
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "lead": "Bathroom water was over 157°F in January 2026.",
+      "text": "It was also too hot in January 2025. The state found it fixed in February 2026.",
+      "anchor": "r-reports",
+      "question": "What temperature is the bathroom water today? Can I see you test it?",
+      "source_ids": [
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "lead": "The medicine room was unlocked in January 2026.",
+      "text": "The state found it locked in February 2026.",
+      "anchor": "r-reports",
+      "question": "Where are medicines kept, and who has the key?",
+      "source_ids": [
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    }
+  ],
+  "questions_more": [
+    "Do you have current liability insurance? Can I see it?",
+    "Who is here overnight?"
+  ],
+  "call_first": [
+    "Is there a room?",
+    "What is the actual monthly price? Ask for it in writing."
+  ],
+  "tiles": [
+    {
+      "id": "complaints",
+      "title": "Complaints",
+      "number": "3 of 3",
+      "number_label": "allegations upheld",
+      "verdict": "All from one complaint in 2023, about building work and missing notices.",
+      "badge": {
+        "tone": "caution",
+        "text": "Minor problems"
+      },
+      "details": null,
+      "miss": null,
+      "chart": null,
+      "source_ids": [
+        "cdss",
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "id": "serious-citations",
+      "title": "Serious citations",
+      "number": "24",
+      "number_label": "Type A citations since 2023",
+      "verdict": "For background checks, hot water, unlocked medicines and sharp items, among others. There were 7 less serious (Type B) ones too.",
+      "badge": {
+        "tone": "serious",
+        "text": "Serious problem"
+      },
+      "details": null,
+      "miss": null,
+      "chart": null,
+      "source_ids": [
+        "cdss",
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "id": "yearly-inspections",
+      "title": "Yearly inspections",
+      "number": "0 of 3",
+      "number_label": "found no citations",
+      "verdict": "Every yearly inspection since 2024 gave at least 4 serious (Type A) citations.",
+      "badge": {
+        "tone": "serious",
+        "text": "Repeat issue"
+      },
+      "details": null,
+      "miss": null,
+      "chart": {
+        "caption": "Type A citations per yearly inspection",
+        "unit": "citations",
+        "rows": [
+          {
+            "label": "Jan 2024",
+            "value": 6,
+            "display": "6"
+          },
+          {
+            "label": "Jan 2025",
+            "value": 6,
+            "display": "6"
+          },
+          {
+            "label": "Jan 2026",
+            "value": 4,
+            "display": "4"
+          }
+        ]
+      },
+      "source_ids": [
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    }
+  ],
+  "record": {
+    "inspections": [],
+    "fines": [],
+    "complaints": {
+      "available": true,
+      "url": "https://www.ccld.dss.ca.gov/carefacilitysearch/",
+      "note": "Complaints are in the state’s reports on this page.",
+      "items": []
+    },
+    "staffing": null,
+    "rehab": null,
+    "money": null,
+    "owners": [],
+    "rcfe_reports": [
+      {
+        "id": "415600809-9",
+        "license": "415600809",
+        "date": "2026-02-25",
+        "type": "other",
+        "items": [
+          {
+            "id": "415600809-9-1",
+            "check": "passed",
+            "plain": "Fixed: the bathroom water was 106°F to 110°F, and the medicine room was locked.",
+            "quotes": [
+              {
+                "text": "the above citations are now cleared",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "LPA observed the above citations are now cleared as the water temperature in the resident bathrooms was measured at 106-110 degree F and the medication room was locked and inaccessible to residents in care."
+              }
+            ],
+            "outcome": null,
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600809&inx=9",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600809-8",
+        "license": "415600809",
+        "date": "2026-02-05",
+        "type": "other",
+        "items": [
+          {
+            "id": "415600809-8-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "1569.605 Liability insurance; coverage requirements"
+              }
+            ],
+            "outcome": null,
+            "citation": "type_b"
+          }
+        ],
+        "fine_amount": 1300,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600809&inx=8",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600809-7",
+        "license": "415600809",
+        "date": "2026-01-29",
+        "type": "annual",
+        "items": [
+          {
+            "id": "415600809-7-1",
+            "check": "passed",
+            "plain": "Bathroom water was over 157°F, hot enough to burn.",
+            "quotes": [
+              {
+                "text": "over 157 degrees F",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "LPA observed the water temperature in the bathrooms were over 157 degrees F which poses an immediate health, safety or personal rights risk to persons in care."
+              }
+            ],
+            "outcome": null,
+            "citation": "type_a"
+          },
+          {
+            "id": "415600809-7-2",
+            "check": "passed",
+            "plain": "Sharp items weren’t locked away.",
+            "quotes": [
+              {
+                "text": "sharps were not locked",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "LPA observed sharps were not locked and accessible to residents in care which poses an immediate health, safety or personal rights risk to persons in care."
+              }
+            ],
+            "outcome": null,
+            "citation": "type_a"
+          },
+          {
+            "id": "415600809-7-3",
+            "check": "passed",
+            "plain": "The medicine room was unlocked and open.",
+            "quotes": [
+              {
+                "text": "the medication room door was unlocked and opened",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "LPA observed the medication room door was unlocked and opened which poses an immediate health, safety or personal rights risk to persons in care."
+              }
+            ],
+            "outcome": null,
+            "citation": "type_a"
+          }
+        ],
+        "fine_amount": 100,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600809&inx=7",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600809-4",
+        "license": "415600809",
+        "date": "2025-01-07",
+        "type": "annual",
+        "items": [
+          {
+            "id": "415600809-4-1",
+            "check": "passed",
+            "plain": "Kitchen and bathroom water was 139°F to 156°F, hot enough to burn.",
+            "quotes": [
+              {
+                "text": "measured at 139- 156 degrees F",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "hot water temperature in the kitchen ad bathroom were measured at 139- 156 degrees F which poses an immediate health, safety or personal rights risk to persons in care."
+              }
+            ],
+            "outcome": null,
+            "citation": "type_a"
+          },
+          {
+            "id": "415600809-4-2",
+            "check": "passed",
+            "plain": "Emergency drills weren’t done as required.",
+            "quotes": [
+              {
+                "text": "the emergency and disaster drills were not completed accordingly",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "the emergency and disaster drills were not completed accordingly"
+              }
+            ],
+            "outcome": null,
+            "citation": "type_a"
+          },
+          {
+            "id": "415600809-4-3",
+            "check": "passed",
+            "plain": "The home had no current liability insurance.",
+            "quotes": [
+              {
+                "text": "facility did not have a current Liability Insurance",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "facility did not have a current Liability Insurance"
+              }
+            ],
+            "outcome": null,
+            "citation": "type_b"
+          }
+        ],
+        "fine_amount": 500,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600809&inx=4",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600809-3",
+        "license": "415600809",
+        "date": "2024-01-10",
+        "type": "annual",
+        "items": [
+          {
+            "id": "415600809-3-1",
+            "check": "passed",
+            "plain": "The garage was used as living space without a permit.",
+            "quotes": [
+              {
+                "text": "living space in the garage without a proper permit",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "LPA observed an Accessory Dwelling Unit (ADU) as living space in the garage without a proper permit which poses an immediate health, safety or personal rights risk to persons in care."
+              }
+            ],
+            "outcome": null,
+            "citation": "type_a"
+          },
+          {
+            "id": "415600809-3-2",
+            "check": "passed",
+            "plain": "Sharp items and chemicals weren’t locked away.",
+            "quotes": [
+              {
+                "text": "sharps and chemicals were not locked",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "sharps and chemicals were not locked and accessible to resident in care which poses an immediate health, safety or personal rights risk to persons in care."
+              }
+            ],
+            "outcome": null,
+            "citation": "type_a"
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600809&inx=3",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600809-2",
+        "license": "415600809",
+        "date": "2023-11-16",
+        "type": "other",
+        "items": [
+          {
+            "id": "415600809-2-1",
+            "check": "passed",
+            "plain": "Fixed: the home was clean and tidy, and the required notices were up.",
+            "quotes": [
+              {
+                "text": "cleaned and tidy",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "LPA observed facility to be cleaned and tidy, there was no apparent noise from the construction, and required poster posted on the wall by the medication/office."
+              }
+            ],
+            "outcome": null,
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600809&inx=2",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600809-6",
+        "license": "415600809",
+        "date": "2023-11-03",
+        "type": "other",
+        "items": [
+          {
+            "id": "415600809-6-1",
+            "check": "passed",
+            "plain": "The state again found a worker with no fingerprint background check.",
+            "quotes": [
+              {
+                "text": "LPA observed S1 to be not fingerprint cleared",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "LPA observed S1 to be not fingerprint cleared"
+              }
+            ],
+            "outcome": null,
+            "citation": "type_a"
+          }
+        ],
+        "fine_amount": 350,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600809&inx=6",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600809-1",
+        "license": "415600809",
+        "date": "2023-11-03",
+        "type": "other",
+        "items": [
+          {
+            "id": "415600809-1-1",
+            "check": "passed",
+            "plain": "Problems from October weren’t fixed on time, so the state fined the home $2,800.",
+            "quotes": [
+              {
+                "text": "A total civil penalty of $2,800 is being assessed",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "A total civil penalty of $2,800 is being assessed"
+              }
+            ],
+            "outcome": null,
+            "citation": null
+          }
+        ],
+        "fine_amount": 2800,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600809&inx=1",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600809-5",
+        "license": "415600809",
+        "date": "2023-10-19",
+        "type": "other",
+        "items": [
+          {
+            "id": "415600809-5-1",
+            "check": "passed",
+            "plain": "A worker had no fingerprint background check.",
+            "quotes": [
+              {
+                "text": "LPA observed S1 to be not fingerprint cleared",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "LPA observed S1 to be not fingerprint cleared"
+              }
+            ],
+            "outcome": null,
+            "citation": "type_a"
+          },
+          {
+            "id": "415600809-5-2",
+            "check": "passed",
+            "plain": "Two workers had no personnel files.",
+            "quotes": [
+              {
+                "text": "facility did not have S1 and S3's personnel files",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "facility did not have S1 and S3's personnel files"
+              }
+            ],
+            "outcome": null,
+            "citation": "type_a"
+          }
+        ],
+        "fine_amount": 500,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600809&inx=5",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600809-0",
+        "license": "415600809",
+        "date": "2023-10-19",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600809-0-1",
+            "check": "passed",
+            "plain": "The home was cluttered during building work.",
+            "quotes": [
+              {
+                "text": "the facility was cluttered, and unkempt as a result from the renovation",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "the facility was cluttered, and unkempt as a result from the renovation"
+              }
+            ],
+            "outcome": "upheld",
+            "citation": null
+          },
+          {
+            "id": "415600809-0-2",
+            "check": "passed",
+            "plain": "Required notices weren’t posted.",
+            "quotes": [
+              {
+                "text": "Facility did not post required information at the facility",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Facility did not post required information at the facility"
+              }
+            ],
+            "outcome": "upheld",
+            "citation": null
+          },
+          {
+            "id": "415600809-0-3",
+            "check": "passed",
+            "plain": "A room was built in the garage without a permit.",
+            "quotes": [
+              {
+                "text": "the facility did not get a permit to do that",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "room in the garage was not part of the facility sketch, it was build a few years ago and the facility did not get a permit to do that"
+              }
+            ],
+            "outcome": "upheld",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600809&inx=0",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      }
+    ],
+    "citations": {
+      "license": "415600809",
+      "type_a": 24,
+      "type_b": 7,
+      "published_reports": 10,
+      "complaint_visits": 1,
+      "allegations": 3,
+      "upheld": 3,
+      "not_proven": 0,
+      "false": 0,
+      "source_id": "cdss",
+      "as_of": "2026-12-03"
+    }
+  },
+  "cost": {
+    "kind": "not_public",
+    "listed_charge": null,
+    "county_range": null,
+    "ask_items": [
+      "Base monthly rent for the room",
+      "Care-level fee, and what moves someone to a higher level",
+      "Memory-care add-on",
+      "Move-in or community fee, and whether any of it is refunded",
+      "How much the price went up each year for the last 3 years"
+    ]
+  },
+  "cant_tell": [
+    {
+      "lead": "Price.",
+      "text": "Not public in California. Ask for the 5 items under Price."
+    },
+    {
+      "lead": "Staffing levels and turnover.",
+      "text": "Assisted living doesn’t report them to the state. Ask, and visit at night or on a weekend."
+    },
+    {
+      "lead": "Finances, and the owners behind the licensee company.",
+      "text": "Not public for assisted living. We show the licensee name only."
+    },
+    {
+      "lead": "Falls, hospital trips and other outcomes.",
+      "text": "Not collected for assisted living."
+    },
+    {
+      "lead": "Whether there’s a room open.",
+      "text": "Not public. Call."
+    },
+    {
+      "lead": "Whether it takes the Medi-Cal Assisted Living Waiver.",
+      "text": "We haven’t checked the state’s list yet."
+    },
+    {
+      "lead": "Daily life.",
+      "text": "Food, how staff treat residents, complaints never filed, and anything after 3 December 2026."
+    }
+  ],
+  "faq": [
+    {
+      "q": "How many people live here?",
+      "a": "It’s licensed for 6. With so few residents, we keep summaries general so nobody can be identified.",
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    }
+  ],
+  "nearby": [
+    {
+      "slug": "sonas-home-foster-city-ca",
+      "name": "Sonas Home",
+      "type_line": "Assisted living in Foster City, 6 beds",
+      "distance_mi": 0.2,
+      "headline": "Improper eviction upheld, 2026",
+      "quality": 74,
+      "stars": null,
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "slug": "emerald-retirement-residence-foster-city-ca",
+      "name": "Emerald Retirement Residence",
+      "type_line": "Assisted living in Foster City, 6 beds",
+      "distance_mi": 0.3,
+      "headline": "No complaints on record",
+      "quality": 88,
+      "stars": null,
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "slug": "always-tlc-foster-city-ca",
+      "name": "Always TLC",
+      "type_line": "Assisted living in Foster City, 6 beds",
+      "distance_mi": 0.3,
+      "headline": "Fined for uncorrected problems, 2024",
+      "quality": 56,
+      "stars": null,
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    }
+  ],
+  "concern": {
+    "regulator": "ccld",
+    "complaint_url": "https://www.cdss.ca.gov/inforesources/community-care-licensing",
+    "county": "San Mateo"
+  },
+  "sources": [
+    {
+      "id": "cdss",
+      "name": "California (CDSS) statewide assisted living file",
+      "url": "https://www.ccld.dss.ca.gov/transparencyapi/api/DownloadStateData?id=ResidentialElderCareFacility",
+      "as_of": "2026-12-03",
+      "agency_date": null,
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 7
+    },
+    {
+      "id": "cdss_reports",
+      "name": "California (CDSS) published reports",
+      "url": "https://www.ccld.dss.ca.gov/carefacilitysearch/",
+      "as_of": "2026-12-03",
+      "agency_date": null,
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 7
+    }
+  ],
+  "coverage": [
+    {
+      "source": "cdss",
+      "since": "2023-10-19",
+      "note": "The state’s file lists visits since October 2023."
+    },
+    {
+      "source": "cdss_reports",
+      "since": "2023-10-19",
+      "note": "Only reports the state publishes. We show the main citations from each one."
+    }
+  ]
+}

@@ -1,0 +1,1405 @@
+{
+  "v": 1,
+  "slug": "atria-at-foster-square-foster-city-ca",
+  "facility_id": "fcc-atria-foster-square-2026",
+  "kind": "rcfe",
+  "scope": "ca_full",
+  "state": "ca",
+  "status": "open",
+  "robots": "index",
+  "data_changed_at": "2026-12-03T00:00:00Z",
+  "name": "Atria at Foster Square",
+  "type_line": "Assisted living, 216 residents",
+  "address": {
+    "street": "707 Thayer Lane",
+    "city": "Foster City",
+    "zip": "94404",
+    "county": "San Mateo",
+    "lat": 37.55936,
+    "lng": -122.26892
+  },
+  "phone": "(650) 532-2460",
+  "capacity": 216,
+  "small_home": false,
+  "identity": {
+    "source_id": "cdss",
+    "as_of": "2026-12-03"
+  },
+  "ids": {
+    "ccn": null,
+    "facid": null,
+    "hcai": null,
+    "cdss_license": "415601223",
+    "google_place_id": null
+  },
+  "certs": {
+    "medicare": false,
+    "medicaid": false,
+    "alw": null,
+    "source_id": "cdss",
+    "as_of": "2026-12-03"
+  },
+  "care": {
+    "dementia": true,
+    "hospice": 10,
+    "nonambulatory": 216,
+    "bedridden": 10,
+    "note": "Age 60 and over. Delayed-exit doors approved.",
+    "source_id": "cdss",
+    "as_of": "2026-12-03"
+  },
+  "license": {
+    "licensee": "707 Thayer Lessee LLC",
+    "manager": "Atria Management Company LLC",
+    "licensed_on": "2026-07-24",
+    "note": "The administrator is the same person on both licenses. When the state visited in September 2026, 145 people lived there.",
+    "source_id": "cdss_reports",
+    "as_of": "2026-12-03"
+  },
+  "owner_change": {
+    "role": "new",
+    "other_slug": "atria-at-foster-square-foster-city-ca-license-415600980",
+    "other_license": "415600980",
+    "date": "2026-07-24",
+    "note": "A new company (707 Thayer Lessee LLC) took over the license. Atria Management Company still runs it, and the administrator is the same person.",
+    "other_citations": {
+      "license": "415600980",
+      "type_a": 3,
+      "type_b": 11,
+      "published_reports": 26,
+      "complaint_visits": 21,
+      "allegations": 37,
+      "upheld": 8,
+      "not_proven": 25,
+      "false": 4,
+      "source_id": "cdss",
+      "as_of": "2026-12-03"
+    },
+    "source_id": "cdss",
+    "as_of": "2026-12-03"
+  },
+  "closed_on": null,
+  "card": {
+    "slug": "atria-at-foster-square-foster-city-ca",
+    "name": "Atria at Foster Square",
+    "kind": "rcfe",
+    "scope": "ca_full",
+    "lat": 37.55936,
+    "lng": -122.26892,
+    "city": "Foster City",
+    "zip": "94404",
+    "county": "San Mateo",
+    "capacity": 216,
+    "quality": 59,
+    "stars": null,
+    "headline": "8 allegations upheld (old license)",
+    "headline_kind": "serious",
+    "type_line": "Assisted living, 216 residents",
+    "flags": {
+      "memory": true,
+      "hospice": true,
+      "medicare": false,
+      "medicaid": false,
+      "alw": null
+    }
+  },
+  "score": {
+    "status": "scored",
+    "quality": 59,
+    "reasons": [
+      "Based on the previous license’s record: same building, same manager.",
+      "3 serious (Type A) citations: 6 points off.",
+      "11 Type B citations: 11 points off.",
+      "8 upheld complaint allegations: 24 points off.",
+      "Not counted: a $600 fine from 2022, under appeal."
+    ],
+    "source_ids": [
+      "cdss",
+      "cdss_reports"
+    ],
+    "as_of": "2026-12-03"
+  },
+  "stars": null,
+  "bottom_line": {
+    "text": "A large memory-care home with many complaints on its previous license, including citations for refusing to take a resident back (2022) and late medicines (2023). 4 of its last 5 yearly inspections found nothing to cite.",
+    "source_ids": [
+      "cdss",
+      "cdss_reports"
+    ],
+    "as_of": "2026-12-03"
+  },
+  "facts": [
+    {
+      "label": "Size",
+      "value": "216 residents",
+      "note": null,
+      "source_id": "cdss",
+      "as_of": "2026-12-03"
+    },
+    {
+      "label": "Care",
+      "value": "Memory care, hospice for up to 10",
+      "note": null,
+      "source_id": "cdss",
+      "as_of": "2026-12-03"
+    },
+    {
+      "label": "Price",
+      "value": "Not public",
+      "note": "Ask",
+      "source_id": "cdss",
+      "as_of": "2026-12-03"
+    },
+    {
+      "label": "Last state visit",
+      "value": "September 2026",
+      "note": null,
+      "source_id": "cdss",
+      "as_of": "2026-12-03"
+    }
+  ],
+  "know": [
+    {
+      "lead": "The license changed on 24 July 2026.",
+      "text": "Records before then belong to the previous license: same building, same manager.",
+      "anchor": "r-license",
+      "question": "The license changed in July 2026. What changed for residents: fees, staff, contracts?",
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "lead": "The state upheld 8 of 37 allegations.",
+      "text": "All on the previous license, 2021 to 2026.",
+      "anchor": "r-reports",
+      "question": "What changed after the complaints the state upheld?",
+      "source_ids": [
+        "cdss",
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "lead": "The state cited the home in 2022 for refusing to take a resident back.",
+      "text": "A serious (Type A) citation: it didn’t give the 30-day eviction notice. This happened in September 2021.",
+      "anchor": "r-reports",
+      "question": "When would you ask my parent to leave? Show me your 30-day notice.",
+      "source_ids": [
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    }
+  ],
+  "questions_more": [
+    "How many caregivers are on the memory-care floor on day, evening and night shifts?",
+    "Who are the agency private-duty aides here? How do you supervise them, and how fast must they report concerns?",
+    "How do you cover medicines when staff call in sick?",
+    "Can I see a full price list, with levels of care and what triggers an increase?"
+  ],
+  "call_first": [
+    "Is there a room?",
+    "What is the actual monthly price? Ask for it in writing."
+  ],
+  "tiles": [
+    {
+      "id": "complaints",
+      "title": "Complaints",
+      "number": "8 of 37",
+      "number_label": "allegations upheld",
+      "verdict": "21 complaint visits in about 5 years, on the previous license. 25 allegations couldn’t be proven either way, and 4 were found false.",
+      "badge": {
+        "tone": "serious",
+        "text": "Many complaints"
+      },
+      "details": null,
+      "miss": null,
+      "chart": {
+        "caption": "What the state decided on 37 allegations, 2021 to 2026",
+        "unit": "allegations",
+        "rows": [
+          {
+            "label": "Upheld",
+            "value": 8,
+            "display": "8"
+          },
+          {
+            "label": "Not proven",
+            "value": 25,
+            "display": "25"
+          },
+          {
+            "label": "Found false",
+            "value": 4,
+            "display": "4"
+          }
+        ]
+      },
+      "source_ids": [
+        "cdss",
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "id": "serious-citations",
+      "title": "Serious citations",
+      "number": "3",
+      "number_label": "Type A citations, 2022 to 2024",
+      "verdict": "Cited in 2022 for refusing to take a resident back, in 2023 for late medicines in memory care, and in 2024 for hand soap left out in shared bathrooms.",
+      "badge": {
+        "tone": "serious",
+        "text": "Serious problem"
+      },
+      "details": "The state also gave 11 less serious (Type B) citations. Some are under appeal.",
+      "miss": null,
+      "chart": null,
+      "source_ids": [
+        "cdss",
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "id": "yearly-inspections",
+      "title": "Yearly inspections",
+      "number": "4 of 5",
+      "number_label": "found no citations",
+      "verdict": "The December 2024 inspection gave 1 serious (Type A) and 1 Type B citation. The 2021, 2022, 2023 and 2025 inspections gave none.",
+      "badge": {
+        "tone": "caution",
+        "text": "Minor problems"
+      },
+      "details": null,
+      "miss": null,
+      "chart": null,
+      "source_ids": [
+        "cdss",
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "id": "abuse-report-2026",
+      "title": "Abuse report, 2026",
+      "number": "0",
+      "number_label": "citations after the state’s visit",
+      "verdict": "September 2026: an aide said two agency private-duty aides hurt a resident. The state visited, found the resident calm, and cited nothing.",
+      "badge": {
+        "tone": "info",
+        "text": "Reported, not cited"
+      },
+      "details": "The claim reached managers about 2 weeks late.",
+      "miss": null,
+      "chart": null,
+      "source_ids": [
+        "cdss_reports"
+      ],
+      "as_of": "2026-12-03"
+    }
+  ],
+  "record": {
+    "inspections": [],
+    "fines": [],
+    "complaints": {
+      "available": true,
+      "url": "https://www.ccld.dss.ca.gov/carefacilitysearch/",
+      "note": "Complaints are in the state’s reports on this page.",
+      "items": []
+    },
+    "staffing": null,
+    "rehab": null,
+    "money": null,
+    "owners": [],
+    "rcfe_reports": [
+      {
+        "id": "415601223-2",
+        "license": "415601223",
+        "date": "2026-09-23",
+        "type": "incident",
+        "items": [
+          {
+            "id": "415601223-2-1",
+            "check": "passed",
+            "plain": "The home reported an incident that an agency aide had told it about. It had happened about 2 weeks earlier.",
+            "quotes": [
+              {
+                "text": "reported an incident that happened about 2 weeks ago",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "On September 15, 2026, the facility reported that an agency private duty aide reported an incident that happened about 2 weeks ago."
+              }
+            ],
+            "outcome": null,
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415601223&inx=2",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-25",
+        "license": "415600980",
+        "date": "2026-09-09",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-25-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff worked at the facility while under the age of eighteen"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=25",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-24",
+        "license": "415600980",
+        "date": "2026-08-05",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-24-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff retained a resident whose needs could not be met at the facility"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-24-2",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff charged a resident additional fees for care not provided by facility staff"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-24-3",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff are not following admission agreement"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=24",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-20",
+        "license": "415600980",
+        "date": "2025-12-02",
+        "type": "annual",
+        "items": [
+          {
+            "id": "415600980-20-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "No deficiency is cited today."
+              }
+            ],
+            "outcome": null,
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=20",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-18",
+        "license": "415600980",
+        "date": "2024-12-10",
+        "type": "annual",
+        "items": [
+          {
+            "id": "415600980-18-1",
+            "check": "passed",
+            "plain": "Hand soap was left unattended in shared bathrooms.",
+            "quotes": [
+              {
+                "text": "left unattended in the shared bathrooms",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "they were left unattended in the shared bathrooms."
+              }
+            ],
+            "outcome": null,
+            "citation": "type_a"
+          },
+          {
+            "id": "415600980-18-2",
+            "check": "passed",
+            "plain": "Records didn’t show that the administrator took part when old medicines were destroyed.",
+            "quotes": [
+              {
+                "text": "not able to provide documentation",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "the facility was not able to provide documentation to proof that the administrator was one of the participants for the Medication Destruction Process."
+              }
+            ],
+            "outcome": null,
+            "citation": "type_b"
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=18",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-10",
+        "license": "415600980",
+        "date": "2024-09-12",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-10-1",
+            "check": "passed",
+            "plain": "A resident’s record had wrong information in it. This citation is under appeal.",
+            "quotes": [
+              {
+                "text": "Staff do not ensure that resident's records contain correct information",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff do not ensure that resident's records contain correct information"
+              }
+            ],
+            "outcome": "upheld",
+            "citation": "type_b"
+          },
+          {
+            "id": "415600980-10-2",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff are charging resident for services not rendered"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-10-3",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff did not report an incident to appropriate parties"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=10",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-9",
+        "license": "415600980",
+        "date": "2024-05-01",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-9-1",
+            "check": "passed",
+            "plain": "A resident couldn’t get to their own grooming items.",
+            "quotes": [
+              {
+                "text": "Staff do not allow resident direct access to personal grooming and hygiene items.",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff do not allow resident direct access to personal grooming and hygiene items."
+              }
+            ],
+            "outcome": "upheld",
+            "citation": "type_b"
+          },
+          {
+            "id": "415600980-9-2",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Licensee does not abide by the terms of resident’s admission agreement."
+              }
+            ],
+            "outcome": "upheld",
+            "citation": null
+          },
+          {
+            "id": "415600980-9-3",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff did not appropriately evaluate resident’s service needs."
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-9-4",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff do not ensure resident is accorded privacy in personal accommodations."
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=9",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-16",
+        "license": "415600980",
+        "date": "2023-12-26",
+        "type": "annual",
+        "items": [
+          {
+            "id": "415600980-16-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "No deficiency is cited."
+              }
+            ],
+            "outcome": null,
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=16",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-8",
+        "license": "415600980",
+        "date": "2023-12-05",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-8-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Facility is not refunding a pre-admission fee."
+              }
+            ],
+            "outcome": "false",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=8",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-7",
+        "license": "415600980",
+        "date": "2023-10-06",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-7-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff failed to provide a comfortable temperature for residents"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-7-2",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Facility is in disrepair"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-7-3",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff failed to provide a safe and comfortable environment for residents"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-7-4",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff failed to issue a refund"
+              }
+            ],
+            "outcome": "false",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=7",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-6",
+        "license": "415600980",
+        "date": "2023-08-04",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-6-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Resident had multiple falls"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-6-2",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff did not observe change in resident's condition"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-6-3",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff did not seek medical attention timely for a resident"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-6-4",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff left resident in bed for long periods of time"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=6",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-5",
+        "license": "415600980",
+        "date": "2023-04-04",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-5-1",
+            "check": "passed",
+            "plain": "Staff were out sick one morning in June 2022, and memory-care residents didn’t get their medicines on time.",
+            "quotes": [
+              {
+                "text": "memory care residents did not receive medications until back up staff arrived",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "It was confirmed that in the morning hours of a day in June 2022 there were no available med techs due to them calling out the morning at the start of their work shifts due to COVID symptoms. Administrator confirmed that memory care residents did not receive medications until back up staff arrived later that morning."
+              }
+            ],
+            "outcome": "upheld",
+            "citation": "type_a"
+          },
+          {
+            "id": "415600980-5-2",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff did not report an incident as required"
+              }
+            ],
+            "outcome": "false",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=5",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-4",
+        "license": "415600980",
+        "date": "2023-02-17",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-4-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Facility staff abandoned resident"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-4-2",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Facility staff did not meet needs of resident while COVID positive"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-4-3",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Facility staff did not follow admission agreement"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-4-4",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Facility staff photographed resident without consent"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-4-5",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Facility staff shared resident's confidential information to a non-authorized party"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=4",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-3",
+        "license": "415600980",
+        "date": "2022-11-18",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-3-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Facility is providing inadequate food services to residents in care."
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=3",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-2",
+        "license": "415600980",
+        "date": "2022-09-27",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-2-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Facility has inadequate staffing resulting in lack of care for residents"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          },
+          {
+            "id": "415600980-2-2",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Staff are mismanaging resident's medications"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=2",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-1",
+        "license": "415600980",
+        "date": "2022-03-29",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-1-1",
+            "check": "passed",
+            "plain": "The home refused to take a resident back.",
+            "quotes": [
+              {
+                "text": "Facility refused to accept resident back to the facility",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Facility refused to accept resident back to the facility"
+              }
+            ],
+            "outcome": "upheld",
+            "citation": "type_a"
+          },
+          {
+            "id": "415600980-1-2",
+            "check": "passed",
+            "plain": "When a resident went to the hospital, staff didn’t tell the right family contact.",
+            "quotes": [
+              {
+                "text": "the facility failed to contact the local responsible party",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "When R1 was transferred to the hospital, the facility failed to contact the local responsible party listed in the contact list"
+              }
+            ],
+            "outcome": "upheld",
+            "citation": "type_b"
+          },
+          {
+            "id": "415600980-1-3",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Resident sustained a fracture while in care"
+              }
+            ],
+            "outcome": "not_proven",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=1",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-22",
+        "license": "415600980",
+        "date": "2022-03-29",
+        "type": "other",
+        "items": [
+          {
+            "id": "415600980-22-1",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "despite many attempts made by LPA including requesting the administrator to have S1 contact LPA"
+              }
+            ],
+            "outcome": null,
+            "citation": "type_b"
+          },
+          {
+            "id": "415600980-22-2",
+            "check": "passed",
+            "plain": "The home didn’t give investigators the camera footage they asked for. This citation is under appeal.",
+            "quotes": [
+              {
+                "text": "failed to provide the camera footage",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "The administrator has failed to provide the camera footage to the Department as requested"
+              }
+            ],
+            "outcome": null,
+            "citation": "type_b"
+          },
+          {
+            "id": "415600980-22-3",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "the administrator failed to ensure staff is corporative with investigation process"
+              }
+            ],
+            "outcome": null,
+            "citation": "type_b"
+          },
+          {
+            "id": "415600980-22-4",
+            "check": "passed",
+            "plain": "The home didn’t make sure it had enough staff ready to care for a resident. This citation is under appeal.",
+            "quotes": [
+              {
+                "text": "failed to enure sufficient support staff",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "the facility failed to enure sufficient support staff were equipped to provide care to R1"
+              }
+            ],
+            "outcome": null,
+            "citation": "type_b"
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=22",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-23",
+        "license": "415600980",
+        "date": "2022-03-29",
+        "type": "other",
+        "items": [
+          {
+            "id": "415600980-23-1",
+            "check": "passed",
+            "plain": "The home still hadn’t given the family the records it was told to hand over. The state fined it $600. This citation is under appeal.",
+            "quotes": [
+              {
+                "text": "the responsible party has not received any documents",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "the facility has not submitted any proof to CCL that the plan of correction was completed and the responsible party has not received any documents from the facility"
+              }
+            ],
+            "outcome": null,
+            "citation": "type_b"
+          }
+        ],
+        "fine_amount": 600,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=23",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      },
+      {
+        "id": "415600980-0",
+        "license": "415600980",
+        "date": "2022-03-08",
+        "type": "complaint",
+        "items": [
+          {
+            "id": "415600980-0-1",
+            "check": "passed",
+            "plain": "The home was slow to give a family the medical records they asked for. This citation is under appeal.",
+            "quotes": [
+              {
+                "text": "the facility failed to provide R1's medical records as requested by the responsible party promptly and appropriately",
+                "sentence_id": "s1"
+              }
+            ],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "the facility failed to provide R1's medical records as requested by the responsible party promptly and appropriately"
+              }
+            ],
+            "outcome": "upheld",
+            "citation": "type_b"
+          },
+          {
+            "id": "415600980-0-2",
+            "check": "pending",
+            "plain": null,
+            "quotes": [],
+            "source_sentences": [
+              {
+                "id": "s1",
+                "text": "Questionable death"
+              }
+            ],
+            "outcome": "false",
+            "citation": null
+          }
+        ],
+        "fine_amount": null,
+        "source_url": "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum=415600980&inx=0",
+        "in_current_source": true,
+        "source_id": "cdss_reports",
+        "as_of": "2026-12-03"
+      }
+    ],
+    "citations": {
+      "license": "415601223",
+      "type_a": 0,
+      "type_b": 0,
+      "published_reports": 3,
+      "complaint_visits": 0,
+      "allegations": 0,
+      "upheld": 0,
+      "not_proven": 0,
+      "false": 0,
+      "source_id": "cdss",
+      "as_of": "2026-12-03"
+    }
+  },
+  "cost": {
+    "kind": "not_public",
+    "listed_charge": null,
+    "county_range": null,
+    "ask_items": [
+      "Base monthly rent for the room",
+      "Care-level fee, and what moves someone to a higher level",
+      "Memory-care add-on",
+      "Move-in or community fee, and whether any of it is refunded",
+      "How much the price went up each year for the last 3 years"
+    ]
+  },
+  "cant_tell": [
+    {
+      "lead": "Price.",
+      "text": "Not public in California. Ask for the 5 items under Price."
+    },
+    {
+      "lead": "Staffing levels and turnover.",
+      "text": "Assisted living doesn’t report them to the state. Ask, and visit at night or on a weekend."
+    },
+    {
+      "lead": "Finances, and the owners behind the licensee company.",
+      "text": "Not public for assisted living. We show the licensee name only."
+    },
+    {
+      "lead": "Falls, hospital trips and other outcomes.",
+      "text": "Not collected for assisted living."
+    },
+    {
+      "lead": "Whether there’s a room open.",
+      "text": "Not public. Call."
+    },
+    {
+      "lead": "Whether it takes the Medi-Cal Assisted Living Waiver.",
+      "text": "We haven’t checked the state’s list yet."
+    },
+    {
+      "lead": "Daily life.",
+      "text": "Food, how staff treat residents, complaints never filed, and anything after 3 December 2026."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why does Atria at Foster Square have a new license?",
+      "a": "It changed owners and got a new license in July 2026. Its older records, including 8 upheld allegations, belong to the previous license.",
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "q": "Does it offer memory care?",
+      "a": "Yes. Its license lets it care for people with dementia.",
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    }
+  ],
+  "nearby": [
+    {
+      "slug": "emerald-retirement-residence-foster-city-ca",
+      "name": "Emerald Retirement Residence",
+      "type_line": "Assisted living in Foster City, 6 beds",
+      "distance_mi": 0.6,
+      "headline": "No complaints on record",
+      "quality": 88,
+      "stars": null,
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "slug": "seniors-at-crane-foster-city-ca",
+      "name": "Seniors at Crane",
+      "type_line": "Assisted living in Foster City, 6 beds",
+      "distance_mi": 0.9,
+      "headline": "No complaints on record",
+      "quality": 93,
+      "stars": null,
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    },
+    {
+      "slug": "sonas-home-foster-city-ca",
+      "name": "Sonas Home",
+      "type_line": "Assisted living in Foster City, 6 beds",
+      "distance_mi": 0.8,
+      "headline": "Improper eviction upheld, 2026",
+      "quality": 74,
+      "stars": null,
+      "source_ids": [
+        "cdss"
+      ],
+      "as_of": "2026-12-03"
+    }
+  ],
+  "concern": {
+    "regulator": "ccld",
+    "complaint_url": "https://www.cdss.ca.gov/inforesources/community-care-licensing",
+    "county": "San Mateo"
+  },
+  "sources": [
+    {
+      "id": "cdss",
+      "name": "California (CDSS) statewide assisted living file",
+      "url": "https://www.ccld.dss.ca.gov/transparencyapi/api/DownloadStateData?id=ResidentialElderCareFacility",
+      "as_of": "2026-12-03",
+      "agency_date": null,
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 7
+    },
+    {
+      "id": "cdss_reports",
+      "name": "California (CDSS) published reports",
+      "url": "https://www.ccld.dss.ca.gov/carefacilitysearch/",
+      "as_of": "2026-12-03",
+      "agency_date": null,
+      "fetched_at": "2026-12-03T18:55:00Z",
+      "expected_days": 7
+    }
+  ],
+  "coverage": [
+    {
+      "source": "cdss",
+      "since": "2021-11-22",
+      "note": "About 5 years. The state sets this window. Before 24 July 2026, records belong to the previous license."
+    },
+    {
+      "source": "cdss_reports",
+      "since": "2021-12-07",
+      "note": "Only reports the state publishes. The state’s counts include more than its published reports."
+    }
+  ]
+}

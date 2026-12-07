@@ -1,0 +1,68 @@
+[
+  {
+    "source": "cms",
+    "name": "Medicare (CMS)",
+    "url": "https://data.cms.gov/provider-data/topics/nursing-homes",
+    "expected_days": 45,
+    "as_of": "2026-11-01",
+    "last_success_at": "2026-12-03T18:55:00Z",
+    "last_checked_at": "2026-12-03T18:55:00Z",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "source": "cdph",
+    "name": "California (CDPH) enforcement file",
+    "url": "https://datavisualization.cdph.ca.gov/t/LNC/views/SEA_CHF/Details.csv",
+    "expected_days": 7,
+    "as_of": "2026-12-03",
+    "last_success_at": "2026-12-03T18:55:00Z",
+    "last_checked_at": "2026-12-03T18:55:00Z",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "source": "chf",
+    "name": "California (CDPH) inspection reports on Cal Health Find",
+    "url": "https://www.cdph.ca.gov/Programs/CHCQ/LCP/CalHealthFind/Pages/Home.aspx",
+    "expected_days": 30,
+    "as_of": "2026-12-03",
+    "last_success_at": "2026-12-03T18:55:00Z",
+    "last_checked_at": "2026-12-03T18:55:00Z",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "source": "cdss",
+    "name": "California (CDSS) statewide assisted living file",
+    "url": "https://www.ccld.dss.ca.gov/transparencyapi/api/DownloadStateData?id=ResidentialElderCareFacility",
+    "expected_days": 7,
+    "as_of": "2026-12-03",
+    "last_success_at": "2026-12-03T18:55:00Z",
+    "last_checked_at": "2026-12-03T18:55:00Z",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "source": "cdss_reports",
+    "name": "California (CDSS) published reports",
+    "url": "https://www.ccld.dss.ca.gov/carefacilitysearch/",
+    "expected_days": 7,
+    "as_of": "2026-12-03",
+    "last_success_at": "2026-12-03T18:55:00Z",
+    "last_checked_at": "2026-12-03T18:55:00Z",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "source": "hcai",
+    "name": "State money report (HCAI) 2025, as submitted, unaudited",
+    "url": "https://hcai.ca.gov/data/cost-transparency/",
+    "expected_days": 365,
+    "as_of": "2026-02-17",
+    "last_success_at": "2026-12-03T18:55:00Z",
+    "last_checked_at": "2026-12-03T18:55:00Z",
+    "status": "ok",
+    "note": null
+  }
+]
