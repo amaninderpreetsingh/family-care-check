@@ -2,12 +2,13 @@
 
     python -m fcc_etl run cdss_reports [--max-minutes N]
 
-Nightly, after cdss_rcfe. Reads every report of a license whose visit dates or citation counts changed,
-at 1 a second. Each finished license is a checkpoint: a run stops after N minutes, and the next one goes
-on from there. The first load is about 102,000 reports, so about 16 nights of 2 hours.
+Daily, after cdss_rcfe. Reads every report of a license whose visit dates or citation counts changed,
+at most 1 a second. Each finished license is a checkpoint: a run stops after N minutes, and the next one
+goes on from there. N is 2 hours, or 10 while many licenses wait: the first load takes about 80 hours.
 """
 
 import argparse
+import fcntl
 import hashlib
 import json
 import re
@@ -17,6 +18,7 @@ from datetime import UTC, datetime
 from html.parser import HTMLParser
 
 from fcc_etl import workdb
+from fcc_etl.config import WORK_DIR
 from fcc_etl.http import CircuitOpen, Fetcher, FetchError
 from fcc_etl.jobs import JobContext, JobResult
 from fcc_etl.sentences import number_sentences
@@ -24,6 +26,10 @@ from fcc_etl.snapshot import r2_client, snapshot
 
 URL = "https://www.ccld.dss.ca.gov/transparencyapi/api/FacilityReports?facNum={license}&inx={index}"
 MAX_MINUTES = 120
+CATCH_UP_MINUTES = 600
+CATCH_UP_OVER = 500
+"""Licenses waiting. 2 hours are enough for about 300."""
+LOCK = WORK_DIR / "cdss_reports.lock"
 MAX_BAD_PAGES = 3
 """Per license. One broken report must not hide the ones after it."""
 MAX_BAD_LICENSES = 5
@@ -186,7 +192,7 @@ def read_license(
     db: sqlite3.Connection, r2, fetcher: Fetcher, license: str, facility_id: str, data: dict
 ) -> list[str]:
     """Reads every report the state lists. Returns what went wrong; then the license stays due."""
-    keys, problems, index = set(), [], 0
+    found, keys, problems, index = [], set(), [], 0
     (before,) = db.execute(
         "SELECT count(*) FROM cdss_reports WHERE license = ? AND removed_from_source_at IS NULL", (license,)
     ).fetchone()
@@ -215,7 +221,7 @@ def read_license(
                 db.execute("UPDATE source_releases SET status = 'failed' WHERE id = ?", (release.id,))
             problems.append(f"{license}, report {index}: {error}")
             continue
-        _save_report(db, license, facility_id, report, release, url)
+        found.append((report, release, url))
         if report[0] in keys:
             # Reports are numbered by their place, so another one may have slipped past us.
             problems.append(f"{license}, report {index}: the list moved while we read it")
@@ -223,65 +229,69 @@ def read_license(
     if not keys and not problems and data["All Visit Dates"]:
         # In 263 licenses with visits, none had an empty list. So don't turn an error into "no reports".
         problems.append(f"{license}: it has visits, but the state listed no reports")
-    if problems:
-        with db:
+    read_before = db.execute(
+        "SELECT 1 FROM cdss_report_lists WHERE license = ? AND read_at IS NOT NULL", (license,)
+    ).fetchone()
+    with db:  # all at once: the page builders run meanwhile, and must not see half a list
+        # One that was read before can have a page, so it keeps its last whole list until a read works.
+        for report, release, url in [] if problems and read_before else found:
+            _save_report(db, license, facility_id, report, release, url)
+        if problems:
             db.execute(
                 "INSERT INTO cdss_report_lists (license, failed_at) VALUES (?, ?)"
                 " ON CONFLICT DO UPDATE SET failed_at = excluded.failed_at",
                 (license, _now()),
             )
-    else:
-        _save_list(db, license, facility_id, data, keys)
+        else:
+            _save_list(db, license, facility_id, data, keys)
     return problems
 
 
 def _save_report(db: sqlite3.Connection, license: str, facility_id: str, report, release, url: str) -> None:
     key, day, text = report
     sha256, now = hashlib.sha256(text.encode()).hexdigest(), _now()
-    with db:
-        old = db.execute("SELECT document_id FROM cdss_reports WHERE report_key = ?", (key,)).fetchone()
-        # The same text can come back at another place in the list, so its address is kept current.
-        (document_id,) = db.execute(
-            "INSERT INTO source_documents (facility_id, release_id, kind, source_key, source_url, r2_key,"
-            " report_date, fetched_at, text_sha256, text_body, sentences)"
-            " VALUES (?, ?, 'cdss_report', ?, ?, ?, ?, ?, ?, ?, ?)"
-            " ON CONFLICT (kind, source_key, text_sha256) DO UPDATE SET release_id = excluded.release_id,"
-            " source_url = excluded.source_url, r2_key = excluded.r2_key, fetched_at = excluded.fetched_at"
-            " RETURNING id",
-            (
-                *(facility_id, release.id, key, url, release.r2_key, day, now, sha256, text),
-                json.dumps(number_sentences(text), ensure_ascii=False),
-            ),
-        ).fetchone()
-        db.execute(
-            "INSERT INTO cdss_reports (report_key, license, document_id) VALUES (?, ?, ?)"
-            " ON CONFLICT DO UPDATE SET document_id = excluded.document_id, removed_from_source_at = NULL",
-            (key, license, document_id),
-        )
-        db.execute("UPDATE source_releases SET status = 'loaded' WHERE id = ?", (release.id,))
-        if old is None or old["document_id"] != document_id:
-            _mark_changed(db, facility_id, now)
+    old = db.execute("SELECT document_id FROM cdss_reports WHERE report_key = ?", (key,)).fetchone()
+    # The same text can come back at another place in the list, so its address is kept current.
+    (document_id,) = db.execute(
+        "INSERT INTO source_documents (facility_id, release_id, kind, source_key, source_url, r2_key,"
+        " report_date, fetched_at, text_sha256, text_body, sentences)"
+        " VALUES (?, ?, 'cdss_report', ?, ?, ?, ?, ?, ?, ?, ?)"
+        " ON CONFLICT (kind, source_key, text_sha256) DO UPDATE SET release_id = excluded.release_id,"
+        " source_url = excluded.source_url, r2_key = excluded.r2_key, fetched_at = excluded.fetched_at"
+        " RETURNING id",
+        (
+            *(facility_id, release.id, key, url, release.r2_key, day, now, sha256, text),
+            json.dumps(number_sentences(text), ensure_ascii=False),
+        ),
+    ).fetchone()
+    db.execute(
+        "INSERT INTO cdss_reports (report_key, license, document_id) VALUES (?, ?, ?)"
+        " ON CONFLICT DO UPDATE SET document_id = excluded.document_id, removed_from_source_at = NULL",
+        (key, license, document_id),
+    )
+    db.execute("UPDATE source_releases SET status = 'loaded' WHERE id = ?", (release.id,))
+    if old is None or old["document_id"] != document_id:
+        _mark_changed(db, facility_id, now)
 
 
 def _save_list(db: sqlite3.Connection, license: str, facility_id: str, data: dict, keys: set[str]) -> None:
     """The whole list was read: this is the checkpoint."""
     now = _now()
     type_a, type_b = (sum(int(data[name]) for name in names) for names in (TYPE_A, TYPE_B))
-    with db:
-        listed = db.execute(
-            "SELECT report_key FROM cdss_reports WHERE license = ? AND removed_from_source_at IS NULL",
-            (license,),
-        ).fetchall()
-        db.executemany(
-            "UPDATE cdss_reports SET removed_from_source_at = ? WHERE report_key = ?",
-            [(now, key) for (key,) in listed if key not in keys],
-        )
-        db.execute(
-            "INSERT OR REPLACE INTO cdss_report_lists"
-            " (license, seen, published_reports, type_a, type_b, read_at) VALUES (?, ?, ?, ?, ?, ?)",
-            (license, _seen(data), len(keys), type_a, type_b, now),
-        )
-        _mark_changed(db, facility_id, now)
+    listed = db.execute(
+        "SELECT report_key FROM cdss_reports WHERE license = ? AND removed_from_source_at IS NULL",
+        (license,),
+    ).fetchall()
+    db.executemany(
+        "UPDATE cdss_reports SET removed_from_source_at = ? WHERE report_key = ?",
+        [(now, key) for (key,) in listed if key not in keys],
+    )
+    db.execute(
+        "INSERT OR REPLACE INTO cdss_report_lists"
+        " (license, seen, published_reports, type_a, type_b, read_at) VALUES (?, ?, ?, ?, ?, ?)",
+        (license, _seen(data), len(keys), type_a, type_b, now),
+    )
+    _mark_changed(db, facility_id, now)
 
 
 def _mark_changed(db: sqlite3.Connection, facility_id: str, now: str) -> None:
@@ -292,13 +302,16 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def update(db: sqlite3.Connection, r2, fetcher: Fetcher, *, max_minutes: float = MAX_MINUTES) -> JobResult:
+def update(db: sqlite3.Connection, r2, fetcher: Fetcher, *, max_minutes: float | None = None) -> JobResult:
     """Fails only if it had to stop. One broken report must not make the whole source look late."""
-    stop_at = time.monotonic() + max_minutes * 60
     waiting = due(db)
+    if max_minutes is None:
+        max_minutes = CATCH_UP_MINUTES if len(waiting) > CATCH_UP_OVER else MAX_MINUTES
+    # Not monotonic(), which stands still while the Mac sleeps: the run could then last into the next one.
+    stop_at = time.time() + max_minutes * 60
     done, bad_in_a_row, problems, ok = 0, 0, [], True
     for license, facility_id, data in waiting:
-        if time.monotonic() >= stop_at:
+        if time.time() >= stop_at:
             break
         try:
             wrong = read_license(db, r2, fetcher, license, facility_id, data)
@@ -319,10 +332,17 @@ def update(db: sqlite3.Connection, r2, fetcher: Fetcher, *, max_minutes: float =
 
 def run(ctx: JobContext) -> JobResult:
     parser = argparse.ArgumentParser(prog="cdss_reports")
-    parser.add_argument("--max-minutes", type=float, default=MAX_MINUTES)
+    parser.add_argument("--max-minutes", type=float)
     options = parser.parse_args(ctx.args)
-    db = workdb.connect()
-    try:
-        return update(db, r2_client(), Fetcher(), max_minutes=options.max_minutes)
-    finally:
-        db.close()
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOCK, "w") as lock:
+        try:
+            # launchd never starts a job twice, but one may be running by hand.
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return JobResult(message="Read nothing: another run is still going.")
+        db = workdb.connect()
+        try:
+            return update(db, r2_client(), Fetcher(), max_minutes=options.max_minutes)
+        finally:
+            db.close()

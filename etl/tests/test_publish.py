@@ -238,6 +238,45 @@ def test_stops_before_writing_when_the_database_would_pass_400_mb(work, cloudfla
     assert publish_live(work, cloudflare).ok
 
 
+def test_the_daily_cap_holds_the_rest_for_the_next_utc_day_and_lists_wait_for_their_pages(
+    work, cloudflare, monkeypatch
+):
+    def stored():
+        tables = ("facility_pages", "search_chunks", "city_pages", "places_lookup")
+        return [cloudflare.db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] for table in tables]
+
+    today = ["2026-12-08"]
+    monkeypatch.setattr(publish, "_utc_day", lambda: today[0])
+    monkeypatch.setattr(publish, "BATCH", 2)
+    monkeypatch.setattr(publish, "DAILY_ITEMS", 5)
+    for slug in ("ash-home-ca", "elm-home-ca", "fir-home-ca", "oak-home-ca"):
+        build(work, "facility", slug, facility(slug))
+    for key in ("ca-san-mateo", "ca-marin"):  # neighbors, so one must not go without the other
+        build(work, "search_chunk", key, CHUNK | {"key": key})
+    build(work, "city", "ca/redwood-city", CITY)
+    build(work, "place", "zip:94062", PLACE)
+
+    result = publish_live(work, cloudflare)
+    assert result.ok and "Published 4 of 8" in result.message and "Held back 4" in result.message
+    assert stored() == [4, 0, 0, 0]
+    # The same day, again: the 4 still count.
+    assert "Published 0 of 4" in publish_live(work, cloudflare).message
+    assert stored() == [4, 0, 0, 0]
+
+    today[0] = "2026-12-09"
+    result = publish_live(work, cloudflare)
+    assert result.ok and result.message == "Published 4 of 4."
+    assert stored() == [4, 2, 1, 1]
+
+
+def test_a_batch_that_failed_still_counts_toward_the_daily_cap(work, cloudflare, monkeypatch):
+    monkeypatch.setattr(publish, "DAILY_ITEMS", 1)
+    build(work, "facility", "oak-home-ca", facility())
+    cloudflare.purge_works = False  # after the row was written
+    assert "Stopped" in publish_live(work, cloudflare).message
+    assert "Held back 1" in publish_live(work, cloudflare).message
+
+
 def test_after_a_failed_purge_the_next_run_repairs_the_page_even_if_the_build_went_back(work, cloudflare):
     build(work, "facility", "oak-home-ca", facility())
     assert publish_live(work, cloudflare).ok

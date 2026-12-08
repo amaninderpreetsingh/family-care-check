@@ -8,6 +8,8 @@ Each output's `key` is the key of its row in PAGES (see KINDS): a facility's slu
 page stays as it was. Nothing is ever deleted. Safe to run again after a failure: a row counts
 as published only once it is stored and purged.
 
+At most DAILY_ITEMS go out per UTC day, however many runs there are. The rest wait for the next day.
+
 Triggers keep facility_names_fts in step, so it is never written here.
 """
 
@@ -30,6 +32,9 @@ from fcc_etl.jobs import JobContext, JobResult
 MAX_DB_BYTES = 400_000_000
 """Of the 500 MB a Free plan database can hold."""
 BATCH = 500
+DAILY_ITEMS = 25_000
+"""The Free plan allows 100,000 written rows per UTC day, shared with APP. An item takes about 2.4, and a new
+facility page 3 to 5. Counted here, because Cloudflare's own count is many minutes late."""
 DEFAULT_SITE = "https://familycarecheck.com"
 
 _SLUG = {"$ref": "#/definitions/Slug"}
@@ -94,20 +99,14 @@ def _city(city: dict) -> dict:
     return {"key": f"{city['state']}/{city['slug']}"} | same(city)
 
 
-# In publishing order: pages go before the lists that link to them.
+# In publishing order, because a run can stop after any batch: pages go before the lists that link to them,
+# and search chunks before the cities and places that load them. Chunks also name their neighbors, but all
+# of them (about 110) fit in one batch.
 KINDS = {
     "facility": Kind(
         "FacilityPage", "facility_pages", "slug", _facility, lambda m: [f"/facility/{m['slug']}"], "model"
     ),
     "alias": Kind("Alias", "facility_aliases", "alias", dict, lambda m: [f"/facility/{m['alias']}"]),
-    "city": Kind(
-        "CityPage",
-        "city_pages",
-        "key",
-        _city,
-        lambda m: [f"/places/{m['state']}/{m['slug']}", f"/places/{m['state']}"],
-        "model",
-    ),
     "search_chunk": Kind(
         "SearchChunk",
         "search_chunks",
@@ -115,6 +114,14 @@ KINDS = {
         _pick("key"),
         lambda m: [f"/data/index/{m['key']}.json"],
         "json",
+    ),
+    "city": Kind(
+        "CityPage",
+        "city_pages",
+        "key",
+        _city,
+        lambda m: [f"/places/{m['state']}/{m['slug']}", f"/places/{m['state']}"],
+        "model",
     ),
     "place": Kind("PlaceLookup", "places_lookup", "key", dict, lambda m: []),
     "freshness": Kind(
@@ -192,27 +199,52 @@ def publish(
 
     total = sum(map(len, ready.values()))
     waiting = total + len(problems)
-    done = 0
+    done, full = 0, False
     try:
         projected = db_bytes + sum(_growth(db, KINDS[name], items) for name, items in ready.items())
         if total and projected > MAX_DB_BYTES:
             problems.append(f"Stopped: PAGES would be {projected / 1e6:.0f} MB, over the 400 MB limit.")
         else:
-            for name, items in ready.items():
-                for start in range(0, len(items), BATCH):
-                    batch = items[start : start + BATCH]
-                    if track:
-                        # Until the batch is through, PAGES may hold either version. Cleared first, so
-                        # these rows stay pending even if a builder goes back to the old version.
-                        _mark(work, name, {item.key: None for item in batch})
-                    _publish_batch(db, purge, KINDS[name], batch)
-                    if track:
-                        # The hash we sent: a builder may have changed the output since.
-                        _mark(work, name, {item.key: item.hash for item in batch})
-                    done += len(batch)
+            batches = (
+                (name, items[start : start + BATCH])
+                for name, items in ready.items()
+                for start in range(0, len(items), BATCH)
+            )
+            for name, batch in batches:
+                if track:
+                    if full := not _count(work, len(batch)):
+                        break  # nothing smaller may go instead: it could link to what waits
+                    # Until the batch is through, PAGES may hold either version. Cleared first, so
+                    # these rows stay pending even if a builder goes back to the old version.
+                    _mark(work, name, {item.key: None for item in batch})
+                _publish_batch(db, purge, KINDS[name], batch)
+                if track:
+                    # The hash we sent: a builder may have changed the output since.
+                    _mark(work, name, {item.key: item.hash for item in batch})
+                done += len(batch)
     except (d1.D1Error, requests.RequestException) as error:
         problems.append(f"Stopped, run again to finish: {error}")
-    return JobResult(ok=not problems, message="\n".join([f"Published {done} of {waiting}.", *problems]))
+    message = f"Published {done} of {waiting}."
+    if full:
+        message += f" Held back {total - done} for the next UTC day: the cap is {DAILY_ITEMS:,} items a day."
+    return JobResult(ok=not problems, message="\n".join([message, *problems]))
+
+
+def _utc_day() -> str:
+    return datetime.now(UTC).date().isoformat()
+
+
+def _count(work: sqlite3.Connection, items: int) -> bool:
+    """Counts a batch toward today's cap, or returns False if it doesn't fit. Before it is sent, because one
+    that fails may have been written."""
+    with work:
+        work.execute("INSERT OR IGNORE INTO publish_days VALUES (?, 0)", (day := _utc_day(),))
+        return bool(
+            work.execute(
+                "UPDATE publish_days SET items = items + ? WHERE day = ? AND items + ? <= ?",
+                (items, day, items, DAILY_ITEMS),
+            ).rowcount
+        )
 
 
 def _mark(work: sqlite3.Connection, name: str, hashes: dict[str, str | None]) -> None:

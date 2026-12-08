@@ -18,7 +18,7 @@ Times are the Mac's own clock, so keep it on Pacific time.
 | 5 Oct 04:07 | `zcta` | ZIP codes, once a year |
 | Mon, Thu 04:41 | `cdph_sea` | State fines and citations |
 | 05:17 | `cdss_rcfe` | Assisted living licenses |
-| 06:07 | `cdss_reports` | Assisted living reports, up to 2 hours |
+| 06:07 | `cdss_reports` | Assisted living reports, up to 2 hours. Up to 10 while over 500 licenses wait |
 | 06:23 | `cms_current` | Medicare's nursing home data |
 | 06:37, 06:43 | `hcai`, `dhcs_alw` | Files from /admin/uploads |
 | 06:51 | `crosswalk` | Ties each nursing home's ids together |
@@ -28,7 +28,7 @@ Times are the Mac's own clock, so keep it on Pacific time.
 | 07:13, 07:29 | `geocode`, `google_ids` | Map locations and Google place ids |
 | 08:17 | `verify_summaries` | Checks the new summaries |
 | 08:23, 08:37, 08:53 | `build_snf`, `build_rcfe`, `build_index` | Builds the pages |
-| 09:10 | `publish` * | Sends changed pages to the live site |
+| 09:10 | `publish` * | Sends changed pages to the live site, up to 25,000 items per UTC day |
 | 09:43 | `spot_check` * | Picks the owner's daily sample |
 | 10:30 | `freshness` * | Alerts the owner about late sources |
 
@@ -36,7 +36,7 @@ Times are the Mac's own clock, so keep it on Pacific time.
 
 `cms_archive` isn't scheduled. It runs once, by hand.
 
-A job that runs late doesn't hold up the next one. What it missed goes out the next day.
+A job that runs late doesn't hold up the next one. What it missed goes out the next day. The builders and `publish` can run while `cdss_reports` is still reading: each license is saved all at once, and one whose read fails keeps its last whole list.
 
 ## Set up once
 
@@ -76,7 +76,7 @@ A job that runs late doesn't hold up the next one. What it missed goes out the n
 
 ## First load
 
-Don't install everything on day one. `publish` would send all pages at once, and `freshness` would send an alert every day.
+Don't install everything on day one: `freshness` would send an alert every day.
 
 1. Run these by hand, in this order: `zcta`, `cms_current`, `cms_archive` (about 35 minutes), `cdph_sea`, `cdss_rcfe`, `crosswalk`, `geocode`, `pbj`.
 
@@ -90,25 +90,27 @@ Don't install everything on day one. `publish` would send all pages at once, and
    launchd/install.sh maintenance cdss_rcfe cdss_reports cms_current cdph_sea crosswalk chf_pdfs geocode google_ids
    ```
 
-   `cdss_reports` needs about 16 nights and `chf_pdfs` about 6 runs. To speed up `chf_pdfs`, also run it by hand on other days. If the same license says "the list moved" every night, two of its reports probably share a title.
+   `cdss_reports` needs about 8 days and `chf_pdfs` about 6 runs. To speed up `chf_pdfs`, also run it by hand on other days. If the same license says "the list moved" every night, two of its reports probably share a title.
 
 3. Build by hand: `verify_summaries`, `build_snf`, `build_rcfe`, `build_index`. An assisted living home gets a page once its reports are read.
 
-4. Publish in daily stages. D1's free plan allows 100,000 written rows a day, most likely shared with the database that stores reviews. A new page is estimated at up to 10 rows, so send about 8,000 a day:
+4. Publish:
 
    ```sh
    FCC_ENV=production .venv/bin/python -m fcc_etl run publish
    ```
 
-   In a second window, run this every minute or so. Press Ctrl-C in the first window when the count has grown by 8,000. Stopping is safe.
+   D1's free plan allows 100,000 written rows a day, shared with the database that stores reviews. An item takes about 2.4, so `publish` stops at 25,000 items per UTC day, counted over all runs, and says how many it held back. A new facility page takes 3 to 5: to send over 15,000 new ones, lower `DAILY_ITEMS` in `publish.py` first. The day resets at 00:00 UTC. Search lists go out only after all the pages they link to.
+
+5. Then build and publish every day, while `cdss_reports` works through the rest:
 
    ```sh
-   sqlite3 ../data/work/fcc.sqlite "SELECT count(*) FROM page_outputs WHERE published_hash = hash"
+   launchd/install.sh build_snf build_rcfe build_index publish
    ```
 
-   Check "Rows written" for D1 in the Cloudflare dashboard, and send fewer if it is over 80,000. The day resets at 00:00 UTC. Go on the next day until `publish` finishes by itself.
+   Homes read after 08:37 get their page the next morning.
 
-5. Run `launchd/install.sh` once `publish` has finished, and `cdss_reports` and `chf_pdfs` have each worked once.
+6. Run `launchd/install.sh` once `publish` holds nothing back, `cdss_reports` and `chf_pdfs` have each worked once, and Ollama works.
 
 ## Day to day
 
@@ -141,7 +143,7 @@ Do both. With only the first, the job comes back the next time you log in.
 git pull && uv sync && launchd/install.sh
 ```
 
-During the first load, name the jobs as in its step 2, or this installs `publish` too early.
+During the first load, name the jobs as in its steps 2 and 5, or this installs every job.
 
 This restarts only jobs whose plist changed. A new file in `etl/fcc_etl/schema/` is applied by the next job that runs.
 
@@ -198,7 +200,7 @@ sqlite3 -cmd ".timeout 60000" ../data/work/fcc.sqlite "DELETE FROM google_attemp
 
 Stop every job first with `launchd/install.sh --uninstall`. Run `launchd/install.sh` when you are done.
 
-**PAGES, after a D1 Time Travel restore** ([deploy.md](deploy.md#roll-back)). The Mac still thinks the newer pages are live. Make it send them all again, in stages as in the first load:
+**PAGES, after a D1 Time Travel restore** ([deploy.md](deploy.md#roll-back)). The Mac still thinks the newer pages are live. Make it send them all again, 25,000 items a day:
 
 ```sh
 sqlite3 ../data/work/fcc.sqlite "UPDATE page_outputs SET published_hash = NULL"

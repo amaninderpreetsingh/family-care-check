@@ -36,7 +36,7 @@ curl -sI https://www.familycarecheck.com/plan
 
 ## 3. Load the data
 
-Set up the Mac and follow ["First load" in etl.md](etl.md#first-load), steps 1 to 3. `cdss_reports` alone needs about 16 nights.
+Set up the Mac and follow ["First load" in etl.md](etl.md#first-load), steps 1 to 3. `cdss_reports` alone needs about 8 days.
 
 Run `maintenance` once after the deploy, and once after each large load. It counts the bytes in R2 for the photo cap:
 
@@ -48,7 +48,7 @@ The Python commands here run in the live clone's `etl` folder.
 
 ## 4. Publish in daily stages
 
-Follow "First load", step 4: about 8,000 pages a day, and never over 80,000 rows written. D1's free plan stops at 100,000, and reviews may need the rest.
+Follow "First load", step 4. `publish` stops by itself at 25,000 items a day, about 60,000 written rows. See there before you send over 15,000 new facility pages. D1's free plan stops at 100,000, and reviews need the rest.
 
 **After the first stage (required),** measure 20 facility pages. This is the first moment after the deploy when there are any. From the repo folder, after `npm ci` and `npx wrangler login`:
 

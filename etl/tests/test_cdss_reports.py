@@ -1,5 +1,6 @@
 import hashlib
 import json
+from datetime import date
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -8,7 +9,7 @@ import requests
 
 from fcc_etl import workdb
 from fcc_etl.http import CircuitOpen, FetchError
-from fcc_etl.jobs import cdss_reports
+from fcc_etl.jobs import JobContext, JobResult, build_rcfe, cdss_rcfe, cdss_reports
 
 # Two pages of a real report, with people's names changed.
 COMPLAINT = (Path(__file__).parent / "fixtures" / "cdss_reports" / "complaint.html").read_bytes()
@@ -158,11 +159,86 @@ def test_a_run_out_of_time_goes_on_from_the_last_finished_license(db, state, mon
     for license in (OTHER, ATRIA):
         license_row(db, license)
         state.reports[license] = [report(license, "a")]
-    monkeypatch.setattr(cdss_reports.time, "monotonic", lambda: len(state.asked))  # 1 second each
+    monkeypatch.setattr(cdss_reports.time, "time", lambda: len(state.asked))  # 1 second each
     assert "1 are still waiting" in update(db, state, max_minutes=1 / 60).message
     assert state.asked == [(OTHER, 0), (OTHER, 1)]
     update(db, state, max_minutes=1 / 60)
     assert state.asked == [(ATRIA, 0), (ATRIA, 1)]
+
+
+@pytest.mark.parametrize(("waiting", "minutes"), [(500, 120), (501, 600)])
+def test_a_big_backlog_gets_a_longer_run(db, state, monkeypatch, waiting, minutes):
+    rows = [(str(n), "x", {}) for n in range(waiting)]
+    clock = [0]
+
+    def read_license(*_):
+        clock[0] += 30 * 60
+        return []
+
+    monkeypatch.setattr(cdss_reports, "due", lambda db: rows)
+    monkeypatch.setattr(cdss_reports, "read_license", read_license)
+    monkeypatch.setattr(cdss_reports.time, "time", lambda: clock[0])
+    assert f"of {minutes // 30} licenses" in update(db, state).message
+
+
+def test_a_build_during_a_run_never_sees_a_half_read_license(db, state, tmp_path, monkeypatch):
+    license = "415601223"
+    rows = (Path(__file__).parent / "fixtures" / "cdss" / "rcfe.csv").read_text()
+    with db:
+        db.execute("UPDATE source_releases SET fetched_at = '2026-12-07T13:00:00Z'")
+    cdss_rcfe.load(db, 1, rows, "2026-12-07T13:00:00Z", accept_count=True)
+    only = [row for row in cdss_reports.due(db) if row[0] == license]
+    monkeypatch.setattr(cdss_reports, "due", lambda db: only)
+
+    builder = workdb.connect(tmp_path / "work.sqlite")
+    builder.execute("PRAGMA busy_timeout = 0")  # fails at once if the run holds a lock while it downloads
+    get = state.get
+
+    def build():
+        result = build_rcfe.build_rcfe(builder, date(2026, 12, 7))
+        reports = builder.execute("SELECT count(*) FROM cdss_reports").fetchone()[0]
+        return result.message.split(" assisted")[0], reports
+
+    seen = []
+
+    def get_and_build(url):
+        seen.append(build())
+        return get(url)
+
+    monkeypatch.setattr(state, "get", get_and_build)
+    state.reports[license] = [report(license, "a"), report(license, "b")]
+    assert update(db, state).ok
+    assert seen == [("Built 0", 0)] * 3 and build() == ("Built 1", 2)
+
+    seen.clear()
+    state.reports[license] += [report(license, "c"), report(license, "d")]
+    assert update(db, state).ok
+    assert seen == [("Built 1", 2)] * 5 and build() == ("Built 1", 4)
+
+    # A read that fails halfway: the page keeps the last whole list.
+    with db:
+        db.execute("UPDATE cdss_report_lists SET seen = 'old'")
+    state.reports[license] = [report(license, "e"), 500, *state.reports[license]]
+    assert "1 are still waiting" in update(db, state).message
+    assert build() == ("Built 1", 4)
+    builder.close()
+
+
+def test_a_second_run_at_the_same_time_reads_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(cdss_reports, "LOCK", tmp_path / "work" / "cdss_reports.lock")
+    monkeypatch.setenv("FCC_WORKDB_PATH", str(tmp_path / "work.sqlite"))
+    monkeypatch.setattr(cdss_reports, "r2_client", lambda: None)
+    ran = []
+
+    def first(*_, **__):
+        ran.append(1)
+        assert "still going" in cdss_reports.run(JobContext("cdss_reports")).message
+        return JobResult()
+
+    monkeypatch.setattr(cdss_reports, "update", first)
+    for _ in range(2):  # the lock is let go at the end
+        cdss_reports.run(JobContext("cdss_reports"))
+    assert ran == [1, 1]
 
 
 @pytest.mark.parametrize(
