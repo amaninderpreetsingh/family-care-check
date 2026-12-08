@@ -1,5 +1,6 @@
 // Security headers for pages the Worker renders. Static files get the same ones
 // from public/_headers: change both together (headers.test.ts compares them).
+import { env } from '../env';
 
 const CSP = [
   "default-src 'self'",
@@ -35,6 +36,9 @@ const SECURITY_HEADERS = {
 const NOINDEX =
   /^\/(api|admin|search|compare|share|correction|facility-reply|plan\/(result|print|saved)|discharge\/(check|result|print))(\/|$)/;
 
+/** The public preview on workers.dev is never indexed. public/_headers has the same rule. */
+const isPreview = () => new URL(env.SITE_URL).hostname.endsWith('.workers.dev');
+
 /**
  * Sets headers in place when it can. Rebuilding a response loses
  * `encodeBody: 'manual'`, and a ready-gzipped body would be gzipped twice.
@@ -54,7 +58,7 @@ export function withHeaders(response: Response, headers: Record<string, string>)
 export function withSecurityHeaders(response: Response, pathname: string): Response {
   return withHeaders(response, {
     ...SECURITY_HEADERS,
-    ...(NOINDEX.test(pathname) && { 'X-Robots-Tag': 'noindex' }),
+    ...((NOINDEX.test(pathname) || isPreview()) && { 'X-Robots-Tag': 'noindex' }),
     // Whatever the page cache didn't give a lifetime is not to be kept.
     ...(!response.headers.has('Cache-Control') && { 'Cache-Control': 'no-store' }),
   });

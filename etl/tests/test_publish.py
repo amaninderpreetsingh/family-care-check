@@ -97,9 +97,10 @@ class Cloudflare:
         self.size = 0
         self.purged = []
         self.purge_works = True
+        self.site = "https://familycarecheck.com"
 
     def get(self, url, **_):
-        assert url == "https://familycarecheck.com/api/health"
+        assert url == f"{self.site}/api/health"
         return Answer({"ok": True, "version": "abc123"})
 
     def post(self, url, *, json, **_):
@@ -200,6 +201,29 @@ def test_every_other_kind_is_stored_and_purged_by_the_workers_cache_key(work, cl
             "/places/ca/redwood-city",
         )
     }
+
+
+def test_the_site_address_can_be_changed_and_without_a_zone_nothing_is_purged(
+    work, cloudflare, monkeypatch, capsys
+):
+    build(work, "facility", "oak-home-ca", facility())
+    assert publish_live(work, cloudflare).ok
+    assert cloudflare.purged == ["https://familycarecheck.com/facility/oak-home-ca?fcc-version=abc123"]
+
+    cloudflare.site = "https://family-care-check.example.workers.dev"
+    monkeypatch.setenv("FCC_SITE_URL", cloudflare.site)
+    cloudflare.purged.clear()
+    build(work, "facility", "oak-home-ca", facility(name="Maple Home"))
+    assert publish_live(work, cloudflare).ok
+    assert cloudflare.purged == [f"{cloudflare.site}/facility/oak-home-ca?fcc-version=abc123"]
+
+    monkeypatch.delenv("CF_ZONE_ID")
+    cloudflare.purged.clear()
+    build(work, "facility", "oak-home-ca", facility(name="Elm Home"))
+    assert publish_live(work, cloudflare).ok
+    assert cloudflare.purged == []
+    assert "CF_ZONE_ID is not set" in capsys.readouterr().err
+    assert cloudflare.db.execute("SELECT name FROM facility_pages").fetchone()[0] == "Elm Home"
 
 
 def test_stops_before_writing_when_the_database_would_pass_400_mb(work, cloudflare):

@@ -15,6 +15,7 @@ import argparse
 import gzip
 import json
 import sqlite3
+import sys
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -29,7 +30,7 @@ from fcc_etl.jobs import JobContext, JobResult
 MAX_DB_BYTES = 400_000_000
 """Of the 500 MB a Free plan database can hold."""
 BATCH = 500
-SITE = "https://familycarecheck.com"
+DEFAULT_SITE = "https://familycarecheck.com"
 
 _SLUG = {"$ref": "#/definitions/Slug"}
 DEFINITIONS = json.loads((d1.ROOT / "contracts" / "pages.schema.json").read_text())["definitions"] | {
@@ -263,7 +264,8 @@ def _row_bytes(row: dict) -> int:
 def live(session: requests.Session | None = None) -> tuple[d1.D1, int, Callable[[list[str]], object]]:
     """PAGES on Cloudflare, its size in bytes, and its purge. `session` is for test fakes."""
     account, database = config.require("CLOUDFLARE_ACCOUNT_ID"), config.require("FCC_D1_PAGES_ID")
-    token, zone = config.require("CF_ETL_TOKEN"), config.require("CF_ZONE_ID")
+    token, zone = config.require("CF_ETL_TOKEN"), config.get("CF_ZONE_ID")
+    site = config.get("FCC_SITE_URL", DEFAULT_SITE)
     # Refuses to go on unless this is a production run.
     db = d1.D1("PAGES", database_id=database, account_id=account, token=token, session=session)
     http = session or requests.Session()
@@ -271,13 +273,18 @@ def live(session: requests.Session | None = None) -> tuple[d1.D1, int, Callable[
     query = f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database}/query"
     size = d1.post(http, query, token, {"sql": "SELECT 1"})["result"][0]["meta"]["size_after"]
 
+    if not zone:
+        # The workers.dev preview: no zone yet, and the Cache API stores nothing there.
+        print("CF_ZONE_ID is not set, so no pages are dropped from the cache.", file=sys.stderr)
+        return db, size, lambda paths: None
+
     def purge(paths: list[str]) -> None:
         # The Worker's cache key holds the deployed version: cacheKey() in src/lib/http/cache.ts.
         # Asked each time, because a deploy can land during a long run.
-        health = http.get(f"{SITE}/api/health", headers={"User-Agent": config.USER_AGENT}, timeout=30)
+        health = http.get(f"{site}/api/health", headers={"User-Agent": config.USER_AGENT}, timeout=30)
         health.raise_for_status()
         version = health.json()["version"]
-        urls = [f"{SITE}{path}?fcc-version={version}" for path in paths]
+        urls = [f"{site}{path}?fcc-version={version}" for path in paths]
         cfcache.purge(urls, zone_id=zone, token=token, session=session)
 
     return db, size, purge

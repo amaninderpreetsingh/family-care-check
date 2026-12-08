@@ -45,3 +45,7 @@
   X-Robots-Tag: noindex
 /discharge/print
   X-Robots-Tag: noindex
+
+# The public preview on workers.dev is never indexed.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex

@@ -14,7 +14,9 @@ const reactRefreshInDev = {
 };
 
 export default defineConfig({
-  site: 'https://familycarecheck.com',
+  // Canonical and share links. The deploy workflow sets it for the workers.dev preview,
+  // and render-wrangler-config.mjs checks it.
+  site: process.env.FCC_SITE_URL || 'https://familycarecheck.com',
   output: 'server',
   // Every page lives at /plan, not /plan/, whether prerendered or not.
   trailingSlash: 'never',

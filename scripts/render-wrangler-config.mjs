@@ -16,13 +16,19 @@ const DATABASES = {
 };
 const BUCKETS = { RAW: 'fcc-raw-production', PRIVATE: 'fcc-private-production' };
 
+const DOMAIN = 'https://familycarecheck.com';
+const siteUrl = (env) => env.FCC_SITE_URL || DOMAIN;
+/** The Worker's name in https://<worker>.<account>.workers.dev, the public preview from before the domain. */
+const previewWorker = (url) =>
+  /^https:\/\/([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)\.[a-z0-9-]+\.workers\.dev$/.exec(url ?? '')?.[1];
+
 // Every var in wrangler.toml needs a live value here, so a new local value can't
 // reach the live site by accident. undefined = leave the var out.
 const VARS = {
   ENVIRONMENT: () => 'production',
-  INDEXING: (env) => env.FCC_INDEXING || 'off',
+  INDEXING: (env) => (previewWorker(siteUrl(env)) ? 'off' : env.FCC_INDEXING || 'off'),
   CACHE_VERSION: (env) => env.DEPLOY_SHA,
-  SITE_URL: () => 'https://familycarecheck.com',
+  SITE_URL: siteUrl,
   FAKE_EXTERNALS: () => undefined,
   PUBLIC_TURNSTILE_SITE_KEY: (env) => env.PUBLIC_TURNSTILE_SITE_KEY,
   PUBLIC_CF_ANALYTICS_TOKEN: (env) => env.PUBLIC_CF_ANALYTICS_TOKEN || '',
@@ -30,6 +36,7 @@ const VARS = {
 };
 
 function render(base, env, outDir) {
+  const preview = previewWorker(siteUrl(env));
   const unknown = [
     ...Object.keys(base.vars).filter((name) => !Object.hasOwn(VARS, name)),
     ...base.d1_databases.map((d) => d.binding).filter((name) => !Object.hasOwn(DATABASES, name)),
@@ -40,8 +47,10 @@ function render(base, env, outDir) {
   }
   return {
     ...base,
-    // Only the custom domain, which sits behind Cloudflare Access and the cache.
-    workers_dev: false,
+    // Cloudflare makes the workers.dev address from the Worker's name.
+    name: preview ?? base.name,
+    // One address at a time: next to the domain, workers.dev would go around its cache and rules.
+    workers_dev: preview !== undefined,
     preview_urls: false,
     d1_databases: base.d1_databases.map((d) => ({
       ...d,
@@ -79,6 +88,11 @@ function findProblems(config) {
   need(vars.ENVIRONMENT === 'production', 'ENVIRONMENT is not production');
   need(vars.FAKE_EXTERNALS === undefined, 'FAKE_EXTERNALS is set');
   need(['off', 'facilities', 'all'].includes(vars.INDEXING), 'FCC_INDEXING must be off, facilities or all');
+  const preview = previewWorker(vars.SITE_URL);
+  need(preview || vars.SITE_URL === DOMAIN, `FCC_SITE_URL must be ${DOMAIN} or https://<worker>.<account>.workers.dev`);
+  need(config.name === (preview ?? 'family-care-check'), 'the Worker name does not match FCC_SITE_URL');
+  need(config.workers_dev === (preview !== undefined), 'workers_dev does not match FCC_SITE_URL');
+  need(!preview || vars.INDEXING === 'off', 'INDEXING must be off on workers.dev');
   need(/^[0-9a-f]{40}$/.test(vars.CACHE_VERSION ?? ''), 'DEPLOY_SHA is not a full commit sha');
   // Live keys start with 0x. 1x, 2x and 3x are Cloudflare's public test keys.
   need(/^0x[\w-]+$/.test(vars.PUBLIC_TURNSTILE_SITE_KEY ?? ''), 'PUBLIC_TURNSTILE_SITE_KEY is not a live key');

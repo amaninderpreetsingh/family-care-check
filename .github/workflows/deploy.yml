@@ -76,6 +76,8 @@ jobs:
       ASTRO_TELEMETRY_DISABLED: '1'
       WRANGLER_SEND_METRICS: 'false'
       FCC_WRANGLER_CONFIG: .wrangler/live/wrangler.json
+      # For the config and the build. Empty means https://familycarecheck.com.
+      FCC_SITE_URL: ${{ vars.FCC_SITE_URL }}
     steps:
       # "Re-run failed jobs" on an old run reuses the gate's saved answer, so ask again.
       - name: Stop if main has a newer commit

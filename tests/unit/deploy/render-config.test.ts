@@ -65,11 +65,31 @@ test.each([
   ['an all-zero id', 'FCC_D1_APP_ID', '00000000-0000-0000-0000-000000000000'],
   ['the always-passes Turnstile key', 'PUBLIC_TURNSTILE_SITE_KEY', '1x00000000000000000000AA'],
   ['an unknown indexing mode', 'FCC_INDEXING', 'on'],
+  ['a site address we do not own', 'FCC_SITE_URL', 'https://family-care-check.example.workers.dev.evil.com'],
+  ['a site address without https', 'FCC_SITE_URL', 'http://family-care-check.example.workers.dev'],
+  ['a site address with a bad Worker name', 'FCC_SITE_URL', 'https://-www.example.workers.dev'],
+  ['a site address with a trailing slash', 'FCC_SITE_URL', 'https://familycarecheck.com/'],
 ])('%s stops the deploy and writes nothing', { timeout: 30_000 }, (_label, name, value) => {
   const { status, output } = run([out], { ...VARS, [name]: value });
   expect(status).toBe(1);
   expect(output).toContain(name);
   expect(existsSync(out)).toBe(false);
+});
+
+test('a workers.dev preview gets the Worker name in its address, and search engines stay out whatever FCC_INDEXING says', { timeout: 30_000 }, () => {
+  const site = 'https://www.example.workers.dev';
+  expect(run([out], { ...VARS, FCC_SITE_URL: site, FCC_INDEXING: 'all' })).toMatchObject({ status: 0 });
+  const config = JSON.parse(readFileSync(out, 'utf8'));
+  expect(config).toMatchObject({ name: 'www', workers_dev: true, preview_urls: false, vars: { SITE_URL: site, INDEXING: 'off' } });
+  expect(run(['--check', out])).toMatchObject({ status: 0 });
+
+  config.name = 'family-care-check';
+  config.vars.INDEXING = 'all';
+  writeFileSync(out, JSON.stringify(config));
+  const { status, output } = run(['--check', out]);
+  expect(status).toBe(1);
+  expect(output).toContain('Worker name');
+  expect(output).toContain('INDEXING');
 });
 
 test('--check refuses a build that still has a local database', { timeout: 30_000 }, () => {

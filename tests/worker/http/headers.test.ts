@@ -4,8 +4,8 @@ import staticHeaders from '../../../public/_headers?raw';
 import { env } from '../../../src/lib/env';
 import { onRequest } from '../../../src/middleware';
 
-const { ENVIRONMENT, FAKE_EXTERNALS } = env;
-afterEach(() => void Object.assign(env, { ENVIRONMENT, FAKE_EXTERNALS }));
+const { ENVIRONMENT, FAKE_EXTERNALS, SITE_URL } = env;
+afterEach(() => void Object.assign(env, { ENVIRONMENT, FAKE_EXTERNALS, SITE_URL }));
 
 async function get(path: string) {
   const url = new URL(path, 'https://headers.test');
@@ -74,6 +74,12 @@ test('private and thin pages are noindex, static or not; public pages are not', 
     expect((await get(path)).headers.get('x-robots-tag'), path).toBeNull();
     expect(staticHeadersFor(path).get('x-robots-tag'), path).toBeNull();
   }
+});
+
+test('every page of the workers.dev preview is noindex, static or not', async () => {
+  env.SITE_URL = 'https://family-care-check.example.workers.dev';
+  for (const path of ['/', '/facility/x']) expect((await get(path)).headers.get('x-robots-tag'), path).toBe('noindex');
+  expect(staticHeaders).toContain('\nhttps://:worker.:account.workers.dev/*\n  X-Robots-Tag: noindex\n');
 });
 
 test('the styleguide is 404 on the live site only', async () => {
