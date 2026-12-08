@@ -15,7 +15,7 @@ Times are the Mac's own clock, so keep it on Pacific time.
 | 03:11 | `review_summary` * | "What families say" summaries |
 | 03:41 | `bill_extract` * | Reads bill photos for the moderator |
 | Sun 03:53 | `pbj` | Medicare payroll staffing |
-| 5 Oct 04:07 | `zcta` | ZIP codes, once a year |
+| 5 Oct 04:07, 04:19 | `zcta`, `places` | ZIP codes and California towns, once a year |
 | Mon, Thu 04:41 | `cdph_sea` | State fines and citations |
 | 05:17 | `cdss_rcfe` | Assisted living licenses |
 | 06:07 | `cdss_reports` | Assisted living reports, up to 2 hours. Up to 10 while over 500 licenses wait |
@@ -78,7 +78,7 @@ A job that runs late doesn't hold up the next one. What it missed goes out the n
 
 Don't install everything on day one: `freshness` would send an alert every day.
 
-1. Run these by hand, in this order: `zcta`, `cms_current`, `cms_archive` (about 35 minutes), `cdph_sea`, `cdss_rcfe`, `crosswalk`, `geocode`, `pbj`.
+1. Run these by hand, in this order: `zcta`, `places`, `cms_current`, `cms_archive` (about 35 minutes), `cdph_sea`, `cdss_rcfe`, `crosswalk`, `geocode`, `pbj`.
 
    ```sh
    .venv/bin/python -m fcc_etl run zcta
@@ -147,7 +147,7 @@ During the first load, name the jobs as in its steps 2 and 5, or this installs e
 
 This restarts only jobs whose plist changed. A new file in `etl/fcc_etl/schema/` is applied by the next job that runs.
 
-**The Mac was asleep or off.** After sleep, launchd starts every missed job at once, so pages may be built from yesterday's data. After a shutdown, missed jobs don't run. Daily jobs fix both the next morning. Run `pbj`, `cdph_sea`, `chf_pdfs` or `zcta` by hand if the Mac was off on their day: `zcta` would wait a year. To catch up today, wait until the jobs have finished, then run the chain in order:
+**The Mac was asleep or off.** After sleep, launchd starts every missed job at once, so pages may be built from yesterday's data. After a shutdown, missed jobs don't run. Daily jobs fix both the next morning. Run `pbj`, `cdph_sea`, `chf_pdfs`, `zcta` or `places` by hand if the Mac was off on their day: the last two would wait a year. To catch up today, wait until the jobs have finished, then run the chain in order:
 
 ```sh
 for job in cdss_rcfe cms_current hcai dhcs_alw crosswalk upload_status geocode verify_summaries build_snf build_rcfe build_index publish spot_check; do

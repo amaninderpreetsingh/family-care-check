@@ -30,6 +30,36 @@ test('finds care near a place, and helps when there is no place to show', async 
   await expect(page.locator('#results')).toContainText('Devonshire Oaks');
   await expect(page.getByText(/Sources: .*Medicare \(CMS\), 1 November 2026/)).toBeVisible();
 
+  // A town without homes is offered too, and gets the closest ones.
+  await page.goto('/search');
+  await page.getByRole('textbox', { name: 'City, ZIP code or facility name' }).fill('Atherton');
+  await page.locator('main').getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Care near Atherton, California' })).toBeVisible();
+  await expect(page.getByText('We don’t list any care homes with an Atherton address. These are the closest we have.')).toBeVisible();
+  await expect(page.locator('#results')).toContainText('Devonshire Oaks');
+  await expectNoHorizontalScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('search-town.png'), fullPage: true });
+  const suggested = await (await request.get('/api/places/suggest?q=Ather')).json();
+  expect(suggested.items).toContainEqual({ kind: 'city', label: 'Atherton, CA', href: '/search?q=Atherton%2C%20CA' });
+
+  // Its assisted living starts 8 miles away, so the list does not start at 5. With nothing to show, the note goes.
+  const note = page.getByText('These are the closest we have.');
+  await page.goto('/search?q=Atherton&type=rcfe');
+  await expect(page.locator('#results [data-card]')).toHaveCount(6);
+  await expect(page.getByText('within 15 miles of Atherton')).toBeVisible();
+  await expect(note).toBeVisible();
+  await expect(page.getByRole('button', { name: 'More filters', exact: true })).toBeVisible(); // not '(1 on)'
+  await page.goto('/search?q=Atherton&type=rcfe&f=medicare');
+  await expect(page.getByRole('heading', { name: /^No assisted living .* within 30 miles of Atherton$/ })).toBeVisible();
+  await expect(note).toBeHidden();
+
+  // When the index fails, the distance waits for a good one.
+  await page.route('**/data/index/ca-san-mateo.json', (route) => route.abort(), { times: 1 });
+  await page.goto('/search?q=Atherton');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('#results')).toContainText('Devonshire Oaks');
+  await expect(page.locator('.shead__count')).toHaveText('1 place within 5 miles of Atherton');
+
   // From the home page: the kind of care is kept while asking where.
   await page.goto('/search?type=snf&f=memory,%22%3E');
   await expect(page.getByRole('heading', { level: 1, name: 'Where are you looking?' })).toBeVisible();
@@ -38,7 +68,7 @@ test('finds care near a place, and helps when there is no place to show', async 
   await page.getByRole('textbox', { name: 'City, ZIP code or facility name' }).fill('94404');
   await page.locator('main').getByRole('button', { name: 'Search' }).click();
   await expect(page).toHaveURL(/type=snf.*f=memory(&|$)/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Care near Foster City, California 94404' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Care near 94404, California', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Nursing homes', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('/search?q=devonshire');

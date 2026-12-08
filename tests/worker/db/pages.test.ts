@@ -99,6 +99,7 @@ beforeAll(async () => {
   for (const p of [
     place('zip:94404', '94404', 'ca', 11), place('city:ca:foster-city', 'foster city', 'ca', 6),
     place('city:mi:foster-city', 'foster city', 'mi', 90), place('city:nv:reno', 'reno', 'nv', 9),
+    place('city:ca:durham', 'durham', 'ca', 0), place('city:nc:durham', 'durham', 'nc', 11),
   ]) {
     await run(`INSERT INTO places_lookup VALUES (${'?, '.repeat(12)}'h')`, ...Object.values({
       key: p.key, kind: p.kind, norm: p.norm, label: p.label, city: p.city, city_slug: p.city_slug, state: p.state,
@@ -181,6 +182,10 @@ test('places resolve by ZIP, city and state, California first', async () => {
   expect((await once(pages.resolvePlace('Reno, NV')))?.key).toBe('city:nv:reno');
   expect((await once(pages.resolvePlace('Foster City, California 94404')))?.key).toBe('zip:94404');
   expect((await once(pages.suggestPlaces('fost'))).map((p) => p.key)).toEqual(['city:ca:foster-city', 'city:mi:foster-city']);
+  // A California town without homes: only when they say California, or pick it.
+  expect((await once(pages.resolvePlace('Durham')))?.key).toBe('city:nc:durham');
+  expect((await once(pages.resolvePlace('Durham, CA')))?.key).toBe('city:ca:durham');
+  expect((await once(pages.suggestPlaces('durh'))).map((p) => p.key)).toEqual(['city:ca:durham', 'city:nc:durham']);
 });
 
 test('name search ignores apostrophes and FTS operators, and follows a rename', async () => {

@@ -20,7 +20,10 @@ interface Props {
   place: Place;
   /** Text in the "Change" dialog's place field. */
   q: string;
+  /** Last in the breadcrumb: the city, or a ZIP code. */
   city: string;
+  /** No home has an address in this city. One can still be inside it: we only know mailing addresses. */
+  noneInside?: boolean;
   county: string;
   state: string;
   /** SearchChunk key. The browser gets the rest of the places from it. */
@@ -30,10 +33,12 @@ interface Props {
   faq?: Faq[];
 }
 
-const { heading, place, q, city, county, state, chunk, items, sources, faq = [] } = Astro.props;
+const { heading, place, q, city, noneInside = false, county, state, chunk, items, sources, faq = [] } = Astro.props;
 const outsideState = state === 'ca' ? undefined : STATE_NAMES[state];
 // Only these go in the HTML. A big city has hundreds more.
 const near = filterEntries(items, place, START);
+// 'an Atherton address', but 'a Eureka address' and 'a Ukiah address'.
+const an = /^([AIO]|E(?!u)|Up)/.test(city) ? 'an' : 'a';
 const dated = (list: Source[]) => list.map((s) => `${s.name}, ${formatDate(s.as_of)}`).join('; ');
 const late = lateSources(sources);
 const area = outsideState
@@ -48,6 +53,7 @@ const area = outsideState
       <h1>{heading}</h1>
       <button class="btn btn--secondary" type="button" data-dialog="dlg-filters"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin" /></svg>Change</button>
     </div>
+    {noneInside && <p class="shead__note" data-closest-note>We don’t list any care homes with {an} {city} address. These are the closest we have.</p>}
     <Filters place={place} items={near} q={q} outsideCa={Boolean(outsideState)} />
   </header>
   {

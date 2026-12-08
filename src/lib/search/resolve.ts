@@ -30,7 +30,7 @@ function inState(state: string): InState {
 const NOWHERE = { lat: null, lng: null, county: null } as const;
 
 export type Resolved =
-  | (Pick<PlaceLookup, 'kind' | 'label' | 'lat' | 'lng' | 'county' | 'city' | 'city_slug' | 'chunk_key'> & InState)
+  | (Pick<PlaceLookup, 'kind' | 'label' | 'lat' | 'lng' | 'county' | 'city' | 'city_slug' | 'chunk_key' | 'facility_count'> & InState)
   /** Only the state is known: 'Nevada', or a city or ZIP code there that we don't have. */
   | (typeof NOWHERE & { kind: 'state'; label: string } & InState)
   | (typeof NOWHERE & { kind: 'facility'; label: string; state: null; items: Suggestion[] })
@@ -119,8 +119,8 @@ export async function suggest(q: string): Promise<Suggestion[]> {
   return [...places.slice(0, Math.max(5, MAX_ITEMS - facilities.length)).map(placeSuggestion), ...facilities].slice(0, MAX_ITEMS);
 }
 
-const foundPlace = ({ kind, label, lat, lng, county, state, city, city_slug, chunk_key }: PlaceLookup): Resolved => ({
-  kind, label, lat, lng, county, city, city_slug, chunk_key, ...inState(state),
+const foundPlace = ({ kind, label, lat, lng, county, state, city, city_slug, chunk_key, facility_count }: PlaceLookup): Resolved => ({
+  kind, label, lat, lng, county, city, city_slug, chunk_key, facility_count, ...inState(state),
 });
 const foundState = (state: string): Resolved => ({ ...NOWHERE, kind: 'state', label: STATE_NAMES[state]!, ...inState(state) });
 

@@ -22,7 +22,7 @@ import requests
 from fcc_etl import d1, snapshot, workdb
 from fcc_etl.__main__ import main
 from fcc_etl.http import FetchError
-from fcc_etl.jobs import build_rcfe, build_snf, cms_current, load_job, pbj, summarize, zcta
+from fcc_etl.jobs import build_rcfe, build_snf, cms_current, load_job, pbj, places, summarize, zcta
 from fcc_etl.llm.ollama import LLMFailed
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -34,6 +34,7 @@ LOCKED = "Medicines, chemicals and sharp objects were locked away from residents
 # In the order they run for real. publish comes last, below.
 JOBS = [
     ["zcta"],
+    ["places"],
     ["cms_current"],
     ["cms_archive"],
     ["pbj"],
@@ -84,6 +85,8 @@ CMS = {
     for day in ("2024-06-26", "2026-12-02")
 }
 PBJ = list(csv.DictReader(io.StringIO(read("pbj/2026q2.csv").decode())))
+PLACES = "USPS|GEOID|NAME|ALAND|INTPTLAT|INTPTLONG\nCA|0603092|Atherton town|12988838|37.4539|-122.2033"
+PLACE_COUNTIES = b"STATEFP|PLACEFP|COUNTIES\n06|03092|San Mateo County"
 REPORTS = {OLD: ["cdss_reports/complaint.html"], NEW: ["golden/atria_prelicensing.html"]}
 
 
@@ -97,6 +100,10 @@ class Web:
         match url.netloc, url.path.rpartition("/")[2]:
             case "www2.census.gov", "tab20_zcta520_county20_natl.txt":
                 return read("golden/zcta_county.txt")
+            case "www2.census.gov", "st06_ca_place2020.txt":
+                return PLACE_COUNTIES
+            case "www2.census.gov", name if name.endswith("_place_national.zip"):
+                return zipped({"places.txt": PLACES})
             case "www2.census.gov", _:
                 return zipped({"zcta.txt": read("golden/zcta.txt")})
             case "data.cms.gov", cms_current.PROVIDERS:
@@ -199,6 +206,7 @@ def test_pipeline_keeps_devonshires_harm_finding_and_links_the_atria_licenses(tm
         monkeypatch.setattr(builder, "datetime", FrozenClock)
     # The frozen files have a few rows each.
     monkeypatch.setattr(zcta, "MIN_ROWS", 1)
+    monkeypatch.setattr(places, "MIN_ROWS", 1)
     monkeypatch.setattr(pbj, "MIN_HOMES", 1)
 
     for job in JOBS:

@@ -95,14 +95,14 @@ export function normalizeText(text: string): string {
 
 const PLACE_COLUMNS =
   'key, kind, norm, label, city, city_slug, state, county, lat, lng, chunk_key, facility_count';
-const PLACE_ORDER = "ORDER BY state = 'ca' DESC, facility_count DESC, label";
+const PLACE_ORDER = "state = 'ca' DESC, facility_count DESC, label";
 
 /** Cities and ZIP codes that start with q. Needs 2 characters. */
 export async function suggestPlaces(q: string, limit = 8): Promise<PlaceLookup[]> {
   const start = normalizeText(q);
   if (start.length < 2) return [];
   const { results } = await env.PAGES.prepare(
-    `SELECT ${PLACE_COLUMNS} FROM places_lookup WHERE norm >= ?1 AND norm < ?1 || '~' ${PLACE_ORDER} LIMIT ?2`,
+    `SELECT ${PLACE_COLUMNS} FROM places_lookup WHERE norm >= ?1 AND norm < ?1 || '~' ORDER BY ${PLACE_ORDER} LIMIT ?2`,
   )
     .bind(start, limit)
     .all<PlaceLookup>();
@@ -116,6 +116,7 @@ const STATES = new Set(
 /**
  * One place for what someone typed: '94404', 'Foster City', 'Reno, NV' or 'Foster City, California 94404'.
  * A ZIP code wins. A city name in several states means the California one, then the one with most facilities.
+ * But a place with none comes last: 'Durham' is in North Carolina, not the small town in California.
  */
 export async function resolvePlace(q: string): Promise<PlaceLookup | null> {
   const text = normalizeText(q).replace(/ california\b/, ' ca');
@@ -128,7 +129,7 @@ export async function resolvePlace(q: string): Promise<PlaceLookup | null> {
     name = text.slice(0, -3);
   }
   return env.PAGES.prepare(
-    `SELECT ${PLACE_COLUMNS} FROM places_lookup WHERE norm = ?1 AND (?2 IS NULL OR state = ?2) ${PLACE_ORDER} LIMIT 1`,
+    `SELECT ${PLACE_COLUMNS} FROM places_lookup WHERE norm = ?1 AND (?2 IS NULL OR state = ?2) ORDER BY facility_count > 0 DESC, ${PLACE_ORDER} LIMIT 1`,
   )
     .bind(zip ?? name, state)
     .first<PlaceLookup>();

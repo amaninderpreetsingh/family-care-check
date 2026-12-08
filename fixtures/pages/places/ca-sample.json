@@ -70,6 +70,20 @@
     "facility_count": 2
   },
   {
+    "key": "city:ca:atherton",
+    "kind": "city",
+    "norm": "atherton",
+    "label": "Atherton, CA",
+    "city": "Atherton",
+    "city_slug": null,
+    "state": "ca",
+    "county": "San Mateo",
+    "lat": 37.4539,
+    "lng": -122.2033,
+    "chunk_key": "ca-san-mateo",
+    "facility_count": 0
+  },
+  {
     "key": "city:nv:reno",
     "kind": "city",
     "norm": "reno",

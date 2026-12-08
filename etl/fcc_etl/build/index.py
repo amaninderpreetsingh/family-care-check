@@ -39,6 +39,8 @@ Outputs = dict[tuple[str, str], dict]
 """Models by their (kind, key) in page_outputs."""
 Counties = dict[str, list[str]]
 """The counties each ZIP code touches, the one with most of its land first."""
+Towns = dict[str, tuple[Point, str | None]]
+"""California's cities, towns and CDPs by name: the middle, and the county if the Census gives it."""
 
 
 @dataclass(frozen=True)
@@ -83,11 +85,13 @@ def read_page(page: dict, counties: Counties) -> Home:
     )
 
 
-def build(homes: list[Home], zctas: dict[str, Point], counties: Counties) -> Outputs:
+def build(homes: list[Home], zctas: dict[str, Point], counties: Counties, towns: Towns) -> Outputs:
     """Raises ValueError if a chunk is too big."""
     homes = _locate(sorted(homes, key=lambda home: home.card["slug"]))
     cities = _cities(homes, zctas)
-    return _chunks(homes) | cities | _zips(homes, zctas, counties, cities)
+    # A city made from homes wins over the same town from the Census.
+    places = _towns(homes, zctas, counties, towns) | cities | _zips(homes, zctas, counties, cities)
+    return _chunks(homes) | places
 
 
 def _locate(homes: list[Home]) -> list[Home]:
@@ -240,6 +244,36 @@ def _cities(homes: list[Home], zctas: dict[str, Point]) -> Outputs:
     return outputs
 
 
+def _towns(homes: list[Home], zctas: dict[str, Point], counties: Counties, towns: Towns) -> Outputs:
+    """A place for each California town, so one without homes can be searched too."""
+    listed = [home for home in homes if home.state == "ca" and home.listed and home.point]
+    codes = [code for code in sorted(zctas.keys() & counties.keys()) if _zip_state(code) == "ca"]
+    if not listed or not codes:
+        return {}
+    outputs = {}
+    for town, (point, county) in towns.items():
+        name = city_name("ca", town)
+        if not county:
+            # The closest ZIP code's. Wrong for about 1 town in 25, so only when there is nothing better.
+            county = counties[min(codes, key=lambda code: miles_between(*point, *zctas[code]))][0]
+        key = f"city:ca:{_slug(name)}"
+        outputs["place", key] = {
+            "key": key,
+            "kind": "city",
+            "norm": normalize(name),
+            "label": f"{name}, CA",
+            "city": name,
+            "city_slug": None,
+            "state": "ca",
+            "county": county,
+            "lat": point[0],
+            "lng": point[1],
+            "chunk_key": min(listed, key=lambda home: miles_between(*point, *home.point)).chunk,
+            "facility_count": 0,
+        }
+    return outputs
+
+
 def _closest(point: Point, homes: list[Home]) -> list[Home]:
     """Homes near a point, closest first."""
     # Cheap test first. A degree is about 69 miles.
@@ -313,7 +347,7 @@ def _zips(homes: list[Home], zctas: dict[str, Point], counties: Counties, cities
         else:
             # No home here, so the closest one in the state gives the city to search near. Never the county:
             # the planner tells families what their own county offers.
-            state = ZIP_STARTS[max(bisect_right(ZIP_STARTS, code[:3] + "~") - 1, 0)][3:]
+            state = _zip_state(code)
             if state not in by_state or code not in counties:
                 continue
             closest = min(by_state[state], key=lambda home: miles_between(*point, *home.point))
@@ -335,6 +369,10 @@ def _zips(homes: list[Home], zctas: dict[str, Point], counties: Counties, cities
             "facility_count": sum(home.listed for home in group),
         }
     return outputs
+
+
+def _zip_state(code: str) -> str:
+    return ZIP_STARTS[max(bisect_right(ZIP_STARTS, code[:3] + "~") - 1, 0)][3:]
 
 
 def _zip_county(homes: list[Home], by_land: list[str]) -> tuple[str, str]:

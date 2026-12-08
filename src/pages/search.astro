@@ -23,10 +23,11 @@ async function nearby(place: { state: string; city_slug: string | null }) {
 const here = found?.kind === 'city' || found?.kind === 'zip' ? { ...found, ...(await nearby(found)) } : null;
 // Don't keep a page with no homes: the place may be published later.
 if (found?.kind === 'none' || here?.items.length === 0) Astro.response.headers.set('Cache-Control', 'no-store');
+// A ZIP code's city is only the one most of its homes use, or the closest home's. Don't name it.
 const zip = here?.kind === 'zip' ? here.label.slice(0, 5) : '';
 
 function heading(): string {
-  if (here) return `${here.outside_ca ? 'Nursing homes' : 'Care'} near ${cityAndState(here.city, here.state_name)}${zip && ` ${zip}`}`;
+  if (here) return `${here.outside_ca ? 'Nursing homes' : 'Care'} near ${cityAndState(zip || here.city, here.state_name)}`;
   if (!found) return 'Where are you looking?';
   return found.kind === 'facility' ? 'Places that match your search' : 'We couldn’t find that place';
 }
@@ -46,7 +47,8 @@ const keepNeeds = NEEDS.filter((need) => asked.includes(need)).join(',');
         heading={title}
         place={{ name: zip || here.city, lat: here.lat, lng: here.lng }}
         q={zip || here.label}
-        city={here.city}
+        city={zip || here.city}
+        noneInside={here.kind === 'city' && here.facility_count === 0}
         county={here.county}
         state={here.state}
         chunk={here.chunk_key}

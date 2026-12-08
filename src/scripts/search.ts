@@ -43,6 +43,8 @@ function start() {
   const widen = $('[data-widen]');
   const remove = $('[data-remove-filter]');
   const loadError = $('[data-load-error]');
+  /** Only for a town with no homes of its own: "These are the closest we have." */
+  const closestNote = document.querySelector<HTMLElement>('[data-closest-note]');
   const chips = [...document.querySelectorAll<HTMLElement>('[data-chip-type]')];
   const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="f"]')];
   const radios = [...form.querySelectorAll<HTMLInputElement>('input[name="miles"]')];
@@ -53,6 +55,7 @@ function start() {
   const hasPlan = Boolean(answers.help?.length);
 
   let filters = START;
+  let startMiles = START.miles;
   let sort: Sort = 'quality';
   let limit = PAGE_SIZE;
   let loading = false;
@@ -175,13 +178,14 @@ function start() {
     $('[data-result-miles]').textContent = String(filters.miles);
     showMore.hidden = found.length <= limit;
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.chipType === filters.type)));
-    const on = filters.needs.length + Number(filters.miles !== START.miles);
+    const on = filters.needs.length + Number(filters.miles !== startMiles);
     $('[data-filter-count]').textContent = on ? ` (${on} on)` : '';
 
     // While more places are loading, we can't say there are none.
     const empty = found.length === 0 && !loading;
     const none = empty ? explainEmpty() : '';
     $('[data-empty]').hidden = !empty;
+    if (closestNote) closestNote.hidden = empty;
     if (say) announce(none || `${places(found.length)} within ${filters.miles} miles, sorted by ${sort}.${loading ? ' Loading more.' : ''}`);
 
     document.dispatchEvent(new CustomEvent('fcc:compare')); // there may be new compare buttons
@@ -284,6 +288,14 @@ function start() {
     return loaded;
   }
 
+  /** The smallest distance that has a place. */
+  function startAtClosest() {
+    const all = [...entries.values()];
+    filters = { ...filters, miles: MILES.find((miles) => filterEntries(all, place, { ...filters, miles }).length > 0) ?? 30 };
+    startMiles = filters.miles; // not a filter they turned on
+    if (!dialog.open) fillForm(); // keep what they are ticking
+  }
+
   async function load(key: string) {
     loading = true;
     loadError.hidden = true;
@@ -300,6 +312,7 @@ function start() {
     }
     loading = false;
     loadError.hidden = complete;
+    if (complete && closestNote && !params.has('miles') && filters.miles === START.miles) startAtClosest();
     show({ say: !complete || announcing > 0 });
   }
 

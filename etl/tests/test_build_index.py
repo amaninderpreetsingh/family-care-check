@@ -259,3 +259,51 @@ def test_keeps_the_last_index_when_many_homes_go_missing(work):
     work.execute("DELETE FROM page_outputs WHERE kind = 'facility' AND key <> ?", (JANIES["slug"],))
     assert not build_index(work).ok
     assert len(outputs(work)["search_chunk", "ca-san-mateo"]["items"]) == 3
+
+
+def test_a_town_without_homes_can_be_searched_and_one_with_homes_keeps_its_own_row(work):
+    save(work, *ALL)
+    assert build_index(work).ok  # no towns loaded yet
+    before = outputs(work)
+    assert ("place", "city:ca:atherton") not in before
+
+    towns = [("1", "Atherton", 37.4539, -122.2033), ("2", "Foster City", 37.56482, -122.250782)]
+    towns += [("3", "Kensington", 37.4539, -122.2033)]
+    work.executemany("INSERT INTO census_places VALUES (?, ?, ?, ?)", towns)
+    work.execute("INSERT INTO census_place_county VALUES ('3', 'Contra Costa')")
+    assert build_index(work).ok
+    after = outputs(work)
+    assert after.pop(("place", "city:ca:atherton")) == {
+        "key": "city:ca:atherton",
+        "kind": "city",
+        "norm": "atherton",
+        "label": "Atherton, CA",
+        "city": "Atherton",
+        "city_slug": None,
+        "state": "ca",
+        "county": "San Mateo",
+        "lat": 37.4539,
+        "lng": -122.2033,
+        "chunk_key": "ca-san-mateo",
+        "facility_count": 0,
+    }
+    # The Census's county, not the closest ZIP code's.
+    assert after.pop(("place", "city:ca:kensington"))["county"] == "Contra Costa"
+    assert after == before
+
+
+def test_a_town_stays_when_its_homes_or_its_census_row_go_away(work):
+    work.execute("INSERT INTO census_places VALUES ('1', 'Atherton', 37.4539, -122.2033)")
+    save(work, *ALL)
+    assert build_index(work).ok
+    work.execute("DELETE FROM census_places")
+    work.execute("INSERT INTO census_places VALUES ('2', 'Foster City', 37.56482, -122.250782)")
+    for gone in (JANIES, ATRIA_OLD, ATRIA_NEW):
+        work.execute("DELETE FROM page_outputs WHERE kind = 'facility' AND key = ?", (gone["slug"],))
+    save(work, *(page(DEVONSHIRE, f"new-{n}") for n in range(3)))
+    assert build_index(work).ok
+    built = outputs(work)
+    for town in ("atherton", "foster-city"):
+        place = built["place", f"city:ca:{town}"]
+        assert (place["facility_count"], place["city_slug"]) == (0, None)
+        assert ("search_chunk", place["chunk_key"]) in built

@@ -30,6 +30,12 @@ def build_index(db: sqlite3.Connection) -> JobResult:
     )
     homes = [read_page(json.loads(text), counties) for (text,) in pages]
     zctas = {code: (lat, lng) for code, lat, lng in db.execute("SELECT zip, lat, lng FROM zcta")}
+    towns = {
+        name: ((lat, lng), county)
+        for name, lat, lng, county in db.execute(
+            "SELECT name, lat, lng, county FROM census_places LEFT JOIN census_place_county USING (id)"
+        )
+    }
     before = {
         (kind, key): json.loads(text)
         for kind, key, text in db.execute(
@@ -44,7 +50,7 @@ def build_index(db: sqlite3.Connection) -> JobResult:
     if not zctas or not counties:
         return JobResult(ok=False, message="Kept the last index: no ZIP codes. Run the zcta job first.")
     try:
-        outputs = build(homes, zctas, counties)
+        outputs = build(homes, zctas, counties, towns)
     except ValueError as error:
         return JobResult(ok=False, message=f"Kept the last index: {error}")
 

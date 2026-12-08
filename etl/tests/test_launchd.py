@@ -41,6 +41,7 @@ SCHEDULE = {job: [{"Hour": hour, "Minute": minute}] for job, (hour, minute) in D
     "chf_pdfs": [{"Weekday": day, "Hour": 6, "Minute": 57} for day in (MON, THU)],
     "pbj": [{"Weekday": SUN, "Hour": 3, "Minute": 53}],
     "zcta": [{"Month": 10, "Day": 5, "Hour": 4, "Minute": 7}],
+    "places": [{"Month": 10, "Day": 5, "Hour": 4, "Minute": 19}],
     "review_checks": [{"Minute": minute} for minute in (4, 19, 34, 49)],
 }
 BY_HAND = {"cms_archive"}
