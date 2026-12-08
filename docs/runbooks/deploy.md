@@ -103,6 +103,8 @@ During the [preview](#preview-on-workersdev), use `--name www`.
 
 This puts the previous Worker version back. It does not undo migrations, and the next push to `main` deploys over it, so revert the bad commit too.
 
+Cloudflare refuses to go back past a deploy that added or removed a Durable Object class (`[[migrations]]` in `wrangler.toml`). Revert the commit instead, but keep the class and its migration.
+
 Migrations run before the new Worker is live, and they stay if the deploy then fails. Write each one so the old Worker still works with it: add first, remove in a later deploy.
 
 If a migration damaged data, restore the database to a time before it. This also drops everything written since, including new reviews:
@@ -116,4 +118,12 @@ npx wrangler d1 time-travel restore fcc-app-production --timestamp 2027-01-31T18
 
 A var, database or bucket added to `wrangler.toml` also needs its live value in `scripts/render-wrangler-config.mjs`. Until it has one, the deploy fails.
 
-The rate limit `MATCH_LIMIT` goes live exactly as written in `wrangler.toml`. Cloudflare counts it approximately and separately in each of its locations, so a visitor can get past 60 calls a minute before being refused.
+## The discharge lookup limit
+
+`/api/discharge/match` allows each visitor 60 calls a minute. The Durable Object `MatchLimit` counts them, and deletes its count when the minute is over. If it fails, or the Free plan's daily Durable Object limits run out, lookups go ahead without a limit.
+
+To check it live, send 80 calls at once. Expect 60 times `200` and 20 times `429`:
+
+```sh
+seq 80 | xargs -P 20 -I{} curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Origin: https://www.familycarecheck.workers.dev' -H 'Content-Type: application/json' --data '{"names":[]}' https://www.familycarecheck.workers.dev/api/discharge/match | sort | uniq -c
+```

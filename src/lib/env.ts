@@ -1,7 +1,8 @@
 // The only place that reads Worker bindings, vars and secrets (ESLint enforces it).
 // Server code only: never import this from a client script or an island.
-import type { D1Database, R2Bucket, RateLimit } from '@cloudflare/workers-types';
+import type { D1Database, DurableObjectNamespace, R2Bucket } from '@cloudflare/workers-types';
 import { env as workerEnv } from 'cloudflare:workers';
+import type { MatchLimit } from './guards/match-limit';
 
 export interface Env {
   // Bindings
@@ -11,8 +12,8 @@ export interface Env {
   DB: D1Database;
   RAW: R2Bucket;
   PRIVATE: R2Bucket;
-  /** Calls to /api/discharge/match per visitor. Without it there is no limit. */
-  MATCH_LIMIT?: RateLimit | undefined;
+  /** Calls to /api/discharge/match per visitor. */
+  MATCH_LIMIT: DurableObjectNamespace<MatchLimit>;
 
   // Vars
   ENVIRONMENT: 'local' | 'test' | 'production';

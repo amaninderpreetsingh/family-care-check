@@ -47,7 +47,9 @@ test('renders wrangler.toml with the live databases, buckets and vars', { timeou
     { binding: 'RAW', bucket_name: 'fcc-raw-production' },
     { binding: 'PRIVATE', bucket_name: 'fcc-private-production' },
   ]);
-  expect(config.ratelimits).toEqual([{ name: 'MATCH_LIMIT', namespace_id: '1001', simple: { limit: 60, period: 60 } }]);
+  expect(resolve(dir, config.main)).toBe(resolve('src/worker.ts'));
+  expect(config.durable_objects).toEqual({ bindings: [{ name: 'MATCH_LIMIT', class_name: 'MatchLimit' }] });
+  expect(config.migrations).toEqual([{ tag: 'v1', new_sqlite_classes: ['MatchLimit'] }]);
   // Exact: FAKE_EXTERNALS must be absent, and search engines stay out by default.
   expect(config.vars).toEqual({
     ENVIRONMENT: 'production',
@@ -99,10 +101,12 @@ test('--check refuses a build with a local database or no rate limit', { timeout
 
   const config = JSON.parse(readFileSync(out, 'utf8'));
   config.d1_databases[1].database_id = 'fcc-app-local';
-  delete config.ratelimits;
+  delete config.durable_objects;
+  delete config.migrations;
   writeFileSync(out, JSON.stringify(config));
   const { status, output } = run(['--check', out]);
   expect(status).toBe(1);
   expect(output).toContain('database DB');
   expect(output).toContain('rate limit MATCH_LIMIT');
+  expect(output).toContain('migration for MatchLimit');
 });

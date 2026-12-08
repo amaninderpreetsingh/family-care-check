@@ -49,6 +49,8 @@ function render(base, env, outDir) {
     ...base,
     // Cloudflare makes the workers.dev address from the Worker's name.
     name: preview ?? base.name,
+    // Wrangler reads this and migrations_dir relative to the config file.
+    main: relative(outDir, join(root, base.main)),
     // One address at a time: next to the domain, workers.dev would go around its cache and rules.
     workers_dev: preview !== undefined,
     preview_urls: false,
@@ -56,7 +58,6 @@ function render(base, env, outDir) {
       ...d,
       database_name: DATABASES[d.binding].name,
       database_id: env[DATABASES[d.binding].idVar],
-      // Wrangler reads this relative to the config file.
       migrations_dir: relative(outDir, join(root, d.migrations_dir)),
     })),
     r2_buckets: base.r2_buckets.map((b) => ({ ...b, bucket_name: BUCKETS[b.binding] })),
@@ -84,7 +85,11 @@ function findProblems(config) {
     need(config.r2_buckets?.find((b) => b.binding === binding)?.bucket_name === name, `bucket ${binding} is not ${name}`);
   }
   // The site works without it, so nothing else would notice that it's gone.
-  need(config.ratelimits?.some((limit) => limit.name === 'MATCH_LIMIT'), 'rate limit MATCH_LIMIT is missing');
+  need(
+    config.durable_objects?.bindings?.some((b) => b.name === 'MATCH_LIMIT' && b.class_name === 'MatchLimit'),
+    'rate limit MATCH_LIMIT is missing',
+  );
+  need(config.migrations?.some((m) => m.new_sqlite_classes?.includes('MatchLimit')), 'the migration for MatchLimit is missing');
 
   const vars = config.vars ?? {};
   need(vars.ENVIRONMENT === 'production', 'ENVIRONMENT is not production');

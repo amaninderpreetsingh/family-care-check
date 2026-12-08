@@ -12,13 +12,16 @@ declare module '*.astro' {
 }
 
 declare module 'cloudflare:workers' {
+  import type { CloudflareWorkersModule } from '@cloudflare/workers-types';
+
   /** Use `env` from src/lib/env.ts instead. */
   export const env: unknown;
   export function waitUntil(promise: Promise<unknown>): void;
+  export const DurableObject: typeof CloudflareWorkersModule.DurableObject;
 }
 
 declare module 'cloudflare:test' {
-  import type { D1Database, ExecutionContext } from '@cloudflare/workers-types';
+  import type { D1Database, DurableObjectState, DurableObjectStub, ExecutionContext, Rpc } from '@cloudflare/workers-types';
 
   export interface D1Migration {
     name: string;
@@ -27,6 +30,12 @@ declare module 'cloudflare:test' {
   export function applyD1Migrations(db: D1Database, migrations: D1Migration[]): Promise<void>;
   export function createExecutionContext(): ExecutionContext;
   export function waitOnExecutionContext(ctx: ExecutionContext): Promise<void>;
+  /** Runs the object's alarm now. False when none is set. */
+  export function runDurableObjectAlarm(stub: DurableObjectStub<Rpc.DurableObjectBranded>): Promise<boolean>;
+  export function runInDurableObject<T extends Rpc.DurableObjectBranded, R>(
+    stub: DurableObjectStub<T>,
+    callback: (instance: T, state: DurableObjectState) => R | Promise<R>,
+  ): Promise<R>;
 }
 
 /** The Worker's default cache (`caches.default`). */

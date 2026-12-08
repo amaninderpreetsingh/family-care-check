@@ -28,6 +28,8 @@ export default defineConfig({
         resolve: { alias: { 'astro:middleware': 'astro/middleware' } },
         plugins: [
           cloudflareTest({
+            // The real entry, src/worker.ts, needs an Astro build. Tests only need its Durable Object.
+            main: path('./src/lib/guards/match-limit.ts'),
             wrangler: { configPath: path('./wrangler.toml') },
             miniflare: {
               bindings: {

@@ -1,6 +1,7 @@
 # LOCAL ONLY. Every name here is fcc-*-local and the tests refuse to run if this
 # file names a live resource. The deploy workflow (task DP1) renders its own config.
 name = "family-care-check"
+main = "src/worker.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
@@ -24,12 +25,15 @@ bucket_name = "fcc-raw-local"
 binding = "PRIVATE"
 bucket_name = "fcc-private-local"
 
-# Per visitor, for /api/discharge/match. A 40-name list is 20 calls.
-# The id is ours to pick, but no other limit in the Cloudflare account may use it.
-[[ratelimits]]
+# Per visitor, for /api/discharge/match. Not a [[ratelimits]] binding: live, that one refused nothing.
+[[durable_objects.bindings]]
 name = "MATCH_LIMIT"
-namespace_id = "1001"
-simple = { limit = 60, period = 60 }
+class_name = "MatchLimit"
+
+# Never edit a tag that has been deployed; add a new one. The Free plan only allows SQLite classes.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MatchLimit"]
 
 [vars]
 ENVIRONMENT = "local"

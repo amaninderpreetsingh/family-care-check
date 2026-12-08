@@ -1,7 +1,9 @@
 import type { APIRoute } from 'astro';
+import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { MAX_NAMES, type NameMatches } from '../../../src/lib/discharge/match';
 import { env } from '../../../src/lib/env';
+import { hashIp } from '../../../src/lib/guards/limits';
 import { POST } from '../../../src/pages/api/discharge/match';
 
 const post = async (body: string, headers: Record<string, string> = {}) =>
@@ -15,9 +17,7 @@ async function match(...names: string[]): Promise<NameMatches[]> {
   }
   return found;
 }
-const { MATCH_LIMIT } = env;
 afterEach(() => {
-  env.MATCH_LIMIT = MATCH_LIMIT;
   vi.restoreAllMocks();
 });
 const slugs = (found: NameMatches | undefined) => found!.candidates.map((c) => c.slug);
@@ -139,31 +139,28 @@ test('text that names no place gets no candidates, and a bad request gets a 400'
   }
 });
 
-test('one visitor over the limit gets a 429, and others still get answers', async () => {
-  const calls = new Map<string, number>();
-  env.MATCH_LIMIT = {
-    limit: async ({ key }) => {
-      calls.set(key, (calls.get(key) ?? 0) + 1);
-      return { success: calls.get(key)! <= 2 };
-    },
-  };
-  const from = (ip: string) => post('{"names":["Westwood Post Acute"]}', { 'CF-Connecting-IP': ip });
-  expect((await from('2001:db8:1:2::1')).status).toBe(200);
-  expect((await from('2001:db8:1:2::2')).status).toBe(200);
+test('61 calls in a minute: the last gets a 429, others still get answers, and the next minute starts again', async () => {
+  const from = (ip: string) => post('{"names":[]}', { 'CF-Connecting-IP': ip });
   // One home has a whole IPv6 /64, so a new address in it doesn't start a new count.
-  const refused = await from('2001:db8:1:2::3');
+  const burst = await Promise.all(Array.from({ length: 60 }, (_, i) => from(`2001:db8:1:2::${i + 1}`)));
+  expect(burst.map((r) => r.status)).toEqual(Array(60).fill(200));
+  const refused = await from('2001:db8:1:2::99');
   expect(refused.status).toBe(429);
   expect(refused.headers.get('Retry-After')).toBe('60');
   expect(await refused.json()).toEqual({ error: 'rate_limited' });
   expect((await from('203.0.113.7')).status).toBe(200);
+
+  // The alarm at the end of the minute leaves nothing stored.
+  const visitor = env.MATCH_LIMIT.getByName(await hashIp('2001:db8:1:2::1'));
+  expect(await runDurableObjectAlarm(visitor)).toBe(true);
+  expect(await runInDurableObject(visitor, (_, { storage }) => [...storage.kv.list()])).toEqual([]);
+  expect((await from('2001:db8:1:2::1')).status).toBe(200);
 });
 
-test('a missing or broken limiter never stops a lookup', async () => {
+test('a broken limiter never stops a lookup', async () => {
   const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
-  env.MATCH_LIMIT = undefined;
-  expect(slugs((await match('Westwood Post Acute'))[0])).toEqual(['westwood']);
-  expect(logged).not.toHaveBeenCalled();
-  env.MATCH_LIMIT = { limit: () => Promise.reject(new Error('down')) };
+  const down = { take: () => Promise.reject(new Error('down')) };
+  vi.spyOn(env.MATCH_LIMIT, 'getByName').mockReturnValue(down as unknown as ReturnType<typeof env.MATCH_LIMIT.getByName>);
   expect(slugs((await match('Westwood Post Acute'))[0])).toEqual(['westwood']);
   expect(logged).toHaveBeenCalledOnce();
 });
