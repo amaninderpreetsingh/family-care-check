@@ -8,7 +8,8 @@ const TRACKING = /^(utm_.*|gclid|gbraid|wbraid|fbclid|msclkid|mc_[ce]id)$/;
 const HOUR = 3600;
 
 function ttl(pathname: string): number {
-  if (/^\/(places|search)(\/|$)/.test(pathname)) return 6 * HOUR;
+  // workers.dev has no zone, so publishing new data can't purge these.
+  if (/^\/(places|search)(\/|$)/.test(pathname)) return new URL(env.SITE_URL).hostname.endsWith('.workers.dev') ? HOUR : 6 * HOUR;
   if (/^\/(sitemap-index\.xml$|sitemaps\/|data\/index\/)/.test(pathname)) return 24 * HOUR;
   return HOUR;
 }

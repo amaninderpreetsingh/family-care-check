@@ -57,7 +57,7 @@ Cloudflare makes the address from the Worker's name, so the preview is its own W
 
 **Don't turn on Access in the Worker's own settings.** It puts the whole site behind a login.
 
-Leave `CF_ZONE_ID` out of the Mac's `secrets.env` too. The data jobs then skip the cache purge, which `workers.dev` doesn't need.
+Leave `CF_ZONE_ID` out of the Mac's `secrets.env` too. The data jobs then skip the cache purge, because `workers.dev` has no zone to purge. Its pages are cached all the same, so new data can take an hour to show, or a day in the sitemaps and the search index files. Deploying a new commit clears the cache.
 
 Emails don't send until `mail.familycarecheck.com` is verified in Resend. People who save a plan or share a review see "We couldn’t send the email. Try again later."
 

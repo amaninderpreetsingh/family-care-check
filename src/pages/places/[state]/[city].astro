@@ -9,6 +9,8 @@ import { breadcrumbs } from '../../../lib/seo/jsonld';
 const { state, city: slug } = Astro.params as { state: string; city: string };
 const page = await getCityPage(state, slug);
 if (!page) return new Response(null, { status: 404 });
+// Don't keep a page with no homes: they may be published later.
+if (page.items.length === 0) Astro.response.headers.set('Cache-Control', 'no-store');
 
 const { name, facility_count: count } = page;
 const inCa = state === 'ca';

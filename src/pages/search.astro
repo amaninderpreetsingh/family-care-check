@@ -21,6 +21,8 @@ async function nearby(place: { state: string; city_slug: string | null }) {
 }
 
 const here = found?.kind === 'city' || found?.kind === 'zip' ? { ...found, ...(await nearby(found)) } : null;
+// Don't keep a page with no homes: the place may be published later.
+if (found?.kind === 'none' || here?.items.length === 0) Astro.response.headers.set('Cache-Control', 'no-store');
 const zip = here?.kind === 'zip' ? here.label.slice(0, 5) : '';
 
 function heading(): string {

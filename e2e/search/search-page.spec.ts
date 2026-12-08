@@ -11,6 +11,12 @@ test('finds care near a place, and helps when there is no place to show', async 
   expect(html).toMatch(/data-map[^>]+data-lat="37.5585"/);
   expect(html).toContain('<meta name="robots" content="noindex">');
 
+  // A page with homes is kept. One without is not: the place may be published later.
+  const cacheControl = async (path: string) => (await request.get(path)).headers()['cache-control'];
+  expect(await cacheControl('/search?q=Foster%20City')).toContain('s-maxage=21600');
+  expect(await cacheControl('/search?q=zzqqxx')).toBe('no-store');
+  expect(await cacheControl('/search?q=Redwood%20City')).toBe('no-store');
+
   await page.goto('/search?q=Foster%20City');
   await expect(page.getByRole('heading', { level: 1, name: 'Care near Foster City, California' })).toBeVisible();
   // 6 in the city, then 3 nursing homes across the city line, from the county's index.

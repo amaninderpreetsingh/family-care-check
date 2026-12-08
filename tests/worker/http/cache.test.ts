@@ -121,6 +121,17 @@ test('errors, pages that set a cookie and no-store pages are not cached', async 
   for (const args of cases) expect((await repeat(...args)).headers.get('x-fcc-cache'), args[0]).toBeNull();
 });
 
+test('a search that found nothing is not stored, one that found a place is', async () => {
+  // What search.astro sends when it has no homes to show.
+  const nothing = () => html({ headers: { 'Cache-Control': 'no-store' } });
+  const missed = await repeat('/search?q=san+jose', nothing);
+  expect(missed.headers.get('x-fcc-cache')).toBeNull();
+  expect(missed.headers.get('cache-control')).toBe('no-store');
+  // Once the place is published, the same address shows it, and that is kept.
+  expect((await get('/search?q=san+jose')).headers.get('x-fcc-cache')).toBe('MISS');
+  expect((await repeat('/search?q=san+jose')).headers.get('x-fcc-cache')).toBe('HIT');
+});
+
 test('pages are kept for 1, 6 or 24 hours', async () => {
   for (const [path, seconds] of [
     ['/facility/ttl', 3600],
@@ -129,5 +140,23 @@ test('pages are kept for 1, 6 or 24 hours', async () => {
     ['/data/index/ca-san-mateo.json', 86400],
   ] as const) {
     expect((await get(path)).headers.get('cache-control'), path).toBe(`public, max-age=0, s-maxage=${seconds}`);
+  }
+});
+
+test('search and city pages are kept for 1 hour on workers.dev and 6 on the domain', async () => {
+  const old = env.SITE_URL;
+  try {
+    for (const [site, seconds] of [
+      ['https://www.example.workers.dev', 3600],
+      ['https://familycarecheck.com', 21600],
+    ] as const) {
+      env.SITE_URL = site;
+      for (const path of [`/search?q=${seconds}`, `/places/ca/ttl-${seconds}`]) {
+        const response = await get(path);
+        expect(response.headers.get('cache-control'), site + path).toBe(`public, max-age=0, s-maxage=${seconds}`);
+      }
+    }
+  } finally {
+    env.SITE_URL = old;
   }
 });
