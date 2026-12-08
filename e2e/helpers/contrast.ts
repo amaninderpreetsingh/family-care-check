@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 // Ported from design/system/_test/contrast.js. Background images are ignored:
 // text is measured against the nearest background colours behind it. So is opacity.
@@ -6,6 +6,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 declare global {
   interface Window {
     __contrast?: (el: Element, pseudo?: string) => number;
+    __lowContrast?: (control: Element, state: string, min: number) => string[];
   }
 }
 
@@ -64,6 +65,23 @@ async function install(page: Page): Promise<void> {
       const ratio = (Math.max(textLum, bgLum) + 0.05) / (Math.min(textLum, bgLum) + 0.05);
       return Math.floor(ratio * 100) / 100;
     };
+    const hasText = (e: Element): boolean =>
+      [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) &&
+      e.checkVisibility() &&
+      !e.closest('.sr-only, .visually-hidden');
+    // Measures all the text in a control, including its child elements. Links are measured both new and visited.
+    window.__lowContrast = (el, state, min) =>
+      (el.matches('a[href]') ? ['new', 'visited'] : ['']).flatMap((link) => {
+        if (link) el.setAttribute('data-test-link', link);
+        const parts = el.matches('input, select, textarea') ? [] : [...el.querySelectorAll('*')].filter(hasText);
+        // Nothing here is drawn in the text colour: the map's zoom buttons, whose icon is an image.
+        const imageOnly = el.matches('button') && !el.textContent?.trim() && !el.querySelector('svg');
+        const ratios = (imageOnly ? [] : [el, ...parts]).map((e) => window.__contrast!(e));
+        if (el.matches(':placeholder-shown')) ratios.push(window.__contrast!(el, '::placeholder'));
+        const ratio = Math.min(...ratios);
+        const name = (el.textContent || el.id).trim().replace(/\s+/g, ' ').slice(0, 40);
+        return ratio < min ? [`${el.tagName.toLowerCase()}.${el.className} "${name}" ${link} ${state}: ${ratio}`] : [];
+      });
 
     const rewrite = (rules: CSSRuleList): void => {
       for (const rule of rules) {
@@ -92,23 +110,6 @@ async function install(page: Page): Promise<void> {
         true,
       );
     }
-  });
-}
-
-/** The lowest contrast of any text in a control, including text in its child elements. */
-async function measure(control: Locator): Promise<{ label: string; ratio: number }> {
-  return control.evaluate((el) => {
-    const hasText = (e: Element): boolean =>
-      [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) &&
-      e.checkVisibility() &&
-      !e.closest('.sr-only, .visually-hidden');
-    const parts = el.matches('input, select, textarea') ? [] : [...el.querySelectorAll('*')].filter(hasText);
-    // Nothing here is drawn in the text colour: the map's zoom buttons, whose icon is an image.
-    const imageOnly = el.matches('button') && !el.textContent?.trim() && !el.querySelector('svg');
-    const ratios = (imageOnly ? [] : [el, ...parts]).map((e) => window.__contrast!(e));
-    if (el.matches(':placeholder-shown')) ratios.push(window.__contrast!(el, '::placeholder'));
-    const name = (el.textContent || el.id).trim().replace(/\s+/g, ' ').slice(0, 40);
-    return { label: `${el.tagName.toLowerCase()}.${el.className} "${name}"`, ratio: Math.min(...ratios) };
   });
 }
 
@@ -144,43 +145,52 @@ export async function expectControlContrast(page: Page, include = 'body', min = 
   await all.evaluateAll((elements, picked) => picked.forEach(({ index }) => elements[index]!.setAttribute('data-test-control', String(index))), found);
   const controls = found.map(({ index, offScreen }) => ({ control: page.locator(`[data-test-control="${index}"]`), offScreen }));
   expect(controls.length, `controls found in ${include}`).toBeGreaterThan(0);
-  const low: string[] = [];
   // After a key press, focus set by script shows the keyboard focus style.
   await page.keyboard.press('Tab');
 
-  for (const pass of ['focus', 'mouse']) {
-    for (const { control, offScreen } of controls) {
-      const { disabled, isLink, isLabel, noMouse } = await control.evaluate((el) => ({
-        noMouse: getComputedStyle(el).pointerEvents === 'none',
-        disabled: el.matches(':disabled'),
-        isLink: el.matches('a[href]'),
-        isLabel: el.matches('label'),
-      }));
-      // A skip link is off screen until it has focus, so the mouse can't reach it.
-      if (disabled || (pass === 'focus' ? isLabel : offScreen)) continue;
-      for (const link of isLink ? ['new', 'visited'] : ['']) {
-        if (link) await control.evaluate((el, value) => el.setAttribute('data-test-link', value), link);
-        const check = async (state: string): Promise<void> => {
-          const { label, ratio } = await measure(control);
-          if (ratio < min) low.push(`${label} ${link} ${state}: ${ratio}`);
-        };
-        if (pass === 'focus') {
-          await control.focus();
-          expect(await control.evaluate((el) => el.matches(':focus-visible')), 'keyboard focus style is on').toBe(true);
-          await check('focus');
-          await control.blur();
-          continue;
-        }
-        await page.mouse.move(0, 0);
-        await check('rest');
-        if (noMouse) continue; // the contents list on a wide screen
-        await control.hover({ timeout: 5_000 });
-        await check('hover');
-        await page.mouse.down();
-        await check('active');
-        await page.mouse.up();
+  // Each call to the browser is slow on a big page, more so with a trace on. So focus is checked in one call,
+  // and each mouse state in one call per control.
+  const focus = await page.evaluate(
+    async ({ indexes, min }) => {
+      const low: string[] = [];
+      const noStyle: string[] = [];
+      for (const index of indexes) {
+        const el = document.querySelector<HTMLElement>(`[data-test-control="${index}"]`);
+        if (!el) throw new Error(`control ${index} has gone from the page`);
+        if (el.matches(':disabled, label')) continue;
+        el.focus();
+        await new Promise((resolve) => setTimeout(resolve)); // lets the page react
+        if (!el.matches(':focus-visible')) noStyle.push(`${el.tagName}.${el.className} "${el.textContent?.trim().slice(0, 40)}"`);
+        low.push(...window.__lowContrast!(el, 'focus', min));
+        el.blur();
       }
-    }
+      return { low, noStyle };
+    },
+    { indexes: found.map(({ index }) => index), min },
+  );
+  expect(focus.noStyle, 'controls without the keyboard focus style').toEqual([]);
+
+  const low = focus.low;
+  for (const { control, offScreen } of controls) {
+    // A skip link is off screen until it has focus, so the mouse can't reach it.
+    if (offScreen) continue;
+    const check = (state: string) => control.evaluate((el, [name, least]) => window.__lowContrast!(el, name, least), [state, min] as const);
+    await page.mouse.move(0, 0);
+    const rest = await control.evaluate(
+      (el, least) => ({
+        disabled: el.matches(':disabled'),
+        noMouse: getComputedStyle(el).pointerEvents === 'none',
+        low: el.matches(':disabled') ? [] : window.__lowContrast!(el, 'rest', least),
+      }),
+      min,
+    );
+    low.push(...rest.low);
+    if (rest.disabled || rest.noMouse) continue; // noMouse: the contents list on a wide screen
+    await control.hover({ timeout: 5_000 });
+    low.push(...(await check('hover')));
+    await page.mouse.down();
+    low.push(...(await check('active')));
+    await page.mouse.up();
   }
   expect(low, `controls below ${min}:1`).toEqual([]);
 }

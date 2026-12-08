@@ -6,6 +6,12 @@ import { expectControlContrast, expectReadableText } from '../helpers/contrast';
 import { expectNoHorizontalScroll } from '../helpers/layout';
 import { accessHeader, ADMIN, FILES, NO_FIXTURE, open, PUBLIC, type Route, unfold } from './routes';
 
+declare global {
+  interface Window {
+    __focusStop?: () => { name: string; shown: boolean; done: boolean };
+  }
+}
+
 // The header's and footer's links are the same everywhere, so each worker asks for a page once.
 const pages = new Map<string, Promise<{ status: number; html: string }>>();
 function fetchPage(request: APIRequestContext, path: string) {
@@ -70,24 +76,31 @@ async function expectKeyboardWorks(page: Page): Promise<void> {
     scrollTo(0, 0);
     getSelection()?.removeAllRanges();
   });
-  const stop = () =>
-    page.evaluate(() => {
+  await page.evaluate(() => {
+    window.__focusStop = () => {
       const el = document.activeElement!;
       const box = el.getBoundingClientRect();
       const shown = box.width > 0 && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
       const name = `${el.tagName}#${el.id} "${el.textContent?.trim().slice(0, 30)}"`;
       return { name, shown: el === document.body || shown, done: el.hasAttribute('data-test-last') };
-    });
+    };
+  });
+  // Straight to the browser: a trace copies the page around every Playwright call, and a big page has over 300 stops.
+  const browser = await page.context().newCDPSession(page);
+  const tab = { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 };
   const unseen: string[] = [];
-  let done = false;
-  for (let i = 0; i < 600 && !done; i++) {
-    await page.keyboard.press('Tab');
-    const at = await stop();
+  let at = { name: 'the start', shown: true, done: false };
+  for (let i = 0; i < 600 && !at.done; i++) {
+    await browser.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...tab });
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', ...tab });
+    const { result, exceptionDetails } = await browser.send('Runtime.evaluate', { expression: '__focusStop()', returnByValue: true });
+    if (exceptionDetails) throw new Error(`Tab ${i + 1}: ${exceptionDetails.text}`);
+    at = result.value as typeof at;
     if (!at.shown) unseen.push(at.name);
-    done = at.done;
   }
+  await browser.detach();
   expect(unseen, 'focus goes to something off screen').toEqual([]);
-  expect(done, `Tab reaches the last control. Stuck at ${(await stop()).name}`).toBe(true);
+  expect(at.done, `Tab reaches the last control. Stuck at ${at.name}`).toBe(true);
 
   const ids = await page.locator('button[data-dialog]:visible').evaluateAll((buttons) => [...new Set(buttons.map((b) => (b as HTMLElement).dataset.dialog!))]);
   for (const id of ids) {
