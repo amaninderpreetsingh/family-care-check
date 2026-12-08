@@ -65,11 +65,10 @@ function openAcc(hash: string, animate: boolean): HTMLElement | null {
 
 /* ---------- Dialogs: native <dialog>, so the page behind is inert ---------- */
 
-const openers = new WeakMap<HTMLDialogElement, HTMLElement>();
-
 function openDialog(dialog: HTMLDialogElement, opener: HTMLElement) {
   if (dialog.open) return;
-  openers.set(dialog, opener);
+  // On closing, the browser gives focus back to what had it here. Safari doesn't focus a clicked button.
+  opener.focus({ preventScroll: true });
   root.classList.add('is-dialog-open');
   dialog.showModal();
   dialog.querySelector<HTMLElement>('[autofocus], .dlg__title[tabindex]')?.focus();
@@ -97,6 +96,7 @@ document.addEventListener(
 );
 
 // Clean up here, not in closeDialog: a second Esc closes a dialog without asking.
+// Don't move focus here: this event comes late, when someone may already be on the next control.
 document.addEventListener(
   'close',
   (e) => {
@@ -104,7 +104,6 @@ document.addEventListener(
     if (!dialog) return;
     dialog.classList.remove('is-closing');
     if (!document.querySelector('dialog.dlg[open]')) root.classList.remove('is-dialog-open');
-    openers.get(dialog)?.focus();
   },
   true,
 );
