@@ -6,6 +6,7 @@ dist/
 .vercel/
 coverage/
 playwright-report/
+blob-report/
 test-results/
 # copied from node_modules by scripts/vendor-tesseract.mjs
 public/vendor/tesseract/
