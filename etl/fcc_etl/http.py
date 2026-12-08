@@ -57,14 +57,18 @@ class Fetcher:
     def get(self, url: str, **kwargs) -> requests.Response:
         return self.request("GET", url, **kwargs)
 
-    def request(self, method: str, url: str, **kwargs) -> requests.Response:
+    def request(self, method: str, url: str, *, retries: int = MAX_RETRIES, **kwargs) -> requests.Response:
         """Takes `params`, `headers`, `data`, `files` and `json`, like requests.
+
+        `retries=0` is for a caller with its own way to try again. robots.txt keeps the normal retries.
 
         Raises BlockedURL if we must not fetch it, or FetchError (with `.status`) if it failed.
         """
-        return self._follow(requests.Request(method, url, **kwargs), check_robots=True)
+        return self._follow(requests.Request(method, url, **kwargs), check_robots=True, retries=retries)
 
-    def _follow(self, request: requests.Request, check_robots: bool) -> requests.Response:
+    def _follow(
+        self, request: requests.Request, check_robots: bool, retries: int = MAX_RETRIES
+    ) -> requests.Response:
         """Sends the request and follows redirects, checking every address before contacting it."""
         for _ in range(MAX_REDIRECTS + 1):
             try:
@@ -80,7 +84,7 @@ class Fetcher:
                 if not rules.allows(url):
                     raise BlockedURL(f"robots.txt disallows {_safe(url)}")
                 crawl_delay = rules.crawl_delay
-            response = self._send(prepared, crawl_delay)
+            response = self._send(prepared, crawl_delay, retries)
             if response.status_code not in REDIRECTS:
                 return response
             location = response.headers.get("Location")
@@ -107,12 +111,14 @@ class Fetcher:
             self._robots[origin] = (time.time(), rules)
         return rules
 
-    def _send(self, prepared: requests.PreparedRequest, crawl_delay: float) -> requests.Response:
+    def _send(
+        self, prepared: requests.PreparedRequest, crawl_delay: float, retries: int
+    ) -> requests.Response:
         """One address, with retries. Returns a 2xx, 304 or redirect response."""
         url, host = _safe(prepared.url), robots.host_of(prepared.url)
         delay = max(3 if robots.in_domain(host, "cdph.ca.gov") else 1, crawl_delay)
         with self._turn(host) as turn:
-            for attempt in range(MAX_RETRIES + 1):
+            for attempt in range(retries + 1):
                 if self._failures[host] >= MAX_FAILURES:
                     raise CircuitOpen(f"{host} failed {MAX_FAILURES} times in a row")
                 turn.wait()

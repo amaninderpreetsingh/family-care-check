@@ -131,7 +131,7 @@ class Web:
                 return read(f"cdss/detail_{license}.json")
         raise AssertionError(f"no frozen file for {url.geturl()}")
 
-    def request(self, method, url, *, files, data):
+    def request(self, method, url, *, files, data, retries):
         """The Census geocoder. Only Atria needs it: Medicare's file has Devonshire's location."""
         assert urlsplit(url).netloc == "geocoding.geo.census.gov"
         out = io.StringIO()

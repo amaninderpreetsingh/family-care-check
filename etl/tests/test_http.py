@@ -160,6 +160,19 @@ def test_gives_up_after_5_retries_and_never_comes_back_early(fetcher, web):
     assert web.urls.count("https://b.gov/") == 1
 
 
+def test_retries_0_makes_one_attempt_and_the_default_still_retries(fetcher, web):
+    url = "https://a.gov/"
+    web.pages = {url: (503, {}, b"")}
+    with pytest.raises(FetchError) as error:
+        fetcher.request("POST", url, retries=0)
+    assert error.value.status == 503
+    assert web.urls.count(url) == 1
+
+    with pytest.raises(FetchError):
+        fetcher.request("POST", url)
+    assert web.urls.count(url) == 1 + 6
+
+
 def test_circuit_breaker_opens_after_20_failures_in_a_row(fetcher, web):
     web.pages = {"https://a.gov/bad": (403, {}, b""), "https://a.gov/ok": (200, {}, b"")}
 

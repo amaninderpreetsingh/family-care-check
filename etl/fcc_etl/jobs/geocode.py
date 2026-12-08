@@ -14,6 +14,7 @@ import io
 import json
 import re
 import sqlite3
+from collections import deque
 from collections.abc import Iterator
 from datetime import UTC, datetime
 
@@ -22,8 +23,14 @@ from fcc_etl.http import Fetcher, FetchError
 from fcc_etl.jobs import JobContext, JobResult
 
 URL = "https://geocoding.geo.census.gov/geocoder/locations/addressbatch"
-BATCH = 5_000
-"""The Census takes 10,000, but the answer has to start within the Fetcher's read timeout."""
+BATCH = 1_000
+"""The Census takes 10,000, but the answer has to start within the Fetcher's read timeout. 5,000 didn't."""
+MIN_BATCH = 50
+"""A batch that fails is halved down to this size, then skipped."""
+MAX_REQUESTS = 8
+"""Per normal batch, over the whole run. Halving every batch down to 250 takes 7."""
+MAX_PROBLEMS = 10
+"""Problem lines in the result. Any more are only counted."""
 
 DIRECTIONS = {"NORTH": "N", "SOUTH": "S", "EAST": "E", "WEST": "W"}
 DIRECTIONS |= {"NORTHEAST": "NE", "NORTHWEST": "NW", "SOUTHEAST": "SE", "SOUTHWEST": "SW"}
@@ -99,13 +106,35 @@ def _save(db: sqlite3.Connection, place_id: int, sent: list[str], match: dict | 
     return sure
 
 
+def _split(rows: list, size: int) -> list[list]:
+    return [rows[start : start + size] for start in range(0, len(rows), size)]
+
+
+def _may_work_smaller(error: Exception) -> bool:
+    """Timeouts, dropped connections and 5xx. Not CircuitOpen, or a host that asked for a long pause."""
+    if not isinstance(error, FetchError):
+        return False
+    if error.status is not None:
+        return error.status >= 500
+    # Without a status, the cause is only in the text. A drop during the TLS handshake is an SSLError.
+    dropped = ("ConnectionError", "SSLError", "ChunkedEncodingError")
+    return str(error).startswith(("ReadTimeout", "ConnectTimeout", *dropped))
+
+
 def geocode(db: sqlite3.Connection, fetcher: Fetcher) -> JobResult:
     waiting = _waiting(db)
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     located = queued = 0
     problems = []
-    for start in range(0, len(waiting), BATCH):
-        batch = dict(waiting[start : start + BATCH])
+    batches = deque(_split(waiting, BATCH))
+    requests_left = MAX_REQUESTS * len(batches)
+    while batches:
+        if not requests_left:
+            problems.insert(0, "Stopped, run again to finish: too many batches failed.")
+            break
+        requests_left -= 1
+        rows = batches.popleft()
+        batch = dict(rows)
         file = io.StringIO()
         csv.writer(file).writerows([place_id, *address] for place_id, address in batch.items())
         try:
@@ -114,11 +143,19 @@ def geocode(db: sqlite3.Connection, fetcher: Fetcher) -> JobResult:
                 URL,
                 files={"addressFile": ("addresses.csv", file.getvalue().encode(), "text/csv")},
                 data={"benchmark": "Public_AR_Current"},
+                retries=0,  # a smaller batch is the retry
             )
             answers = {id: match for id, match in _answers(response.content.decode()) if id in batch}
         except (FetchError, ValueError, csv.Error) as error:
-            problems.append(f"Stopped, run again to finish: {error}")
-            break
+            if not _may_work_smaller(error):
+                problems.insert(0, f"Stopped, run again to finish: {error}")
+                break
+            if len(rows) > MIN_BATCH:
+                batches.extendleft(reversed(_split(rows, max((len(rows) + 1) // 2, MIN_BATCH))))
+            else:
+                skipped = f"{len(rows)} addresses (place ids {rows[0][0]} to {rows[-1][0]})"
+                problems.append(f"Skipped {skipped}. Run again to retry: {error}")
+            continue
         with db:
             for place_id, match in answers.items():
                 if _save(db, place_id, batch[place_id], match, now):
@@ -127,6 +164,8 @@ def geocode(db: sqlite3.Connection, fetcher: Fetcher) -> JobResult:
                     queued += 1
         if missing := len(batch) - len(answers):
             problems.append(f"The Census left out {missing} of {len(batch)} addresses. Run again to retry.")
+    if len(problems) > MAX_PROBLEMS:
+        problems[MAX_PROBLEMS:] = [f"And {len(problems) - MAX_PROBLEMS} more problems."]
     with db:
         # Located since it was queued: by a corrected address, Medicare or the owner. The suggestion
         # goes, so that "approved" can't be read as approving it.

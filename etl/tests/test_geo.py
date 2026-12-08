@@ -35,8 +35,8 @@ class FakeCensus:
     def __init__(self, answers):
         self.answers, self.batches, self.urls = answers, [], []
 
-    def request(self, method, url, *, files, data):
-        assert (method, data) == ("POST", {"benchmark": "Public_AR_Current"})
+    def request(self, method, url, *, files, data, retries):
+        assert (method, data, retries) == ("POST", {"benchmark": "Public_AR_Current"}, 0)
         self.urls.append(url)
         sent = list(csv.reader(io.StringIO(files["addressFile"][1].decode())))
         self.batches.append(sent)
@@ -136,6 +136,63 @@ def test_batches_hold_at_most_10000_and_unanswered_rows_stay_waiting(db):
 
     geocode.geocode(db, census)
     assert [row[1] for row in census.batches[-1]] == ["7 A ST"]
+
+
+class SlowCensus(FakeCensus):
+    """Fails on every batch that `is_slow` says yes to. `sizes`: the batches it answered."""
+
+    def __init__(self, is_slow, problem="ReadTimeout", status=None):
+        super().__init__({})
+        self.is_slow, self.error, self.requests = is_slow, (problem, status), 0
+
+    def request(self, method, url, *, files, **kwargs):
+        self.requests += 1
+        if self.is_slow(files["addressFile"][1].decode().splitlines()):
+            raise FetchError(f"{self.error[0]} from {url}", self.error[1])
+        return super().request(method, url, files=files, **kwargs)
+
+    @property
+    def sizes(self):
+        return [len(batch) for batch in self.batches]
+
+
+def tried(db):
+    return [row[0] for row in db.execute("SELECT place_id FROM geocode_attempts ORDER BY place_id")]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [("ReadTimeout", None), ("ConnectionError", None), ("SSLError", None), ("HTTP 503", 503)],
+    ids=lambda error: error[0],
+)
+def test_batches_that_fail_are_halved_until_they_work(db, error):
+    places = [add_place(db, f"{n} A ST") for n in range(2_000)]
+    census = SlowCensus(lambda rows: len(rows) > 250, *error)
+    assert geocode.geocode(db, census).ok
+    assert census.sizes == [250] * 8
+    assert tried(db) == places
+
+
+def test_skips_the_smallest_batch_that_fails_and_saves_the_rest(db, monkeypatch):
+    monkeypatch.setattr(geocode, "BATCH", 100)
+    places = [add_place(db, f"{n} A ST") for n in range(300)]
+    census = SlowCensus(lambda rows: any(",120 A ST," in row for row in rows))
+    result = geocode.geocode(db, census)
+    assert not result.ok
+    assert f"Skipped 50 addresses (place ids {places[100]} to {places[149]})" in result.message
+    assert census.sizes == [100, 50, 100]
+    assert tried(db) == places[:100] + places[150:]
+
+
+def test_stops_at_the_request_cap_when_the_census_is_down(db):
+    for n in range(1_000):
+        add_place(db, f"{n} A ST")
+    census = SlowCensus(lambda rows: True)
+    result = geocode.geocode(db, census)
+    assert not result.ok
+    assert "too many batches failed" in result.message
+    assert census.requests == 8
+    assert tried(db) == []
 
 
 def gazetteer(rows):
