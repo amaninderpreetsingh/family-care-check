@@ -47,6 +47,7 @@ test('renders wrangler.toml with the live databases, buckets and vars', { timeou
     { binding: 'RAW', bucket_name: 'fcc-raw-production' },
     { binding: 'PRIVATE', bucket_name: 'fcc-private-production' },
   ]);
+  expect(config.ratelimits).toEqual([{ name: 'MATCH_LIMIT', namespace_id: '1001', simple: { limit: 60, period: 60 } }]);
   // Exact: FAKE_EXTERNALS must be absent, and search engines stay out by default.
   expect(config.vars).toEqual({
     ENVIRONMENT: 'production',
@@ -92,12 +93,16 @@ test('a workers.dev preview gets the Worker name in its address, and search engi
   expect(output).toContain('INDEXING');
 });
 
-test('--check refuses a build that still has a local database', { timeout: 30_000 }, () => {
+test('--check refuses a build with a local database or no rate limit', { timeout: 30_000 }, () => {
   run([out], VARS);
   expect(run(['--check', out])).toMatchObject({ status: 0 });
 
   const config = JSON.parse(readFileSync(out, 'utf8'));
   config.d1_databases[1].database_id = 'fcc-app-local';
+  delete config.ratelimits;
   writeFileSync(out, JSON.stringify(config));
-  expect(run(['--check', out])).toMatchObject({ status: 1, output: expect.stringContaining('database DB') });
+  const { status, output } = run(['--check', out]);
+  expect(status).toBe(1);
+  expect(output).toContain('database DB');
+  expect(output).toContain('rate limit MATCH_LIMIT');
 });

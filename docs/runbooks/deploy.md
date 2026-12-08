@@ -115,3 +115,5 @@ npx wrangler d1 time-travel restore fcc-app-production --timestamp 2027-01-31T18
 ## Adding a var or binding
 
 A var, database or bucket added to `wrangler.toml` also needs its live value in `scripts/render-wrangler-config.mjs`. Until it has one, the deploy fails.
+
+The rate limit `MATCH_LIMIT` goes live exactly as written in `wrangler.toml`. Cloudflare counts it approximately and separately in each of its locations, so a visitor can get past 60 calls a minute before being refused.

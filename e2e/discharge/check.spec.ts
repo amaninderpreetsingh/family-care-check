@@ -76,3 +76,11 @@ test('a list we can’t read, and no list at all', async ({ page }, testInfo) =>
   await expect(page.getByRole('heading', { name: 'There are no names to check yet' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Rank / })).toBeHidden();
 });
+
+test('too many lookups in a minute keeps the list and offers another try', async ({ page }) => {
+  await page.route('**/api/discharge/match', (route) => route.fulfill({ status: 429, json: { error: 'rate_limited' } }), { times: 1 });
+  await open(page, ['Westwood Post Acute']);
+  await expect(page.getByRole('alert').filter({ hasText: 'We couldn’t look up the names' })).toContainText('Your list is still here.');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'We found 1 name. Please check it.' })).toBeVisible();
+});

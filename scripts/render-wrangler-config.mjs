@@ -83,6 +83,8 @@ function findProblems(config) {
   for (const [binding, name] of Object.entries(BUCKETS)) {
     need(config.r2_buckets?.find((b) => b.binding === binding)?.bucket_name === name, `bucket ${binding} is not ${name}`);
   }
+  // The site works without it, so nothing else would notice that it's gone.
+  need(config.ratelimits?.some((limit) => limit.name === 'MATCH_LIMIT'), 'rate limit MATCH_LIMIT is missing');
 
   const vars = config.vars ?? {};
   need(vars.ENVIRONMENT === 'production', 'ENVIRONMENT is not production');

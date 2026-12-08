@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
-import { beforeAll, expect, test } from 'vitest';
+import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { MAX_NAMES, type NameMatches } from '../../../src/lib/discharge/match';
 import { env } from '../../../src/lib/env';
 import { POST } from '../../../src/pages/api/discharge/match';
 
-const post = async (body: string) =>
-  (await POST({ request: new Request('https://example.org/api/discharge/match', { method: 'POST', body }) } as Parameters<APIRoute>[0])) as Response;
+const post = async (body: string, headers: Record<string, string> = {}) =>
+  (await POST({ request: new Request('https://example.org/api/discharge/match', { method: 'POST', body, headers }) } as Parameters<APIRoute>[0])) as Response;
 async function match(...names: string[]): Promise<NameMatches[]> {
   const found: NameMatches[] = [];
   for (let i = 0; i < names.length; i += MAX_NAMES) {
@@ -15,6 +15,11 @@ async function match(...names: string[]): Promise<NameMatches[]> {
   }
   return found;
 }
+const { MATCH_LIMIT } = env;
+afterEach(() => {
+  env.MATCH_LIMIT = MATCH_LIMIT;
+  vi.restoreAllMocks();
+});
 const slugs = (found: NameMatches | undefined) => found!.candidates.map((c) => c.slug);
 
 beforeAll(async () => {
@@ -132,4 +137,33 @@ test('text that names no place gets no candidates, and a bad request gets a 400'
   for (const body of ['', '{}', '{"names":"x"}', '{"names":[1]}', JSON.stringify({ names: Array(4).fill('Skyline') })]) {
     expect((await post(body)).status, body).toBe(400);
   }
+});
+
+test('one visitor over the limit gets a 429, and others still get answers', async () => {
+  const calls = new Map<string, number>();
+  env.MATCH_LIMIT = {
+    limit: async ({ key }) => {
+      calls.set(key, (calls.get(key) ?? 0) + 1);
+      return { success: calls.get(key)! <= 2 };
+    },
+  };
+  const from = (ip: string) => post('{"names":["Westwood Post Acute"]}', { 'CF-Connecting-IP': ip });
+  expect((await from('2001:db8:1:2::1')).status).toBe(200);
+  expect((await from('2001:db8:1:2::2')).status).toBe(200);
+  // One home has a whole IPv6 /64, so a new address in it doesn't start a new count.
+  const refused = await from('2001:db8:1:2::3');
+  expect(refused.status).toBe(429);
+  expect(refused.headers.get('Retry-After')).toBe('60');
+  expect(await refused.json()).toEqual({ error: 'rate_limited' });
+  expect((await from('203.0.113.7')).status).toBe(200);
+});
+
+test('a missing or broken limiter never stops a lookup', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  env.MATCH_LIMIT = undefined;
+  expect(slugs((await match('Westwood Post Acute'))[0])).toEqual(['westwood']);
+  expect(logged).not.toHaveBeenCalled();
+  env.MATCH_LIMIT = { limit: () => Promise.reject(new Error('down')) };
+  expect(slugs((await match('Westwood Post Acute'))[0])).toEqual(['westwood']);
+  expect(logged).toHaveBeenCalledOnce();
 });
